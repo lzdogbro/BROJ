@@ -177,6 +177,21 @@
           $t('m.Choose_File')
         }}</el-button>
       </el-upload>
+      <div v-if="!uploadUsers.length" class="import-text-box">
+        <el-input
+          v-model="importText"
+          type="textarea"
+          :rows="4"
+          :placeholder="$t('m.Import_User_Text_Placeholder')"
+        ></el-input>
+        <el-button
+          size="small"
+          type="primary"
+          plain
+          style="margin-top: 8px"
+          @click="parseImportText"
+        >{{ $t('m.Import_User_Parse') }}</el-button>
+      </div>
       <template v-else>
         <vxe-table :data="uploadUsersPage" stripe auto-resize>
           <vxe-table-column
@@ -590,6 +605,7 @@ export default {
       // 数据库查询的用户列表
       userList: [],
       uploadUsers: [],
+      importText: '',
       uploadUsersPage: [],
       uploadUsersCurrentPage: 1,
       uploadUsersPageSize: 15,
@@ -832,22 +848,36 @@ export default {
           });
       });
     },
+    // 只有用户名一列也允许（密码留空时后端用默认密码）
+    applyParsedUsers(rows) {
+      let data = rows.filter((user) => {
+        return user[0] && String(user[0]).trim();
+      });
+      let delta = rows.length - data.length;
+      if (delta > 0) {
+        myMessage.warning(
+          delta + this.$i18n.t('m.Generate_Skipped_Reason')
+        );
+      }
+      this.uploadUsersCurrentPage = 1;
+      this.uploadUsers = data;
+      this.uploadUsersPage = data.slice(0, this.uploadUsersPageSize);
+    },
     handleUsersCSV(file) {
       papa.parse(file, {
-        complete: (results) => {
-          let data = results.data.filter((user) => {
-            return user[0] && user[1];
-          });
-          let delta = results.data.length - data.length;
-          if (delta > 0) {
-            myMessage.warning(
-              delta + this.$i18n.t('m.Generate_Skipped_Reason')
-            );
-          }
-          this.uploadUsersCurrentPage = 1;
-          this.uploadUsers = data;
-          this.uploadUsersPage = data.slice(0, this.uploadUsersPageSize);
+        complete: (results) => this.applyParsedUsers(results.data),
+        error: (error) => {
+          myMessage.error(error);
         },
+      });
+    },
+    parseImportText() {
+      if (!this.importText || !this.importText.trim()) {
+        myMessage.warning(this.$i18n.t('m.Import_User_Text_Empty'));
+        return;
+      }
+      papa.parse(this.importText, {
+        complete: (results) => this.applyParsedUsers(results.data),
         error: (error) => {
           myMessage.error(error);
         },
@@ -865,6 +895,7 @@ export default {
     },
     handleResetData() {
       this.uploadUsers = [];
+      this.importText = '';
     },
   },
   computed: {
