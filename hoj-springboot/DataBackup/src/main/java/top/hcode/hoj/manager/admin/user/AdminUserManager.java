@@ -46,6 +46,9 @@ public class AdminUserManager {
     @jakarta.annotation.Resource
     private top.hcode.hoj.config.CasdoorProperties casdoor;
 
+    @Autowired
+    private top.hcode.hoj.manager.oj.CasdoorUserWriter casdoorUserWriter;
+
 
     @Autowired
     private UserRoleEntityService userRoleEntityService;
@@ -198,13 +201,12 @@ public class AdminUserManager {
     }
 
     public void insertBatchUser(List<List<String>> users) throws StatusFailException {
-        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
         List<String> successUidList = new LinkedList<>();
         if (users != null) {
             HashSet<String> failedUserNameSet = new HashSet<>();
             for (List<String> user : users) {
                 try {
-                    String uuid = addNewUser(user);
+                    String uuid = casdoor.isEnabled() ? addNewUserWithCasdoor(user) : addNewUser(user);
                     if (uuid != null) {
                         successUidList.add(uuid);
                     } else {
@@ -231,6 +233,69 @@ public class AdminUserManager {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    /**
+     * 统一认证模式下的批量导入：先在 Casdoor 建号，再建 OJ 账号与身份映射。
+     * 字段顺序与原导入一致：用户名 / 密码 / 邮箱 / 真实姓名 / 性别 / 昵称 / 学校。
+     * 密码留空时使用统一初始密码 br000000。
+     */
+    public String addNewUserWithCasdoor(List<String> user) throws StatusFailException {
+        String name = user.get(0) == null ? "" : user.get(0).trim();
+        if (!top.hcode.hoj.utils.UsernameUtils.isValid(name)) {
+            throw new StatusFailException(top.hcode.hoj.utils.UsernameUtils.hint());
+        }
+        String password = (user.size() > 1 && !StringUtils.isEmpty(user.get(1))) ? user.get(1) : "br000000";
+        if (password.length() < 8 || password.contains(" ")) {
+            throw new StatusFailException("密码至少 8 位且不能含空格");
+        }
+        String email = (user.size() > 2 && !StringUtils.isEmpty(user.get(2))) ? user.get(2).trim() : null;
+        String realname = user.size() > 3 ? user.get(3) : null;
+        String gender = user.size() > 4 ? user.get(4) : null;
+        String nickname = user.size() > 5 ? user.get(5) : null;
+        String school = user.size() > 6 ? user.get(6) : null;
+
+        // OJ 侧先查重，避免 Casdoor 建完号却因重名失败
+        if (userInfoEntityService.count(new QueryWrapper<UserInfo>().eq("username", name)) > 0) {
+            throw new StatusFailException("用户名已存在");
+        }
+
+        // 认证中心建号（内部会做 Casdoor 侧查重）
+        String subject = casdoorUserWriter.create(name,
+                StringUtils.isEmpty(nickname) ? name : nickname, password, email);
+
+        String uuid = IdUtil.simpleUUID();
+        UserInfo userInfo = new UserInfo()
+                .setUuid(uuid)
+                .setUsername(name)
+                .setPassword("!casdoor")
+                .setEmail(email);
+        if (!StringUtils.isEmpty(realname)) {
+            userInfo.setRealname(realname);
+        }
+        if (!StringUtils.isEmpty(nickname)) {
+            userInfo.setNickname(nickname);
+        }
+        if (!StringUtils.isEmpty(school)) {
+            userInfo.setSchool(school);
+        }
+        if (!StringUtils.isEmpty(gender)) {
+            String g = gender.trim().toLowerCase();
+            if ("male".equals(g) || "0".equals(g)) {
+                userInfo.setGender("male");
+            } else if ("female".equals(g) || "1".equals(g)) {
+                userInfo.setGender("female");
+            }
+        }
+
+        boolean okUser = userInfoEntityService.save(userInfo);
+        boolean okRole = userRoleEntityService.save(new UserRole().setRoleId(1002L).setUid(uuid));
+        boolean okRecord = userRecordEntityService.save(new UserRecord().setUid(uuid));
+        if (!okUser || !okRole || !okRecord) {
+            throw new StatusFailException("生成用户失败");
+        }
+        casdoorIdentities.insert(casdoor.getIssuer(), subject, uuid);
+        return uuid;
+    }
+
     public String addNewUser(List<String> user) throws StatusFailException {
         if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
         String uuid = IdUtil.simpleUUID();

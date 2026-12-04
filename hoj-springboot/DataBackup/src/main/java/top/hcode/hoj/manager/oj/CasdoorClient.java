@@ -166,6 +166,41 @@ public class CasdoorClient {
         throw new StatusFailException(signupError(response.getStr("msg")));
     }
 
+    /**
+     * 管理员视角建号（批量导入用）。中文名会被 Casdoor 拒绝，调用方需先判断
+     * UsernameUtils.containsCjk 并走直写库。
+     */
+    public void addUser(String name, String displayName, String password, String email, String id)
+            throws StatusFailException {
+        JSONObject body = new JSONObject();
+        body.set("owner", config.getOrganization());
+        body.set("name", name);
+        body.set("displayName", displayName == null || displayName.isBlank() ? name : displayName);
+        body.set("password", password);
+        body.set("type", "normal");
+        body.set("id", id);
+        if (email != null && !email.isBlank()) body.set("email", email);
+        String basic = Base64.getEncoder()
+                .encodeToString((config.getClientId() + ":" + config.getClientSecret()).getBytes(StandardCharsets.UTF_8));
+        JSONObject response = send(HttpRequest.newBuilder(URI.create(config.getEndpoint() + "/api/add-user"))
+                .header("Authorization", "Basic " + basic)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build());
+        if (!"ok".equals(response.getStr("status"))) {
+            String msg = response.getStr("msg", "").toLowerCase();
+            if (msg.contains("already exists") || msg.contains("exist")) {
+                throw new StatusFailException("用户名已存在");
+            }
+            if (msg.contains("password")) {
+                throw new StatusFailException("密码不符合要求（至少 8 位，不能含空格）");
+            }
+            if (msg.contains("username")) {
+                throw new StatusFailException("用户名格式不被认证中心接受");
+            }
+            throw new StatusFailException("认证中心建号失败，请稍后重试");
+        }
+    }
+
     /** 把 Casdoor 的登录失败原话翻译成用户看得懂、能据此行动的中文。 */
     private static String signinError(String message) {
         String msg = message == null ? "" : message.toLowerCase();
