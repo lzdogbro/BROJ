@@ -1,28 +1,24 @@
 <template>
   <el-card>
-    <div
-      shadow
-      slot="header"
-      :padding="10"
-    >
-      <span class="home-title panel-title"><i class="el-icon-data-line"></i> {{$t('m.Statistics_Submissions_In_The_Last_Week')}}</span>
+    <template #header><div>
+      <span class="home-title panel-title"><el-icon ><DataLine /></el-icon> {{$t('m.Statistics_Submissions_In_The_Last_Week')}}</span>
       <span v-if="isSuperAdmin">
         <el-button
           type="primary"
-          icon="el-icon-refresh"
+          :icon="$icons.Refresh"
           style="float: right;"
           size="small"
           :loading="loading"
           @click="getLastWeekSubmissionStatistics(true)"
           >{{ $t('m.Refresh') }}</el-button>
       </span>
-    </div>
+    </div></template>
     <div
       class="echarts"
       v-loading="loading"
     >
       <ECharts
-        :options="options"
+        :option="options"
         ref="chart"
         :autoresize="true"
       ></ECharts>
@@ -37,7 +33,7 @@ export default {
   props: {
     title: {
       type: String,
-      required: true,
+      default: '',
     },
   },
   data() {
@@ -148,7 +144,7 @@ export default {
   height: 400px;
   width: 100%;
 }
-/deep/.el-card__body {
+:deep(.el-card__body){
   padding: 20px 10px !important;
 }
 </style>

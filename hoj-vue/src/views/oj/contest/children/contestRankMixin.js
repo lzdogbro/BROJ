@@ -3,6 +3,11 @@ import { mapGetters, mapState } from 'vuex'
 import { CONTEST_STATUS, buildContestRankConcernedKey } from '@/common/constants'
 import storage from '@/common/storage';
 export default {
+  data() {
+    return {
+      loadingChart: false,
+    };
+  },
   methods: {
     initConcernedList(){
       let key = buildContestRankConcernedKey(this.$route.params.contestID);
@@ -10,7 +15,7 @@ export default {
     },
     getContestRankData (page = 1, refresh = false) {
       if (this.showChart && !refresh) {
-        this.$refs.chart.showLoading({maskColor: 'rgba(250, 250, 250, 0.8)'})
+        this.loadingChart = true;
       }
       let data = {
         currentPage:page,
@@ -24,13 +29,17 @@ export default {
       }
       api.getContestRank(data).then(res => {
         if (this.showChart && !refresh) {
-          this.$refs.chart.hideLoading()
+          this.loadingChart = false;
         }
         this.total = res.data.data.total
         if (page === 1) {
           this.applyToChart(res.data.data.records)
         }
         this.applyToTable(res.data.data.records)
+      }).catch(() => {
+        if (this.showChart && !refresh) {
+          this.loadingChart = false;
+        }
       })
     },
     handleAutoRefresh (status) {
@@ -114,7 +123,7 @@ export default {
       return this.contest.status == CONTEST_STATUS.ENDED
     }
   },
-  beforeDestroy () {
+  beforeUnmount () {
     clearInterval(this.refreshFunc)
   }
 }

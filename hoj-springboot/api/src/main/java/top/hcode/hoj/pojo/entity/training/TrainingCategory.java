@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -22,7 +21,7 @@ import java.util.Date;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@ApiModel(value="TrainingCategory对象", description="")
+@Schema(name = "TrainingCategory对象", description="")
 public class TrainingCategory implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -30,13 +29,13 @@ public class TrainingCategory implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @ApiModelProperty(value = "训练题单专用分类名字")
+    @Schema(description = "训练题单专用分类名字")
     private String name;
 
-    @ApiModelProperty(value = "训练题单专用分类背景颜色")
+    @Schema(description = "训练题单专用分类背景颜色")
     private String color;
 
-    @ApiModelProperty(value = "团队ID")
+    @Schema(description = "团队ID")
     private Long gid;
 
     @TableField(fill = FieldFill.INSERT)

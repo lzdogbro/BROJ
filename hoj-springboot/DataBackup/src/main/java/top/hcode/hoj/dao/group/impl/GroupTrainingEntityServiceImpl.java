@@ -14,7 +14,7 @@ import top.hcode.hoj.pojo.entity.training.TrainingProblem;
 import top.hcode.hoj.pojo.vo.TrainingVO;
 import top.hcode.hoj.shiro.AccountProfile;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;

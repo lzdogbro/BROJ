@@ -179,7 +179,7 @@ public class CommentManager {
             if (!isRoot && !isProblemAdmin && !isAdmin) {
                 QueryWrapper<UserAcproblem> queryWrapper = new QueryWrapper<>();
                 queryWrapper.eq("uid", userRolesVo.getUid()).select("distinct pid");
-                int userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
+                long userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
 
                 SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
                 if (userAcProblemCount < switchConfig.getDefaultCreateCommentACInitValue()) {
@@ -295,7 +295,7 @@ public class CommentManager {
             }
         }
         // 获取需要删除该评论的回复数
-        int replyNum = replyEntityService.count(new QueryWrapper<Reply>().eq("comment_id", comment.getId()));
+        long replyNum = replyEntityService.count(new QueryWrapper<Reply>().eq("comment_id", comment.getId()));
 
         // 删除该数据 包括关联外键的reply表数据
         boolean isDeleteComment = commentEntityService.removeById(comment.getId());
@@ -437,7 +437,7 @@ public class CommentManager {
             if (!isRoot && !isProblemAdmin && !isAdmin) {
                 QueryWrapper<UserAcproblem> queryWrapper = new QueryWrapper<>();
                 queryWrapper.eq("uid", userRolesVo.getUid()).select("distinct pid");
-                int userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
+                long userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
                 SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
                 if (userAcProblemCount < switchConfig.getDefaultCreateCommentACInitValue()) {
                     throw new StatusForbiddenException("对不起，您暂时不能回复！请先去提交题目通过" +

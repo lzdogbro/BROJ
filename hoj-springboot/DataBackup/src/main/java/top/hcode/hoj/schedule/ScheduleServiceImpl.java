@@ -9,7 +9,7 @@ import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.time.DateFormatUtils;
+import org.apache.commons.lang3.time.DateFormatUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.retry.annotation.Backoff;
@@ -39,7 +39,7 @@ import top.hcode.hoj.utils.Constants;
 import top.hcode.hoj.utils.JsoupUtils;
 import top.hcode.hoj.utils.RedisUtils;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -147,9 +147,7 @@ public class ScheduleServiceImpl implements ScheduleService {
      * @Return
      * @Since 2021/2/7
      */
-    @Scheduled(cron = "0 0 3 * * *")
-//    @Scheduled(cron = "0/5 * * * * *")
-    @Override
+    @Scheduled(cron = "0 0 3 * * *")    @Override
     public void deleteTestCase() {
         boolean result = FileUtil.del(Constants.File.TESTCASE_TMP_FOLDER.getPath());
         if (!result) {
@@ -181,9 +179,7 @@ public class ScheduleServiceImpl implements ScheduleService {
      * beginTime: "2020-11-08T05:00:00Z",
      * endTime: "2020-11-08T08:00:00Z",
      */
-    @Scheduled(cron = "0 0 0/2 * * *")
-//    @Scheduled(cron = "0/5 * * * * *")
-    @Override
+    @Scheduled(cron = "0 0 0/2 * * *")    @Override
     public void getOjContestsList() {
         // 待格式化的API，需要填充年月查询
         String nowcoderContestAPI = "https://ac.nowcoder.com/acm/calendar/contest?token=&month=%d-%d";
@@ -242,9 +238,7 @@ public class ScheduleServiceImpl implements ScheduleService {
     /**
      * 每天3点获取codeforces的rating分数
      */
-    @Scheduled(cron = "0 0 3 * * *")
-//    @Scheduled(cron = "0/5 * * * * *")
-    @Override
+    @Scheduled(cron = "0 0 3 * * *")    @Override
     public void getCodeforcesRating() {
         String codeforcesUserInfoAPI = "https://codeforces.com/api/user.info?handles=%s";
         QueryWrapper<UserInfo> userInfoQueryWrapper = new QueryWrapper<>();
@@ -307,9 +301,7 @@ public class ScheduleServiceImpl implements ScheduleService {
      * @Return
      * @Since 2021/9/6
      */
-    @Scheduled(cron = "0 0 3 * * *")
-//    @Scheduled(cron = "0/5 * * * * *")
-    @Override
+    @Scheduled(cron = "0 0 3 * * *")    @Override
     public void deleteUserSession() {
         QueryWrapper<Session> sessionQueryWrapper = new QueryWrapper<>();
         DateTime dateTime = DateUtil.offsetMonth(new Date(), -6);
@@ -417,15 +409,13 @@ public class ScheduleServiceImpl implements ScheduleService {
      * 每天6点检查一次有没有处于正在申请中的团队题目申请公开的进度单子，发消息给超级管理和题目管理员
      */
     @Override
-    @Scheduled(cron = "0 0 6 * * *")
-//    @Scheduled(cron = "0/5 * * * * *")
-    public void checkUnHandleGroupProblemApplyProgress() {
+    @Scheduled(cron = "0 0 6 * * *")    public void checkUnHandleGroupProblemApplyProgress() {
         QueryWrapper<Problem> problemQueryWrapper = new QueryWrapper<>();
         problemQueryWrapper.eq("apply_public_progress", 1).isNotNull("gid");
-        int count = problemEntityService.count(problemQueryWrapper);
+        long count = problemEntityService.count(problemQueryWrapper);
         if (count > 0) {
             String title = "团队题目审批通知(Group Problem Approval Notice)";
-            String content = getDissolutionGroupContent(count);
+            String content = getDissolutionGroupContent((int) count);
             List<String> superAdminUidList = userInfoEntityService.getSuperAdminUidList();
             List<String> problemAdminUidList = userInfoEntityService.getProblemAdminUidList();
             if (!CollectionUtils.isEmpty(problemAdminUidList)) {

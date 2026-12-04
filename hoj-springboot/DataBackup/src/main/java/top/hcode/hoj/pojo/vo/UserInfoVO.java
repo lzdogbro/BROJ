@@ -1,6 +1,6 @@
 package top.hcode.hoj.pojo.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -13,55 +13,55 @@ import java.util.List;
 @Data
 public class UserInfoVO {
 
-    @ApiModelProperty(value = "用户id")
+    @Schema(description = "用户id")
     private String uid;
 
-    @ApiModelProperty(value = "用户名")
+    @Schema(description = "用户名")
     private String username;
 
-    @ApiModelProperty(value = "昵称")
+    @Schema(description = "昵称")
     private String nickname;
 
-    @ApiModelProperty(value = "头像")
+    @Schema(description = "头像")
     private String avatar;
 
-    @ApiModelProperty(value = "头衔名称")
+    @Schema(description = "头衔名称")
     private String titleName;
 
-    @ApiModelProperty(value = "头衔背景颜色")
+    @Schema(description = "头衔背景颜色")
     private String titleColor;
 
-    @ApiModelProperty(value = "邮箱")
+    @Schema(description = "邮箱")
     private String email;
 
-    @ApiModelProperty(value = "学号")
+    @Schema(description = "学号")
     private String number;
 
-    @ApiModelProperty(value = "性别")
+    @Schema(description = "性别")
     private String gender;
 
-    @ApiModelProperty(value = "学校")
+    @Schema(description = "学校")
     private String school;
 
-    @ApiModelProperty(value = "专业")
+    @Schema(description = "专业")
     private String course;
 
-    @ApiModelProperty(value = "个性签名")
+    @Schema(description = "个性签名")
     private String signature;
 
-    @ApiModelProperty(value = "真实姓名")
+    @Schema(description = "真实姓名")
     private String realname;
 
-    @ApiModelProperty(value = "github地址")
+    @Schema(description = "github地址")
     private String github;
 
-    @ApiModelProperty(value = "博客地址")
+    @Schema(description = "博客地址")
     private String blog;
 
-    @ApiModelProperty(value = "cf的username")
+    @Schema(description = "cf的username")
     private String cfUsername;
 
-    @ApiModelProperty(value = "角色列表")
+    @Schema(description = "角色列表")
     private List<String> roleList;
 
 }

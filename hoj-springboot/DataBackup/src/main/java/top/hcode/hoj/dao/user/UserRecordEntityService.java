@@ -7,6 +7,7 @@ import top.hcode.hoj.pojo.vo.ACMRankVO;
 import top.hcode.hoj.pojo.entity.user.UserRecord;
 import com.baomidou.mybatisplus.extension.service.IService;
 import top.hcode.hoj.pojo.vo.OIRankVO;
+import top.hcode.hoj.pojo.vo.DynamicRatingRankVO;
 import top.hcode.hoj.pojo.vo.UserHomeVO;
 
 import java.util.List;
@@ -30,7 +31,10 @@ public interface UserRecordEntityService extends IService<UserRecord> {
     IPage<OIRankVO> getOIRankList(Page<OIRankVO> page, List<String> uidList);
 
     IPage<ACMRankVO> getACMRankList(Page<ACMRankVO> page, List<String> uidList);
+    IPage<DynamicRatingRankVO> getDynamicRatingRankList(Page<DynamicRatingRankVO> page);
 
     IPage<OIRankVO> getGroupRankList(Page<OIRankVO> page, Long gid, List<String> uidList, String rankType, Boolean useCache);
+
+    void updatePkScore(String uid, int delta);
 
 }

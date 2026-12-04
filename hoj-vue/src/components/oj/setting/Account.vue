@@ -1,4 +1,5 @@
 <template>
+  <AuthGateway account>
   <div class="setting-main">
     <el-row :gutter="20">
       <el-col :sm="24" :md="10" :lg="10">
@@ -29,13 +30,13 @@
             v-model="visible.passwordSlideBlock"
             trigger="click"
           >
-            <el-button
+            <template #reference><el-button
               type="primary"
-              slot="reference"
+              
               :loading="loading.btnPassword"
               :disabled="disabled.btnPassword"
               >{{ $t('m.Update_Password') }}</el-button
-            >
+            ></template>
             <slide-verify
               :l="42"
               :r="10"
@@ -87,20 +88,24 @@
             :model="formEmail"
             :rules="ruleEmail"
           >
-            <el-form-item :label="$t('m.Current_Password')" prop="password">
+            <el-form-item
+              v-if="!casdoorEnabled"
+              :label="$t('m.Current_Password')"
+              prop="password"
+            >
               <el-input v-model="formEmail.password" type="password" />
             </el-form-item>
-            <el-form-item :label="$t('m.Old_Email')">
+            <el-form-item v-if="!casdoorEnabled" :label="$t('m.Old_Email')">
               <el-input v-model="formEmail.oldEmail" disabled />
             </el-form-item>
             <el-form-item :label="$t('m.New_Email')" prop="newEmail">
               <el-input v-model="formEmail.newEmail">
-                <el-button slot="append"
+                <template #append><el-button 
                 @click="getChangeEmailCode"
                 :loading="loading.btnSendEmail"
-                icon="el-icon-message">
+                :icon="$icons.Message">
                 {{$t('m.Get_Captcha')}}
-              </el-button>
+              </el-button></template>
               </el-input>
             </el-form-item>
             <el-form-item :label="$t('m.Captcha')" prop="code">
@@ -113,13 +118,13 @@
             v-model="visible.emailSlideBlock"
             trigger="click"
           >
-            <el-button
+            <template #reference><el-button
               type="primary"
-              slot="reference"
+              
               :loading="loading.btnEmailLoading"
               :disabled="disabled.btnEmail"
               >{{ $t('m.Update_Email') }}</el-button
-            >
+            ></template>
             <slide-verify
               :l="42"
               :r="10"
@@ -159,14 +164,45 @@
         </el-alert>
       </el-col>
     </el-row>
+
+      <el-card v-if="casdoorEnabled" style="margin-top:15px">
+        <template #header>
+          <span class="panel-title">绑定手机号（找回密码）</span>
+        </template>
+        <el-form :model="formPhone" label-width="100px">
+          <el-form-item label="当前手机号">
+            <el-input :model-value="currentPhone || '未绑定'" disabled />
+          </el-form-item>
+          <el-form-item label="新手机号">
+            <el-input v-model="formPhone.phone" maxlength="11" placeholder="11 位手机号">
+              <template #append>
+                <el-button @click="sendPhoneCode" :loading="loading.btnSendSms"
+                  :disabled="phoneCountdown > 0">
+                  {{ phoneCountdown > 0 ? phoneCountdown + 's' : '发送验证码' }}
+                </el-button>
+              </template>
+            </el-input>
+          </el-form-item>
+          <el-form-item label="验证码">
+            <el-input v-model="formPhone.code" maxlength="6" placeholder="6 位短信验证码" />
+          </el-form-item>
+        </el-form>
+        <el-button type="primary" :loading="loading.btnPhone" @click="savePhone">保存手机号</el-button>
+        <el-alert v-if="!smsReady" title="本站暂未配置短信服务，请联系管理员" type="warning"
+          :closable="false" show-icon style="margin-top:10px" />
+      </el-card>
   </div>
+  </AuthGateway>
 </template>
 
 <script>
+import AuthGateway from '@/components/oj/common/AuthGateway.vue';
 import api from '@/common/api';
 import myMessage from '@/common/message';
-import 'element-ui/lib/theme-chalk/display.css';
+import { getCasdoorConfig } from '@/common/casdoor';
+import SlideVerify from '@/components/common/SlideVerify.vue';
 export default {
+  components: { AuthGateway, SlideVerify },
   data() {
     const oldPasswordCheck = [
       {
@@ -213,6 +249,8 @@ export default {
         btnPassword: false,
         btnEmail: false,
         btnSendEmail: false,
+        btnSendSms: false,
+        btnPhone: false,
       },
       disabled: {
         btnPassword: false,
@@ -250,6 +288,14 @@ export default {
         oldEmail: '',
         newEmail: '',
       },
+      casdoorEnabled: false,
+      formPhone: {
+        phone: '',
+        code: '',
+      },
+      currentPhone: '',
+      smsReady: false,
+      phoneCountdown: 0,
       rulePassword: {
         oldPassword: oldPasswordCheck,
         newPassword: [
@@ -314,6 +360,21 @@ export default {
   },
   mounted() {
     this.formEmail.oldEmail = this.$store.getters.userInfo.email || '';
+    getCasdoorConfig()
+      .then((config) => {
+        this.casdoorEnabled = !!(config && config.enabled);
+        this.smsReady = !!(config && config.smsReady);
+        if (this.casdoorEnabled) {
+          api
+            .casdoorGetPhone()
+            .then((res) => {
+              const data = (res.data && res.data.data) || {};
+              this.currentPhone = data.phone || '';
+            })
+            .catch(() => {});
+        }
+      })
+      .catch(() => {});
   },
   methods: {
     changePassword(times) {
@@ -381,7 +442,10 @@ export default {
         myMessage.error(this.$i18n.t('m.The_new_email_does_not_change'));
       }
       this.loading.btnSendEmail = true;
-      api.getChangeEmailCode(this.formEmail.newEmail).then((res)=>{
+      const request = this.casdoorEnabled
+        ? api.casdoorBindEmailRequest({ email: this.formEmail.newEmail })
+        : api.getChangeEmailCode(this.formEmail.newEmail);
+      request.then((res)=>{
         myMessage.success(this.$i18n.t('m.Change_Send_Email_Msg'));
         this.$notify.success({
           title: this.$i18n.t('m.Success'),
@@ -407,6 +471,35 @@ export default {
       this.$refs['formEmail'].validate((valid) => {
         if (valid) {
           this.loading.btnEmail = true;
+          if (this.casdoorEnabled) {
+            api
+              .casdoorBindEmailConfirm({
+                email: this.formEmail.newEmail,
+                code: this.formEmail.code,
+              })
+              .then(
+                () => {
+                  this.loading.btnEmail = false;
+                  const userInfo = Object.assign({}, this.$store.getters.userInfo, {
+                    email: this.formEmail.newEmail,
+                  });
+                  this.$store.dispatch('setUserInfo', userInfo);
+                  this.formEmail.oldEmail = this.formEmail.newEmail;
+                  this.formEmail.code = '';
+                  this.visible.emailAlert = {
+                    show: true,
+                    title: this.$i18n.t('m.Update_Successfully'),
+                    type: 'success',
+                    description: '找回邮箱已更新，忘记密码时可用它接收验证码',
+                  };
+                  myMessage.success('找回邮箱已更新');
+                },
+                (_) => {
+                  this.loading.btnEmail = false;
+                }
+              );
+            return;
+          }
           let data = Object.assign({}, this.formEmail);
           api.changeEmail(data).then(
             (res) => {
@@ -444,6 +537,56 @@ export default {
         }
       });
     },
+    sendPhoneCode() {
+      const phone = (this.formPhone.phone || '').trim();
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        myMessage.error('请输入正确的 11 位手机号');
+        return;
+      }
+      if (!this.smsReady) {
+        myMessage.error('本站暂未配置短信服务，请联系管理员');
+        return;
+      }
+      this.loading.btnSendSms = true;
+      api.casdoorBindPhoneRequest({ phone }).then(
+        () => {
+          this.loading.btnSendSms = false;
+          myMessage.success('验证码已发送，请查收短信');
+          this.phoneCountdown = 60;
+          const timer = setInterval(() => {
+            this.phoneCountdown -= 1;
+            if (this.phoneCountdown <= 0) clearInterval(timer);
+          }, 1000);
+        },
+        (_) => {
+          this.loading.btnSendSms = false;
+        }
+      );
+    },
+    savePhone() {
+      const phone = (this.formPhone.phone || '').trim();
+      const code = (this.formPhone.code || '').trim();
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        myMessage.error('请输入正确的 11 位手机号');
+        return;
+      }
+      if (!/^\d{6}$/.test(code)) {
+        myMessage.error('请输入 6 位短信验证码');
+        return;
+      }
+      this.loading.btnPhone = true;
+      api.casdoorBindPhoneConfirm({ phone, code }).then(
+        () => {
+          this.loading.btnPhone = false;
+          this.currentPhone = phone;
+          this.formPhone = { phone: '', code: '' };
+          myMessage.success('手机号已绑定，可用它找回密码');
+        },
+        (_) => {
+          this.loading.btnPhone = false;
+        }
+      );
+    },
     onAgain(type) {
       if ((type = 'password')) {
         this.$refs.passwordSlideBlock.reset();
@@ -470,10 +613,10 @@ export default {
 .right {
   text-align: center;
 }
-/deep/ .el-input__inner {
+:deep(.el-input__inner){
   height: 32px;
 }
-/deep/ .el-form-item__label {
+:deep(.el-form-item__label){
   font-size: 12px;
   line-height: 20px;
 }

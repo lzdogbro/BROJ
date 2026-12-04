@@ -40,6 +40,7 @@
               :size="40"
               color="#FFF"
               :src="item.senderAvatar"
+              :gender="item.senderGender"
               :title="item.senderUsername"
             ></avatar>
           </span>
@@ -60,28 +61,28 @@
               <div
                 class="content"
                 v-if="item.sourceContent != null"
-                v-html="item.sourceContent"
+                v-dompurify-html="item.sourceContent"
               ></div>
 
               <div
                 class="orginal-reply"
                 v-if="item.quoteContent != null"
-                v-html="item.quoteContent"
+                v-dompurify-html="item.quoteContent"
               ></div>
             </div>
             <div class="extra-info">
               <span
-                ><i class="el-icon-time">
+                ><el-icon ><Clock /></el-icon>
                   <el-tooltip
-                    :content="item.gmtCreate | localtime"
+                    :content="$localtime(item.gmtCreate)"
                     placement="top"
                   >
-                    <span>&nbsp;{{ item.gmtCreate | fromNow }}</span>
-                  </el-tooltip></i
-                ></span
+                    <span>&nbsp;{{ $fromNow(item.gmtCreate) }}</span>
+                  </el-tooltip>
+                </span
               >
               <span class="delete" @click="deleteMsg(item.id)"
-                ><i class="el-icon-delete"> {{ $t('m.Delete') }}</i></span
+                ><el-icon><Delete /></el-icon> {{ $t('m.Delete') }}</span
               >
             </div>
           </div>
@@ -107,12 +108,12 @@
       :total="total"
       :page-size="query.limit"
       @on-change="changeRoute"
-      :current.sync="query.currentPage"
+      v-model:current="query.currentPage"
     ></Pagination>
   </div>
 </template>
 <script>
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
 import api from '@/common/api';
 import myMessage from '@/common/message';
 import Pagination from '@/components/oj/common/Pagination';
@@ -173,7 +174,7 @@ export default {
       });
     },
     deleteMsg(id = undefined) {
-      this.$confirm(this.$i18n.t('m.Delete_Msg_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Msg_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',

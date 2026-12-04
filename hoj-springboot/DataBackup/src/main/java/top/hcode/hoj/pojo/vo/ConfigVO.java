@@ -28,7 +28,7 @@ public class ConfigVO {
     @Value("${hoj.db.host}")
     private String mysqlHost;
 
-    @Value("${hoj.db.public-host:172.20.0.3}")
+    @Value("${hoj.db.public-host}")
     private String mysqlPublicHost;
 
     @Value("${hoj.db.port}")

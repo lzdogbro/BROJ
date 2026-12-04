@@ -89,7 +89,9 @@ public class ConfigManager {
     @Value("${spring.cloud.nacos.config.group}")
     private String GROUP;
 
-    @Value("${spring.cloud.nacos.config.type}")
+    // 旧 Spring Cloud Alibaba 才有 nacos.config.type 属性，SCA 2025.x 已移除；
+    // 该值用于 publishConfig 的 type 入参，固定为 yaml
+    @Value("${spring.cloud.nacos.config.type:yaml}")
     private String TYPE;
 
     @Value("${spring.cloud.nacos.config.username}")
@@ -357,6 +359,10 @@ public class ConfigManager {
             switchConfig.setOpenContestJudge(config.getOpenContestJudge());
         }
 
+        if (config.getOpenRemoteJudge() != null) {
+            switchConfig.setOpenRemoteJudge(config.getOpenRemoteJudge());
+        }
+
         if (config.getHideNonContestSubmissionCode() != null) {
             switchConfig.setHideNonContestSubmissionCode(config.getHideNonContestSubmissionCode());
         }
@@ -454,6 +460,13 @@ public class ConfigManager {
     }
 
     private boolean checkListDiff(List<String> list1, List<String> list2) {
+        // 管理端会把完整配置回传，但接口也可能被部分字段调用（如只改一个开关），此处必须容忍 null
+        if (CollectionUtils.isEmpty(list1) && CollectionUtils.isEmpty(list2)) {
+            return false;
+        }
+        if (list1 == null || list2 == null) {
+            return true;
+        }
         if (list1.size() != list2.size()) {
             return true;
         }

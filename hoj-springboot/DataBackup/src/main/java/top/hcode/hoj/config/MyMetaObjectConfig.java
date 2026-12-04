@@ -12,15 +12,15 @@ import java.util.Date;
  * @Description: 处理mybatis-plus自动填充时间
  */
 @Component
-public class MyMetaObjectConfig  implements MetaObjectHandler {
+public class MyMetaObjectConfig implements MetaObjectHandler {
     @Override
     public void insertFill(MetaObject metaObject) {
-        this.setFieldValByName("gmtCreate",new Date(),metaObject);
-        this.setFieldValByName("gmtModified",new Date(),metaObject);
+        this.strictInsertFill(metaObject, "gmtCreate", Date.class, new Date());
+        this.strictInsertFill(metaObject, "gmtModified", Date.class, new Date());
     }
 
     @Override
     public void updateFill(MetaObject metaObject) {
-        this.setFieldValByName("gmtModified", new Date(), metaObject);
+        this.strictUpdateFill(metaObject, "gmtModified", Date.class, new Date());
     }
 }

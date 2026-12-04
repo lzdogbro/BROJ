@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /register
+Disallow: /user
+Allow: /
+Sitemap: https://oj.lzdogbro.top/sitemap.xml

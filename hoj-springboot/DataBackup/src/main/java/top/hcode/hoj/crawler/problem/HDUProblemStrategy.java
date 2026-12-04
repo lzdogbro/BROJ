@@ -1,7 +1,6 @@
 package top.hcode.hoj.crawler.problem;
 
 import cn.hutool.core.util.ReUtil;
-import com.baomidou.mybatisplus.extension.api.R;
 import org.jsoup.Connection;
 import org.jsoup.nodes.Document;
 import org.springframework.util.Assert;

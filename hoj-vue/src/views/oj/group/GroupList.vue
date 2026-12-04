@@ -8,15 +8,15 @@
             v-model="query.keyword"
             :placeholder="$t('m.Enter_keyword')"
             type="search"
-            size="medium"
+           
             style="width:230px; margin-right: 1.7em"
-            @keyup.enter.native="filterByKeyword"
+            @keyup.enter="filterByKeyword"
             @search-click="filterByKeyword"
           ></vxe-input>
           <el-button
             class="hidden-xs-only"
             type="warning"
-            icon="el-icon-search"
+            :icon="$icons.Search"
             size="small"
             :disabled="!isAuthenticated"
             @click="handleOnlyMine(!query.onlyMine)"
@@ -26,7 +26,7 @@
           <el-button
             class="hidden-sm-and-up"
             type="warning"
-            icon="el-icon-search"
+            :icon="$icons.Search"
             size="small"
             :disabled="!isAuthenticated"
             @click="handleOnlyMine(!query.onlyMine)"
@@ -34,7 +34,7 @@
           <el-button
             class="hidden-xs-only"
             type="primary"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             size="small"
             @click="toCreateGroup"
           >
@@ -43,7 +43,7 @@
           <el-button
             class="hidden-sm-and-up"
             type="primary"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             size="small"
             @click="toCreateGroup"
           ></el-button>
@@ -52,7 +52,7 @@
           <b class="group-category">{{ $t('m.Group_Auth') }}</b>
           <div>
             <el-tag
-              size="medium"
+             
               class="category-item"
               :effect="query.auth ? 'plain' : 'dark'"
               @click="filterByAuth(null)"
@@ -60,7 +60,7 @@
               {{ $t('m.All') }}
             </el-tag>
             <el-tag
-              size="medium"
+             
               class="category-item"
               v-for="(key, index) in GROUP_TYPE_REVERSE"
               :type="key.color"
@@ -131,7 +131,7 @@
                   type="primary"
                   :underline="false"
                   @click="toUserHome(group.owner)"
-                  ><i class="el-icon-user-solid"></i> {{ group.owner }}
+                  ><el-icon ><UserFilled /></el-icon> {{ group.owner }}
                 </el-link>
               </el-card>
             </el-col>
@@ -140,25 +140,25 @@
                 :body-style="{ padding: '0px' }"
                 style="border-radius: 10px; height: 170px"
               >
-                <div slot="header" style="height: 24px">
+                <template #header><div  style="height: 24px">
                   <a class="group-name" @click="toGroup(group.id)">
                     <Marquee :val="group.name" :id="group.id"></Marquee>
                   </a>
-                </div>
+                </div></template>
                 <div class="group-brief">
                   <span>{{ group.brief }}</span>
                 </div>
                 <el-divider></el-divider>
                 <div style="font-size: 16px; padding: 3.5px">
                   <span>
-                    <i class="el-icon-user-solid"></i>
-                    <i class="el-icon-close">{{ group.memberCount }}</i>
+                    <el-icon ><UserFilled /></el-icon>
+                    <el-icon ><Close /></el-icon>{{ group.memberCount }}
                     <el-tooltip
                       :content="$t('m.' + GROUP_TYPE_REVERSE[group.auth].tips)"
                     >
                       <el-tag
                         class="group-auth"
-                        size="medium"
+                       
                         :type="GROUP_TYPE_REVERSE[group.auth].color"
                         effect="plain"
                         @click="filterByAuth(group.auth)"
@@ -172,7 +172,7 @@
                       <el-tag
                         v-if="!group.visible"
                         class="group-auth"
-                        size="medium"
+                       
                         type="primary"
                         effect="plain"
                       >
@@ -181,9 +181,9 @@
                     </el-tooltip>
                   </span>
                   <span style="float: right">
-                    <i class="el-icon-time">
-                      {{ group.gmtCreate | localtime((format = 'YYYY-MM-DD')) }}
-                    </i>
+                    <el-icon ><Clock /></el-icon>
+                      {{ $localtime(group.gmtCreate, 'YYYY-MM-DD') }}
+                    
                   </span>
                 </div>
               </el-card>
@@ -196,7 +196,7 @@
       :total="total"
       :page-size="query.limit"
       @on-change="currentChange"
-      :current.sync="query.currentPage"
+      v-model:current="query.currentPage"
       @on-page-size-change="onPageSizeChange"
       style="margin-top: 10px; margin-bottom: 30px;"
       :layout="'prev, pager, next, sizes'"
@@ -204,7 +204,7 @@
     ></Pagination>
     <el-dialog
       :title="$t('m.Create_Group')"
-      :visible.sync="showEditGroupDialog"
+      v-model="showEditGroupDialog"
       :fullscreen="true"
       @open="onOpenEditDialog"
     >
@@ -315,19 +315,19 @@
               required
               prop="description"
             >
-              <Editor :value.sync="group.description"></Editor>
+              <Editor v-model:value="group.description"></Editor>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="danger" @click.native="showEditGroupDialog = false">{{
+      <template #footer><span  class="dialog-footer">
+        <el-button type="danger" @click="showEditGroupDialog = false">{{
           $t('m.Cancel')
         }}</el-button>
-        <el-button type="primary" @click.native="submitGroup">{{
+        <el-button type="primary" @click="submitGroup">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </el-row>
 </template>
@@ -340,6 +340,7 @@ import { mapGetters } from 'vuex';
 import Pagination from '@/components/oj/common/Pagination';
 import Editor from '@/components/admin/Editor';
 import Marquee from '@/components/oj/common/Marquee';
+import defaultImg from '@/assets/default.jpg'
 export default {
   name: 'GroupList',
   components: {
@@ -445,7 +446,7 @@ export default {
       backupGroup: null,
       groupList: [],
       loading: false,
-      defaultAvatar: require('@/assets/default.jpg'),
+      defaultAvatar: defaultImg,
     };
   },
   mounted() {
@@ -628,11 +629,11 @@ section {
   font-weight: 600;
 }
 
-/deep/ .Public .el-card {
+:deep(.Public .el-card){
   border-color: rgba(103, 194, 58, 0.5);
 }
 
-/deep/ .Public .el-card__header {
+:deep(.Public .el-card__header){
   background-color: rgba(103, 194, 58, 0.2);
 }
 
@@ -640,11 +641,11 @@ section {
   color: rgb(103, 194, 58);
 }
 
-/deep/ .Protected .el-card {
+:deep(.Protected .el-card){
   border-color: rgba(230, 162, 60, 0.5);
 }
 
-/deep/ .Protected .el-card__header {
+:deep(.Protected .el-card__header){
   background-color: rgba(230, 162, 60, 0.2);
 }
 
@@ -652,11 +653,11 @@ section {
   color: rgb(230, 162, 60);
 }
 
-/deep/ .Private .el-card {
+:deep(.Private .el-card){
   border-color: rgba(245, 108, 108, 0.5);
 }
 
-/deep/ .Private .el-card__header {
+:deep(.Private .el-card__header){
   background-color: rgba(245, 108, 108, 0.2);
 }
 
@@ -681,11 +682,11 @@ section {
 .group-auth:hover {
   cursor: pointer;
 }
-/deep/ .el-card__header {
+:deep(.el-card__header){
   padding: 10px;
   margin-bottom: 4px;
 }
-/deep/ .el-divider--horizontal {
+:deep(.el-divider--horizontal){
   margin: 0;
 }
 </style>

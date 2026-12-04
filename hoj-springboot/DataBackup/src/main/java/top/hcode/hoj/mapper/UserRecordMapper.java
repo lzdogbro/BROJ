@@ -10,6 +10,7 @@ import top.hcode.hoj.pojo.entity.user.UserRecord;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import top.hcode.hoj.pojo.vo.OIRankVO;
 import top.hcode.hoj.pojo.vo.UserHomeVO;
+import top.hcode.hoj.pojo.vo.DynamicRatingRankVO;
 
 import java.util.List;
 
@@ -36,5 +37,6 @@ public interface UserRecordMapper extends BaseMapper<UserRecord> {
                                      @Param("gid") Long gid,
                                      @Param("uidList") List<String> uidList,
                                      @Param("rankType") String rankType);
+    IPage<DynamicRatingRankVO> getDynamicRatingRankList(Page<DynamicRatingRankVO> page);
 
 }

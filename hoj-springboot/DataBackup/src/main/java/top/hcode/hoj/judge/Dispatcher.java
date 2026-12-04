@@ -24,6 +24,7 @@ import top.hcode.hoj.pojo.entity.judge.RemoteJudgeAccount;
 import top.hcode.hoj.utils.Constants;
 import top.hcode.hoj.utils.RedisUtils;
 
+import jakarta.annotation.PreDestroy;
 import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -287,6 +288,16 @@ public class Dispatcher {
             if (isCanceled) {
                 futureTaskMap.remove(taskKey);
             }
+        }
+    }
+
+    /**
+     * 应用关闭时关闭定时调度线程池，避免非守护线程阻塞 JVM 优雅退出
+     */
+    @PreDestroy
+    public void shutdownScheduler() {
+        if (scheduler != null) {
+            scheduler.shutdownNow();
         }
     }
 

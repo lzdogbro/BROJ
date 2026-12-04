@@ -1,8 +1,8 @@
 <template>
   <el-card shadow="always">
-    <div slot="header">
+    <template #header><div >
       <span class="panel-title">{{ $t('m.Print') }}</span>
-    </div>
+    </div></template>
     <div class="print-tips">
       <el-alert
         :title="$t('m.Print_Title')"
@@ -72,7 +72,7 @@ export default {
         content: this.ruleForm.content,
       };
       api.submitPrintText(data).then((res) => {
-        this.$confirm(
+        this.$msgbox.confirm(
           this.$i18n.t('m.Success_submit_tips'),
           this.$i18n.t('m.Submit_code_successfully'),
           {

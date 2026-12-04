@@ -1,17 +1,17 @@
 <template>
   <el-card class="box-card">
-    <div
-      slot="header"
+    <template #header><div
+      
       class="clearfix"
     >
       <span class="panel-title">{{$t('m.ScrollBoard_Parameter_Config')}}</span>
-    </div>
+    </div></template>
     <el-alert
       :title="$t('m.Formula_for_calculating_the_number_of_medals')"
       type="success"
       show-icon
     >
-      <template slot>
+      <template #default>
         <p>
           {{ $i18n.t('m.Number_of_gold_medals') }} : {{this.total}} × 10% = {{this.goldMedal}}
         </p>
@@ -59,11 +59,11 @@
           :title="$t('m.Contest_Non_Ended_But_Want_to_Scroll_Board')"
           @confirm="goScrollBoard"
         >
-          <el-button
+          <template #reference><el-button
             style="padding: 3px 0; font-size: 16px;"
             type="text"
-            slot="reference"
-          >{{$t('m.Start_Rolling')}}</el-button>
+            
+          >{{$t('m.Start_Rolling')}}</el-button></template>
         </el-popconfirm>
       </template>
       <template v-else>

@@ -19,10 +19,10 @@
           <i class="fa fa-tachometer fa-size" aria-hidden="true"></i
           >{{ $t('m.Dashboard') }}
         </el-menu-item>
-        <!-- <el-submenu v-if="isSuperAdmin" index="general"> -->
-        <el-submenu index="general" v-if="isSuperAdmin">
-          <template slot="title"
-            ><i class="el-icon-menu"></i>{{ $t('m.General') }}</template
+        <!-- <el-sub-menu v-if="isSuperAdmin" index="general"> -->
+        <el-sub-menu index="general" v-if="isSuperAdmin">
+          <template #title
+            ><el-icon ><Menu /></el-icon>{{ $t('m.General') }}</template
           >
           <el-menu-item index="/admin/user">{{
             $t('m.User_Admin')
@@ -39,10 +39,10 @@
           <el-menu-item index="/admin/switch">{{
             $t('m.System_Switch')
           }}</el-menu-item>
-        </el-submenu>
-        <!-- <el-submenu index="problem" v-if="hasProblemPermission"> -->
-        <el-submenu index="problem">
-          <template slot="title"
+        </el-sub-menu>
+        <!-- <el-sub-menu index="problem" v-if="hasProblemPermission"> -->
+        <el-sub-menu index="problem">
+          <template #title
             ><i class="fa fa-bars fa-size" aria-hidden="true"></i
             >{{ $t('m.Problem_Admin') }}</template
           >
@@ -64,16 +64,16 @@
             v-if="isSuperAdmin || isProblemAdmin"
             >{{ $t('m.Export_Import_Problem') }}</el-menu-item
           >
-        </el-submenu>
+        </el-sub-menu>
 
-        <el-submenu index="training">
-          <template slot="title"
-            ><i
-              class="el-icon-s-claim"
+        <el-sub-menu index="training">
+          <template #title
+            ><el-icon
+              
               aria-hidden="true"
               style="font-size: 20px;"
-            ></i
-            >{{ $t('m.Training_Admin') }}</template
+            ><DocumentChecked /></el-icon>
+            {{ $t('m.Training_Admin') }}</template
           >
           <el-menu-item index="/admin/training">{{
             $t('m.Training_List')
@@ -84,10 +84,10 @@
           <el-menu-item index="/admin/training/category">{{
             $t('m.Admin_Category')
           }}</el-menu-item>
-        </el-submenu>
+        </el-sub-menu>
 
-        <el-submenu index="contest">
-          <template slot="title"
+        <el-sub-menu index="contest">
+          <template #title
             ><i class="fa fa-trophy fa-size" aria-hidden="true"></i
             >{{ $t('m.Contest_Admin') }}</template
           >
@@ -97,17 +97,36 @@
           <el-menu-item index="/admin/contest/create">{{
             $t('m.Create_Contest')
           }}</el-menu-item>
-        </el-submenu>
+        </el-sub-menu>
 
-        <el-submenu index="discussion">
-          <template slot="title"
+        <el-sub-menu index="assignment">
+          <template #title
+            ><el-icon
+              aria-hidden="true"
+              style="font-size: 20px;"
+            ><List /></el-icon>
+            {{ $t('m.Assignment_Admin') }}</template
+          >
+          <el-menu-item index="/admin/assignment">{{
+            $t('m.Assignment_List')
+          }}</el-menu-item>
+          <el-menu-item index="/admin/assignment/create">{{
+            $t('m.Create_Assignment')
+          }}</el-menu-item>
+          <el-menu-item index="/admin/assignment/group">{{
+            $t('m.Student_Group_Admin')
+          }}</el-menu-item>
+        </el-sub-menu>
+
+        <el-sub-menu index="discussion">
+          <template #title
             ><i class="fa fa-comments fa-size" aria-hidden="true"></i
             >{{ $t('m.Discussion') }}</template
           >
           <el-menu-item index="/admin/discussion">{{
             $t('m.Discussion_Admin')
           }}</el-menu-item>
-        </el-submenu>
+        </el-sub-menu>
       </el-menu>
       <div id="header">
         <el-row>
@@ -134,6 +153,7 @@
               :size="30"
               color="#FFF"
               :src="userInfo.avatar"
+              :gender="userInfo.gender"
               class="drop-avatar"
             ></avatar>
             <el-dropdown
@@ -142,13 +162,13 @@
             >
               <span
                 >{{ userInfo.username
-                }}<i class="el-icon-caret-bottom el-icon--right"></i
-              ></span>
-              <el-dropdown-menu slot="dropdown">
+                }}<el-icon ><CaretBottom /></el-icon>
+              </span>
+              <template #dropdown><el-dropdown-menu >
                 <el-dropdown-item command="logout">{{
                   $t('m.Logout')
                 }}</el-dropdown-item>
-              </el-dropdown-menu>
+              </el-dropdown-menu></template>
             </el-dropdown>
           </el-col>
         </el-row>
@@ -156,348 +176,160 @@
     </div>
 
     <div v-else>
-      <mu-appbar class="mobile-nav" color="primary">
-        <mu-button icon slot="left" @click="opendrawer = !opendrawer">
-          <i class="el-icon-s-unfold"></i>
-        </mu-button>
-        {{
-          websiteConfig.shortName
-            ? websiteConfig.shortName + ' ADMIN'
-            : 'ADMIN'
-        }}
-        <mu-menu slot="right" v-show="isAuthenticated">
-          <mu-button flat @click="katexVisible = true">
-            <i class="fa fa-font katex-editor"></i>
-          </mu-button>
-        </mu-menu>
-        <mu-menu
-          slot="right"
-          v-show="isAuthenticated"
-          :open.sync="openusermenu"
+      <!-- 移动端固定顶栏 -->
+      <div class="mobile-nav">
+        <div class="mobile-nav-bar">
+          <el-button
+            text
+            class="mobile-menu-btn"
+            aria-label="menu"
+            @click="opendrawer = true"
+          >
+            <el-icon><Expand /></el-icon>
+          </el-button>
+
+          <span class="mobile-title">
+            {{ websiteConfig.shortName ? websiteConfig.shortName + ' ADMIN' : 'ADMIN' }}
+          </span>
+
+          <div class="mobile-nav-actions">
+            <template v-if="isAuthenticated">
+              <el-button text class="mobile-icon-btn" @click="katexVisible = true">
+                <i class="fa fa-font katex-editor"></i>
+              </el-button>
+
+              <el-dropdown @command="handleCommand" placement="bottom-end">
+                <span class="mobile-avatar-btn">
+                  {{ userInfo.username }}<el-icon><CaretBottom /></el-icon>
+                </span>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="logout">{{ $t('m.Logout') }}</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </template>
+          </div>
+        </div>
+      </div>
+      <!-- 占位，避免内容被固定顶栏遮挡 -->
+      <div class="mobile-nav-placeholder"></div>
+
+      <!-- 侧边抽屉导航 -->
+      <el-drawer
+        v-model="opendrawer"
+        direction="ltr"
+        size="260px"
+        :with-header="false"
+        class="mobile-drawer"
+      >
+        <el-menu
+          :router="true"
+          :default-active="currentPath"
+          @select="opendrawer = false"
         >
-          <mu-button flat>
-            {{ userInfo.username }}<i class="el-icon-caret-bottom"></i>
-          </mu-button>
-          <mu-list slot="content" @change="handleCommand">
-            <mu-list-item button value="logout">
-              <mu-list-item-content>
-                <mu-list-item-title>{{ $t('m.Logout') }}</mu-list-item-title>
-              </mu-list-item-content>
-            </mu-list-item>
-          </mu-list>
-        </mu-menu>
-      </mu-appbar>
-
-      <mu-drawer :open.sync="opendrawer" :docked="false" :right="false">
-        <mu-list toggle-nested>
-          <mu-list-item
-            button
-            :ripple="true"
-            nested
-            to="/admin/dashboard"
-            @click="opendrawer = !opendrawer"
-            active-class="mobile-menu-active"
-          >
-            <mu-list-item-action>
-              <mu-icon value=":fa fa-tachometer" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>{{ $t('m.Dashboard') }}</mu-list-item-title>
-          </mu-list-item>
-
-          <mu-list-item
-            v-if="isSuperAdmin"
-            button
-            :ripple="false"
-            nested
-            :open="openSideMenu === 'general'"
-            @toggle-nested="openSideMenu = arguments[0] ? 'general' : ''"
-          >
-            <mu-list-item-action>
-              <mu-icon value=":el-icon-menu" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>{{ $t('m.General') }}</mu-list-item-title>
-            <mu-list-item-action>
-              <mu-icon
-                class="toggle-icon"
-                size="24"
-                value=":el-icon-arrow-down"
-              ></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/user"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+          <el-menu-item index="/admin/">
+            <i class="fa fa-tachometer fa-size" aria-hidden="true"></i
+            >{{ $t('m.Dashboard') }}
+          </el-menu-item>
+          <el-sub-menu index="general" v-if="isSuperAdmin">
+            <template #title
+              ><el-icon><Menu /></el-icon>{{ $t('m.General') }}</template
             >
-              <mu-list-item-title>{{ $t('m.User_Admin') }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/announcement"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+            <el-menu-item index="/admin/user">{{
+              $t('m.User_Admin')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/announcement">{{
+              $t('m.Announcement_Admin')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/notice">{{
+              $t('m.SysNotice')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/conf">{{
+              $t('m.System_Config')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/switch">{{
+              $t('m.System_Switch')
+            }}</el-menu-item>
+          </el-sub-menu>
+          <el-sub-menu index="problem">
+            <template #title
+              ><i class="fa fa-bars fa-size" aria-hidden="true"></i
+              >{{ $t('m.Problem_Admin') }}</template
             >
-              <mu-list-item-title>{{
-                $t('m.Announcement_Admin')
-              }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/notice"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{ $t('m.SysNotice') }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/conf"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.System_Config')
-              }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/switch"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.System_Switch')
-              }}</mu-list-item-title>
-            </mu-list-item>
-          </mu-list-item>
-
-          <mu-list-item
-            button
-            :ripple="false"
-            nested
-            :open="openSideMenu === 'problem'"
-            @toggle-nested="openSideMenu = arguments[0] ? 'problem' : ''"
-          >
-            <mu-list-item-action>
-              <mu-icon value=":fa fa-bars" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>{{ $t('m.Problem_Admin') }}</mu-list-item-title>
-            <mu-list-item-action>
-              <mu-icon
-                class="toggle-icon"
-                size="24"
-                value=":el-icon-arrow-down"
-              ></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/problems"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.Problem_List')
-              }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/problem/create"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.Create_Problem')
-              }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
+            <el-menu-item index="/admin/problems">{{
+              $t('m.Problem_List')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/problem/create">{{
+              $t('m.Create_Problem')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/problem/tag">{{
+              $t('m.Admin_Tag')
+            }}</el-menu-item>
+            <el-menu-item
+              index="/admin/group-problem/apply"
               v-if="isSuperAdmin || isProblemAdmin"
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/problem/tag"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+              >{{ $t('m.Admin_Group_Apply_Problem') }}</el-menu-item
             >
-              <mu-list-item-title>{{ $t('m.Admin_Tag') }}</mu-list-item-title>
-            </mu-list-item>
-
-            <mu-list-item
+            <el-menu-item
+              index="/admin/problem/batch-operation"
               v-if="isSuperAdmin || isProblemAdmin"
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/group-problem/apply"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+              >{{ $t('m.Export_Import_Problem') }}</el-menu-item
             >
-              <mu-list-item-title>{{ $t('m.Admin_Group_Apply_Problem') }}</mu-list-item-title>
-            </mu-list-item>
-
-            <mu-list-item
-              v-if="isSuperAdmin"
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/problem/batch-operation"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+          </el-sub-menu>
+          <el-sub-menu index="training">
+            <template #title
+              ><el-icon><DocumentChecked /></el-icon>
+              {{ $t('m.Training_Admin') }}</template
             >
-              <mu-list-item-title>{{
-                $t('m.Export_Import_Problem')
-              }}</mu-list-item-title>
-            </mu-list-item>
-          </mu-list-item>
-
-          <mu-list-item
-            button
-            :ripple="false"
-            nested
-            :open="openSideMenu === 'training'"
-            @toggle-nested="openSideMenu = arguments[0] ? 'training' : ''"
-          >
-            <mu-list-item-action>
-              <mu-icon value=":el-icon-s-claim fa-size" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>{{
-              $t('m.Training_Admin')
-            }}</mu-list-item-title>
-            <mu-list-item-action>
-              <mu-icon
-                class="toggle-icon"
-                size="24"
-                value=":el-icon-arrow-down"
-              ></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/training"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+            <el-menu-item index="/admin/training">{{
+              $t('m.Training_List')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/training/create">{{
+              $t('m.Create_Training')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/training/category">{{
+              $t('m.Admin_Category')
+            }}</el-menu-item>
+          </el-sub-menu>
+          <el-sub-menu index="contest">
+            <template #title
+              ><i class="fa fa-trophy fa-size" aria-hidden="true"></i
+              >{{ $t('m.Contest_Admin') }}</template
             >
-              <mu-list-item-title>{{
-                $t('m.Training_List')
-              }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/training/create"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+            <el-menu-item index="/admin/contest">{{
+              $t('m.Contest_List')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/contest/create">{{
+              $t('m.Create_Contest')
+            }}</el-menu-item>
+          </el-sub-menu>
+          <el-sub-menu index="assignment">
+            <template #title
+              ><el-icon><List /></el-icon>
+              {{ $t('m.Assignment_Admin') }}</template
             >
-              <mu-list-item-title>{{
-                $t('m.Create_Training')
-              }}</mu-list-item-title>
-            </mu-list-item>
-
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/training/category"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
+            <el-menu-item index="/admin/assignment">{{
+              $t('m.Assignment_List')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/assignment/create">{{
+              $t('m.Create_Assignment')
+            }}</el-menu-item>
+            <el-menu-item index="/admin/assignment/group">{{
+              $t('m.Student_Group_Admin')
+            }}</el-menu-item>
+          </el-sub-menu>
+          <el-sub-menu index="discussion">
+            <template #title
+              ><i class="fa fa-comments fa-size" aria-hidden="true"></i
+              >{{ $t('m.Discussion') }}</template
             >
-              <mu-list-item-title>{{
-                $t('m.Admin_Category')
-              }}</mu-list-item-title>
-            </mu-list-item>
-          </mu-list-item>
-
-          <mu-list-item
-            button
-            :ripple="false"
-            nested
-            :open="openSideMenu === 'contest'"
-            @toggle-nested="openSideMenu = arguments[0] ? 'contest' : ''"
-          >
-            <mu-list-item-action>
-              <mu-icon value=":fa fa-trophy fa-size" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>{{ $t('m.Contest_Admin') }}</mu-list-item-title>
-            <mu-list-item-action>
-              <mu-icon
-                class="toggle-icon"
-                size="24"
-                value=":el-icon-arrow-down"
-              ></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/contest"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.Contest_List')
-              }}</mu-list-item-title>
-            </mu-list-item>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/contest/create"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.Create_Contest')
-              }}</mu-list-item-title>
-            </mu-list-item>
-          </mu-list-item>
-
-          <mu-list-item
-            button
-            :ripple="false"
-            nested
-            :open="openSideMenu === 'discussion'"
-            @toggle-nested="openSideMenu = arguments[0] ? 'discussion' : ''"
-          >
-            <mu-list-item-action>
-              <mu-icon value=":fa fa-comments fa-size" size="24"></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item-title>{{ $t('m.Discussion') }}</mu-list-item-title>
-            <mu-list-item-action>
-              <mu-icon
-                class="toggle-icon"
-                size="24"
-                value=":el-icon-arrow-down"
-              ></mu-icon>
-            </mu-list-item-action>
-            <mu-list-item
-              button
-              :ripple="false"
-              slot="nested"
-              to="/admin/discussion"
-              @click="opendrawer = !opendrawer"
-              active-class="mobile-menu-active"
-            >
-              <mu-list-item-title>{{
-                $t('m.Discussion_Admin')
-              }}</mu-list-item-title>
-            </mu-list-item>
-          </mu-list-item>
-        </mu-list>
-      </mu-drawer>
+            <el-menu-item index="/admin/discussion">{{
+              $t('m.Discussion_Admin')
+            }}</el-menu-item>
+          </el-sub-menu>
+        </el-menu>
+      </el-drawer>
     </div>
     <div class="content-app">
       <transition name="fadeInUp" mode="out-in">
@@ -516,21 +348,21 @@
             <span class="el-dropdown-link" style="font-size:14px">
               <i class="fa fa-globe" aria-hidden="true">
                 {{ getLanguageLabelByValue(this.webLanguage) }}</i
-              ><i class="el-icon-arrow-up el-icon--right"></i>
+              ><el-icon ><ArrowUp /></el-icon>
             </span>
-            <el-dropdown-menu slot="dropdown">
+            <template #dropdown><el-dropdown-menu >
               <el-dropdown-item 
                   v-for="(lang, index) in languages"
                   :key="index"
                   :command="lang.value">{{ lang.label }}
               </el-dropdown-item>
-            </el-dropdown-menu>
+            </el-dropdown-menu></template>
           </el-dropdown>
         </span>
       </div>
     </div>
 
-    <el-dialog title="Latex Editor" :visible.sync="katexVisible" width="350px">
+    <el-dialog title="Latex Editor" v-model="katexVisible" width="350px">
       <KatexEditor></KatexEditor>
     </el-dialog>
   </div>
@@ -538,11 +370,12 @@
 
 <script>
 import { mapGetters } from 'vuex';
-const KatexEditor = () => import('@/components/admin/KatexEditor.vue');
 import api from '@/common/api';
 import mMessage from '@/common/message';
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
 import { languages, getLangLabelByValue } from '@/i18n';
+import backstage from '@/assets/backstage.png'
+import KatexEditor from '@/components/admin/KatexEditor.vue';
 export default {
   name: 'app',
   mounted() {
@@ -563,7 +396,7 @@ export default {
       mobileNar: false,
       currentPath: '',
       routeList: [],
-      imgUrl: require('@/assets/backstage.png'),
+      imgUrl: backstage,
       languages:[]
     };
   },
@@ -755,5 +588,57 @@ img {
 .drop-avatar {
   vertical-align: middle;
   margin-right: 10px;
+}
+.mobile-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+}
+.mobile-nav-bar {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 8px;
+}
+.mobile-menu-btn {
+  font-size: 22px;
+  padding: 8px;
+}
+.mobile-title {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+.mobile-nav-actions {
+  display: flex;
+  align-items: center;
+}
+.mobile-icon-btn {
+  font-size: 18px;
+  padding: 8px;
+  cursor: pointer;
+}
+.mobile-avatar-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #303133;
+}
+.mobile-nav-placeholder {
+  height: 56px;
+}
+.mobile-drawer :deep(.el-drawer__body) {
+  padding: 0;
 }
 </style>

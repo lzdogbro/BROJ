@@ -1,8 +1,8 @@
 <template>
   <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="title">{{OJ}} {{$t('m.Account_Config')}}</span>
-      </div>
+      </div></template>
       <el-row 
         v-for="(value,index) in usernameListTmp" 
         :key="index" 
@@ -13,7 +13,7 @@
             v-model="usernameListTmp[index]"
             size="small"
             clearable>
-            <template slot="prepend">{{$t('m.Account')}}{{index+1}}</template>
+            <template #prepend>{{$t('m.Account')}}{{index+1}}</template>
           </el-input>
         </el-col>
         <el-col :xs="24" :md="10">
@@ -21,13 +21,13 @@
             v-model="passwordListTmp[index]"
             size="small"
             show-password>
-            <template slot="prepend">{{$t('m.Password')}}{{index+1}}</template>
+            <template #prepend>{{$t('m.Password')}}{{index+1}}</template>
           </el-input>
         </el-col>
         <el-col :xs="24" :md="4" class="t-center">
           <el-button 
             type="danger" 
-            icon="el-icon-delete" 
+            :icon="$icons.Delete" 
             circle 
             size="small"
             @click="deleteAccount(index)">
@@ -41,13 +41,13 @@
         size="small"
         class="mg-top"
         @click="addAccount"
-        icon="el-icon-plus">{{ $t('m.Add_Account') }}
+        :icon="$icons.Plus">{{ $t('m.Add_Account') }}
       </el-button>
       <el-button
         type="primary"
         :loading="loading"
         style="margin-top:15px"
-        @click.native="saveSwitchConfig"
+        @click="saveSwitchConfig"
         size="small"
         >
         <i class="fa fa-save"> {{ $t('m.Save') }}</i>

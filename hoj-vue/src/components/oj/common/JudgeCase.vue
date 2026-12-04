@@ -3,12 +3,10 @@
     :shadow="isSubtask?'never':'hover'"
     :class="isSubtask?'subtask-list-card':'default-list-card'"
   >
-    <template v-if="!isSubtask">
-      <div slot="header">
-        <span class="panel-title home-title">
-          {{$t('m.Test_point_details')}}
-        </span>
-      </div>
+    <template #header v-if="!isSubtask">
+      <span class="panel-title home-title">
+        {{$t('m.Test_point_details')}}
+      </span>
     </template>
     <el-row :gutter="10">
       <el-col
@@ -20,7 +18,7 @@
         :key="index"
       >
         <el-tooltip placement="top">
-          <div slot="content">
+          <template #content><div >
             <template v-if="item.inputData">
               {{ $t('m.Input_File') }}：{{ item.inputData }}<br />
             </template>
@@ -32,7 +30,7 @@
             {{ $t('m.Case_tips') }}：{{
                   item.userOutput ? item.userOutput : $t('m.Nothing')
                 }}
-          </div>
+          </div></template>
           <div
             class="test-detail-item"
             :style="getTestCaseResultColor(item.status)"
@@ -46,10 +44,10 @@
             </div>
             <div class="test-run-static">
               <span v-if="item.score != null">
-                {{ item.score }} pts <i class="el-icon-success"></i>
+                {{ item.score }} pts <el-icon ><SuccessFilled /></el-icon>
               </span>
               <span v-else>
-                <i class="el-icon-success"></i>
+                <el-icon ><SuccessFilled /></el-icon>
               </span>
             </div>
           </div>
@@ -67,10 +65,10 @@
             </div>
             <div class="test-run-static">
               <span v-if="item.score != null">
-                {{ item.score }} pts <i class="el-icon-error"></i>
+                {{ item.score }} pts <el-icon ><CircleCloseFilled /></el-icon>
               </span>
               <span v-else>
-                <i class="el-icon-error"></i>
+                <el-icon ><CircleCloseFilled /></el-icon>
               </span>
             </div>
           </div>

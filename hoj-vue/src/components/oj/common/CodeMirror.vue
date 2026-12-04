@@ -14,7 +14,7 @@
           <span>{{ $t('m.Lang') }}:</span>
           <span>
             <el-select
-              :value="this.language"
+              :model-value="language"
               @change="onLangChange"
               class="left-adjust"
               size="small"
@@ -33,19 +33,19 @@
               placement="top"
             >
               <el-button
-                icon="el-icon-refresh"
+                :icon="$icons.Refresh"
                 @click="onResetClick"
                 size="small"
               ></el-button>
             </el-tooltip>
           </span>
-          <span v-if="isAuthenticated && !submitDisabled">
+          <span v-if="isAuthenticated && !submitDisabled && !isPkMode">
             <el-tooltip
               :content="$t('m.Get_Recently_Passed_Code')"
               placement="top"
             >
               <el-button
-                icon="el-icon-download"
+                :icon="$icons.Download"
                 size="small"
                 @click="getUserLastAccepetedCode"
               >
@@ -67,9 +67,10 @@
               placement="bottom"
             >
               <el-button
-                icon="el-icon-upload"
+                :icon="$icons.Upload"
                 @click="onUploadFile"
                 size="small"
+                v-if="!isPkMode"
               ></el-button>
             </el-tooltip>
           </span>
@@ -91,12 +92,12 @@
                 width="300"
                 trigger="click"
               >
-                <el-button
-                  slot="reference"
-                  icon="el-icon-s-tools"
+                <template #reference><el-button
+                  
+                  :icon="$icons.Tools"
                   size="small"
                 >
-                </el-button>
+                </el-button></template>
                 <div class="setting-title">{{ $t('m.Setting') }}</div>
                 <div class="setting-item">
                   <span class="setting-item-name">
@@ -104,7 +105,7 @@
                     {{ $t('m.Theme') }}
                   </span>
                   <el-select
-                    :value="this.theme"
+                    :model-value="theme"
                     @change="onThemeChange"
                     class="setting-item-value"
                     size="small"
@@ -124,7 +125,7 @@
                     {{ $t('m.FontSize') }}
                   </span>
                   <el-select
-                    :value="fontSize"
+                    :model-value="fontSize"
                     @change="onFontSizeChange"
                     class="setting-item-value"
                     size="small"
@@ -182,7 +183,7 @@
                     </svg> {{ $t('m.TabSize') }}
                   </span>
                   <el-select
-                    :value="tabSize"
+                    :model-value="tabSize"
                     @change="onTabSizeChange"
                     class="setting-item-value"
                     size="small"
@@ -220,7 +221,7 @@
                 placement="bottom"
               >
                 <el-button
-                  icon="el-icon-full-screen"
+                  :icon="$icons.FullScreen"
                   @click="switchFocusMode(true)"
                   size="small"
                 ></el-button>
@@ -267,9 +268,13 @@
       </codemirror>
     </div>
     <el-drawer
-      :visible.sync="openTestCaseDrawer"
-      style="position: absolute;"
+      v-model="drawerVisible"
+      class="test-judge-drawer"
+      modal-class="test-judge-overlay"
+      :title="$t('m.Online_Test')"
+      :append-to-body="false"
       :modal="false"
+      :lock-scroll="false"
       size="40%"
       :with-header="false"
       @close="closeDrawer"
@@ -278,8 +283,7 @@
       <el-tabs
         v-model="testJudgeActiveTab"
         type="border-card"
-        style="height: 100%;"
-        @tab-click="handleClick"
+        class="test-judge-tabs"
       >
         <el-tab-pane
           :label="$t('m.Test_Case')"
@@ -290,7 +294,7 @@
             <el-tag
               type="primary"
               class="tj-test-tag"
-              size="samll"
+              size="small"
               v-for="(example, index) of problemTestCase"
               :key="index"
               @click="addTestCaseToTestJudge(example.input, example.output, index)"
@@ -300,6 +304,7 @@
             </el-tag>
           </div>
           <el-input
+            id="guide-testcase-input"
             type="textarea"
             class="mt-10"
             :rows="7"
@@ -335,7 +340,7 @@
                   :closable="false"
                   show-icon
                 >
-                  <template slot="title">
+                  <template #title>
                     <span class="status-title">{{ getResultStatusName(testJudgeRes.problemJudgeMode,
                       testJudgeRes.status,
                       testJudgeRes.expectedOutput!=null) }}
@@ -344,10 +349,10 @@
                       </template>
                     </span>
                   </template>
-                  <template slot>
+                  <template #default>
                     <div style="display:flex">
                       <div style="margin-right:15px">
-                        <span class="color-gray mr-5"><i class="el-icon-time"></i></span>
+                        <span class="color-gray mr-5"><el-icon ><Clock /></el-icon></span>
                         <span class="color-gray mr-5">{{ $t('m.Time' )}}</span>
                         <span v-if="testJudgeRes.time!=null">{{testJudgeRes.time}}ms</span>
                         <span v-else>--ms</span>
@@ -442,9 +447,9 @@
             <template v-else>
               <div class="tj-res-tab mt-10">
                 <el-card>
-                  <div slot="header">
+                  <template #header><div >
                     <span class="ce-title">{{ $t('m.Compilation_Failed') }}</span>
-                  </div>
+                  </div></template>
                   <div style="color: #f90;font-weight: 600;">
                     <pre>{{ testJudgeRes.stderr }}</pre>
                   </div>
@@ -454,16 +459,19 @@
           </div>
         </el-tab-pane>
         <el-tab-pane>
-          <span slot="label">
-            <el-tag
+          <template #label><span >
+            <el-button
+              id="guide-run-btn"
               type="success"
-              class="tj-btn"
-              @click="submitTestJudge"
-              effect="plain"
+              size="small"
+              :loading="testJudgeLoding"
+              :disabled="isPkMode && submitDisabled"
+              @click.stop="submitTestJudge"
+              plain
             >
-              <i class="el-icon-video-play"> {{ $t('m.Running_Test') }}</i>
-            </el-tag>
-          </span>
+              <el-icon ><VideoPlay /></el-icon> {{ $t('m.Running_Test') }}
+            </el-button>
+          </span></template>
           <template v-if="!isAuthenticated">
             <div class="tj-res-tab mt-10">
               <el-alert
@@ -485,8 +493,9 @@
 import utils from "@/common/utils";
 import api from "@/common/api";
 import myMessage from "@/common/message";
-import { codemirror, CodeMirror } from "vue-codemirror-lite";
+import codemirror from "@/components/common/Codemirror.vue";
 import { JUDGE_STATUS, JUDGE_STATUS_RESERVE } from "@/common/constants";
+import { onGuideTestResult } from "@/common/guide";
 
 // 风格对应的样式
 import "codemirror/theme/monokai.css";
@@ -607,6 +616,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    isPkMode: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -690,6 +703,15 @@ export default {
       //   });
       // }
     });
+    // PK模式下禁用粘贴
+    if (this.isPkMode) {
+      this.editor.on('paste', (cmInstance, event) => {
+        event.preventDefault();
+        if (this.$t) {
+          this.$msg.warning(this.$t('m.PK_No_Paste'));
+        }
+      });
+    }
     this.$nextTick(() => {
       this.editor.refresh();
     })
@@ -697,6 +719,9 @@ export default {
   methods: {
     onEditorCodeChange(newCode) {
       this.$emit("update:value", newCode);
+    },
+    getCode() {
+      return this.editor ? this.editor.getValue() : this.value;
     },
     onLangChange(newVal) {
       this.editor.setOption("mode", this.mode[newVal]);
@@ -707,14 +732,12 @@ export default {
       this.$emit("changeTheme", newTheme);
     },
     onFontSizeChange(fontSize) {
-      this.fontSize = fontSize;
+      this.$emit("update:fontSize", fontSize);
       this.$nextTick(() => {
         this.editor.refresh();
       })
-      this.$emit("update:fontSize", fontSize);
     },
     onTabSizeChange(tabSize) {
-      this.tabSize = tabSize;
       this.$emit("update:tabSize", tabSize);
       this.editor.setOption("tabSize", tabSize);
       this.editor.setOption("indentUnit", tabSize);
@@ -758,39 +781,46 @@ export default {
     },
 
     submitTestJudge() {
+      if (this.testJudgeLoding || (this.isPkMode && this.submitDisabled)) return;
       if (!this.isAuthenticated) {
-        myMessage.warning(this.$i18n.t("m.Please_login_first"));
+        myMessage.warning(this.$t("m.Please_login_first"));
         this.$store.dispatch("changeModalStatus", { visible: true });
         return;
       }
 
-      if (this.value.trim() === "") {
-        myMessage.error(this.$i18n.t("m.Code_can_not_be_empty"));
+      // 直接读编辑器实例，避免父组件 code/value 尚未同步时被误判为空
+      const code = this.getCode();
+      if (code.trim() === "") {
+        myMessage.error(this.$t("m.Code_can_not_be_empty"));
         return;
       }
 
-      if (this.value.length > 65535) {
-        myMessage.error(this.$i18n.t("m.Code_Length_can_not_exceed_65535"));
+      if (code.length > 65535) {
+        myMessage.error(this.$t("m.Code_Length_can_not_exceed_65535"));
         return;
       }
       let data = {
         pid: this.pid,
         language: this.language,
-        code: this.value,
+        code,
         type: this.type,
         userInput: this.userInput,
         expectedOutput: this.expectedOutput,
         mode: this.mode[this.language],
         isRemoteJudge: this.isRemoteJudge,
       };
-      api.submitTestJudge(data).then(
+      this.testJudgeLoding = true;
+      this.testJudgeActiveTab = "result";
+      this.testJudgeRes = { status: JUDGE_STATUS_RESERVE["Pending"] };
+      return api.submitTestJudge(data).then(
         (res) => {
           this.testJudgeKey = res.data.data;
           this.testJudgeActiveTab = "result";
           this.testJudgeLoding = true;
           this.checkTestJudgeStatus();
         },
-        (err) => {
+        () => {
+          this.testJudgeLoding = false;
           this.testJudgeActiveTab = "input";
         }
       );
@@ -809,9 +839,11 @@ export default {
               // status不为pending
               this.testJudgeRes = resData;
               this.equalsExpectedOuput = null;
+              // 新手引导：自测通过进第 6 步，没通过回第 3 步
+              onGuideTestResult(resData.status == JUDGE_STATUS_RESERVE["ac"]);
               if (resData.status == JUDGE_STATUS_RESERVE["ac"]) {
                 let size = this.problemTestCase.length;
-                for (let i = 0; i < size; i++) {
+                for (let i = 0; i <size; i++) {
                   let example = this.problemTestCase[i];
                   if (
                     example.input == this.testJudgeRes.userInput &&
@@ -847,6 +879,14 @@ export default {
     },
   },
   computed: {
+    drawerVisible: {
+      get() {
+        return this.openTestCaseDrawer;
+      },
+      set(val) {
+        this.$emit("update:openTestCaseDrawer", val);
+      },
+    },
     editor() {
       // get current editor object
       return this.$refs.myEditor.editor;
@@ -866,6 +906,9 @@ export default {
     },
   },
   watch: {
+    language(newVal) {
+      this.editor.setOption("mode", this.mode[newVal]);
+    },
     height(newVal){
       this.editor.setSize('100%', newVal);
       this.$nextTick(() => {
@@ -887,7 +930,7 @@ export default {
       }
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     // 防止切换组件后仍然不断请求
     clearInterval(this.refreshStatus);
   },
@@ -930,8 +973,34 @@ export default {
 .select-row {
   margin-top: 4px;
 }
-/deep/.el-drawer__body {
-  border: 1px solid rgb(240, 240, 240);
+/* Element Plus positions the overlay, not just the drawer, against the viewport.
+   Keep this embedded panel inside the editor and allow clicks outside it. */
+:deep(.test-judge-overlay) {
+  position: absolute !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+:deep(.test-judge-drawer) {
+  pointer-events: auto;
+}
+:deep(.test-judge-drawer .el-drawer__body) {
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.test-judge-tabs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.test-judge-tabs :deep(.el-tabs__header) {
+  flex-shrink: 0;
+}
+.test-judge-tabs :deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .tj-btn {
   font-size: 13px;
@@ -964,7 +1033,7 @@ export default {
 .tj-res-item .value {
   flex: 10;
 }
-/deep/.el-textarea__inner[readonly] {
+:deep(.el-textarea__inner[readonly]){
   background-color: #f7f8f9 !important;
 }
 .color-gray {
@@ -995,15 +1064,7 @@ export default {
     float: right;
   }
 }
-/deep/.el-tabs__content {
-  position: absolute;
-  top: 40px;
-  bottom: 2px;
-  left: 0;
-  right: 0;
-  overflow-y: auto;
-}
-/deep/.el-card__header {
+:deep(.el-card__header){
   padding: 10px 25px;
   background-color: antiquewhite;
 }

@@ -8,8 +8,7 @@ import SubmissionList from "@/views/oj/status/SubmissionList.vue"
 import SubmissionDetails from "@/views/oj/status/SubmissionDetails.vue"
 import ContestList from "@/views/oj/contest/ContestList.vue"
 import Problem from "@/views/oj/problem/Problem.vue"
-import ACMRank from "@/views/oj/rank/ACMRank.vue"
-import OIRank from "@/views/oj/rank/OIRank.vue"
+import DynamicRatingRank from "@/views/oj/rank/DynamicRatingRank.vue"
 import ContestDetails from "@/views/oj/contest/ContestDetails.vue"
 import ACMScoreBoard from "@/views/oj/contest/outside/ACMScoreBoard.vue"
 import OIScoreBoard from "@/views/oj/contest/outside/OIScoreBoard.vue"
@@ -43,6 +42,12 @@ import GroupDiscussionList from '@/views/oj/group/children/GroupDiscussionList.v
 import GroupMemberList from '@/views/oj/group/children/GroupMemberList.vue'
 import GroupSetting from '@/views/oj/group/children/GroupSetting.vue'
 import GroupRank from '@/views/oj/group/children/GroupRank.vue'
+import AssignmentList from '@/views/oj/assignment/AssignmentList.vue'
+import AssignmentDetails from '@/views/oj/assignment/AssignmentDetails.vue'
+import AssignmentProblemList from '@/views/oj/assignment/AssignmentProblemList.vue'
+import Chat from '@/views/oj/chat/Chat.vue'
+import PkPage from '@/views/oj/pk/PkPage.vue'
+import PkLobby from '@/views/oj/pk/PkLobby.vue'
 import NotFound from "@/views/404.vue"
 
 const ojRoutes = [
@@ -236,18 +241,11 @@ const ojRoutes = [
     component: SubmissionDetails,
     meta: {title: 'Submission Details' }
   },
-  {
-    path: '/acm-rank',
-    name: 'ACM Rank',
-    component: ACMRank,
-    meta: { title: 'ACM Rank' }
-  },
-  {
-    path: '/oi-rank',
-    name: 'OI Rank',
-    component: OIRank,
-    meta: { title: 'OI Rank' }
-  },
+  { path: '/acm-rank', name: 'ACM Rank', redirect: '/problem-rank' },
+  { path: '/oi-rank', name: 'OI Rank', redirect: '/problem-rank' },
+  { path: '/dynamic-rank', name: 'Dynamic Rating Rank', redirect: '/problem-rank' },
+  { path: '/problem-rank', name: 'Problem Rank', component: DynamicRatingRank, meta: { title: 'Problem Rank' } },
+  { path: '/battle-rank', name: 'Battle Rank', component: DynamicRatingRank, props: { battle: true }, meta: { title: 'Battle Rank' } },
   {
     path: '/reset-password',
     name: 'SetNewPassword',
@@ -409,6 +407,53 @@ const ojRoutes = [
     ]
   },
   {
+    path: '/assignment',
+    name: 'AssignmentList',
+    component: AssignmentList,
+    meta: { title: 'Assignment' }
+  },
+  {
+    name: 'AssignmentDetails',
+    path: '/assignment/:assignmentID',
+    component: AssignmentDetails,
+    meta: { title: 'Assignment Details', requireAuth: true }
+  },
+  {
+    name: 'AssignmentProblemList',
+    path: '/assignment/:assignmentID/problem',
+    component: AssignmentProblemList,
+    meta: { title: 'Assignment Problem List', requireAuth: true }
+  },
+  {
+    name: 'AssignmentFullProblemDetails',
+    path: '/assignment/:assignmentID/problem/:problemID/full-screen',
+    component: Problem,
+    meta: { title: 'Assignment Problem Details', requireAuth: true, fullScreenSource: 'assignment' }
+  },
+  {
+    path: '/chat',
+    name: 'Chat',
+    component: Chat,
+    meta: { requireAuth: true, title: 'Chat' }
+  },
+  {
+    path: '/battle',
+    name: 'PkLobby',
+    component: PkLobby,
+    meta: { title: 'Battle Lobby' }
+  },
+  {
+    path: '/pk/:matchId',
+    name: 'PkPage',
+    component: PkPage,
+    meta: { requireAuth: true, title: 'PK Battle' }
+  },
+  {
+    path: '/pk-history',
+    name: 'PkHistory',
+    redirect: { path: '/battle', query: { tab: 'history' } }
+  },
+  {
     path: '/introduction',
     meta: {title: 'Introduction'},
     component:Introduction,
@@ -457,9 +502,8 @@ const ojRoutes = [
     ]
   },
   {
-    path: '*',
-    meta: {title: '404'},
-    component:NotFound,
+    path: '/:pathMatch(.*)*',
+    component: NotFound,
     meta: { title: '404' }
   }
 ]

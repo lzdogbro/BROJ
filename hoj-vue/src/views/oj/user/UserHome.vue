@@ -7,18 +7,20 @@
         :size="130"
         color="#FFF"
         :src="profile.avatar"
+        :gender="profile.gender"
       ></avatar>
+      <PresenceBadge :uid="profile.uid" />
     </div>
     <el-card>
       <div class="recent-login">
         <el-tooltip
-          :content="profile.recentLoginTime | localtime"
+          :content="$localtime(profile.recentLoginTime)"
           placement="top"
         >
-          <el-tag type="success" effect="plain" size="medium">
+          <el-tag type="success" effect="plain">
             <i class="fa fa-circle">
               {{ $t('m.Recent_login_time')
-              }}{{ profile.recentLoginTime | fromNow }}</i
+              }}{{ $fromNow(profile.recentLoginTime) }}</i
             >
           </el-tag>
         </el-tooltip>
@@ -56,6 +58,11 @@
               {{ profile.nickname }}
             </el-tag>
           </span>
+        </p>
+        <p v-if="canSendChat" style="margin-top: 10px;">
+          <el-button type="primary" size="small" :icon="$icons.Promotion" @click="goToChat">
+            {{ $t('m.Chat_Send_Message') }}
+          </el-button>
         </p>
         <span class="default-info" v-if="profile.school"
           ><i class="fa fa-graduation-cap" aria-hidden="true"></i>
@@ -109,21 +116,34 @@
             </el-card>
           </el-col>
           <el-col :md="6" :sm="24">
-            <el-card shadow="always" class="rating">
+            <el-card shadow="always" class="pk-score">
               <p>
-                <i class="fa fa-user-secret" aria-hidden="true"></i>
-                {{ $t('m.UserHome_Rating') }}
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  version="1.1"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  style="vertical-align: middle; margin-right: 4px;"
+                >
+                  <rect x="11" y="2" width="2" height="13" fill="currentColor"/>
+                  <polygon points="12,2 9,5 15,5" fill="currentColor"/>
+                  <rect x="5" y="10" width="14" height="2" rx="0.5" fill="currentColor"/>
+                  <rect x="11" y="14" width="2" height="7" fill="currentColor"/>
+                  <rect x="9" y="20" width="6" height="2" rx="1" fill="currentColor"/>
+                </svg>
+                {{ $t('m.Ladder_Score') }}
               </p>
               <p class="data-number">
-                {{ profile.rating ? profile.rating : '--' }}
+                {{ profile.ladderScore != null ? Number(profile.ladderScore).toFixed(2) : '--' }}
               </p>
             </el-card>
           </el-col>
         </el-row>
         <el-card style="margin-top:1rem;" v-if="loadingCalendarHeatmap">
           <div class="card-title">
-            <i class="el-icon-data-analysis" style="color:#409eff">
-            </i>
+            <el-icon  style="color:#409eff"><DataAnalysis /></el-icon>
             {{ $t('m.Thermal_energy_table_submitted_in_the_last_year') }}
           </div>
           <calendar-heatmap 
@@ -153,18 +173,17 @@
               <el-card class="level-card"
                 v-if="profile.solvedGroupByDifficulty != null">
                 <div class="card-title" style="font-size: 1rem;">
-                  <i class="el-icon-set-up" style="color:#409eff">
-                  </i>
+                  <el-icon style="color:#409eff"><SetUp /></el-icon>
                   {{ $t('m.Difficulty_Statistics') }}
                 </div>
                 <el-collapse accordion>
                   <el-collapse-item v-for="(level, key) in PROBLEM_LEVEL" :key="key">
-                    <template slot="title">
+                    <template #title>
                       <div style="width: 100%;text-align: left;">
                         <el-tag
                         effect="dark"
                         :style="getLevelColor(key)"
-                        size="medium">
+                       >
                         {{ getLevelName(key) }}
                         </el-tag>
                         <span class="card-p-count">
@@ -192,14 +211,14 @@
               </el-card>
 
               <template v-if="profile.solvedList.length">
-                  <el-divider><i class="el-icon-circle-check"></i></el-divider>
+                  <el-divider><el-icon ><CircleCheck /></el-icon></el-divider>
                   <div>
                     {{ $t('m.List_Solved_Problems') }}
                     <el-button
                       type="primary"
-                      icon="el-icon-refresh"
+                      :icon="$icons.Refresh"
                       circle
-                      size="mini"
+                      size="small"
                       @click="freshProblemDisplayID"
                     ></el-button>
                   </div>
@@ -226,18 +245,19 @@
   </div>
 </template>
 <script>
+import PresenceBadge from "@/components/oj/common/PresenceBadge.vue";
 import { mapActions } from 'vuex';
 import api from '@/common/api';
 import myMessage from '@/common/message';
 import { addCodeBtn } from '@/common/codeblock';
-import Avatar from 'vue-avatar';
-import 'vue-calendar-heatmap/dist/vue-calendar-heatmap.css'
-import { CalendarHeatmap } from 'vue-calendar-heatmap'
+import Avatar from '@/components/common/Avatar.vue';
+import CalendarHeatmap from '@/components/common/CalendarHeatmap.vue'
 import { PROBLEM_LEVEL } from '@/common/constants';
 import utils from '@/common/utils';
 import Markdown from '@/components/oj/common/Markdown';
 export default {
   components: {
+    PresenceBadge,
     Avatar,
     CalendarHeatmap,
     Markdown
@@ -253,6 +273,7 @@ export default {
         signature: '',
         total: 0,
         rating: 0,
+        pkScore: null,
         score: 0,
         solvedList: [],
         solvedGroupByDifficulty:null,
@@ -315,6 +336,10 @@ export default {
       api.getUserInfo(uid, username).then((res) => {
         this.changeDomTitle({ title: res.data.username });
         this.profile = res.data.data;
+        const profile = this.profile;
+        api.getUserRating(profile.uid).then(({ data }) => {
+          if (this.profile === profile) this.profile.ladderScore = data.data.ladderScore;
+        }).catch(() => {});
         this.$nextTick((_) => {
           addCodeBtn();
         });
@@ -337,7 +362,7 @@ export default {
     getSumScore(scoreList) {
       if (scoreList) {
         var sum = 0;
-        for (let i = 0; i < scoreList.length; i++) {
+        for (let i = 0; i <scoreList.length; i++) {
           sum += scoreList[i];
         }
         return sum;
@@ -360,6 +385,25 @@ export default {
       }else{
         return list.length;
       }
+    },
+    goToChat() {
+      this.$router.push({
+        name: 'Chat',
+        query: {
+          uid: this.profile.uid,
+          username: this.profile.username,
+          nickname: this.profile.nickname,
+          avatar: this.profile.avatar
+        }
+      });
+    }
+  },
+  computed: {
+    canSendChat() {
+      let userInfo = this.$store.getters.userInfo;
+      let isAuth = this.$store.getters.isAuthenticated;
+      if (!isAuth || !this.profile.uid) return false;
+      return userInfo.uid !== this.profile.uid;
     }
   },
   watch: {
@@ -419,7 +463,7 @@ export default {
   color: #fff;
   font-size: 14px;
 }
-.rating {
+.pk-score {
   background: #dd6161;
   color: #fff;
   font-size: 14px;
@@ -558,27 +602,27 @@ export default {
   text-align: left;
   margin-bottom: 10px;
 }
-/deep/.vch__day__square {
+:deep(.vch__day__square){
   cursor: pointer!important;
   transition: all .2s ease-in-out!important;
 }
-/deep/.vch__day__square:hover{
+:deep(.vch__day__square:hover){
   height: 11px !important;
   width: 11px !important;
 }
 
-/deep/svg.vch__wrapper rect.vch__day__square:hover {
+:deep(svg.vch__wrapper rect.vch__day__square:hover){
   stroke: rgb(115, 179, 243) !important;
 }
 
-/deep/svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label,
-/deep/svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label,
-/deep/svg.vch__wrapper .vch__legend__wrapper text{
+:deep(svg.vch__wrapper .vch__months__labels__wrapper text.vch__month__label),
+:deep(svg.vch__wrapper .vch__days__labels__wrapper text.vch__day__label),
+:deep(svg.vch__wrapper .vch__legend__wrapper text){
   font-size: 0.5rem !important;
   font-weight: 600 !important;
 }
 
-/deep/rect{
+:deep(rect){
   rx: 2;
   ry: 2;
 }

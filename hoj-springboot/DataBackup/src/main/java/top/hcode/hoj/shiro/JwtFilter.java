@@ -12,7 +12,6 @@ import org.apache.shiro.web.filter.authc.AuthenticatingFilter;
 import org.apache.shiro.web.util.WebUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerExecutionChain;
@@ -25,10 +24,10 @@ import top.hcode.hoj.utils.JwtUtils;
 import top.hcode.hoj.utils.RedisUtils;
 import top.hcode.hoj.utils.ServiceContextUtils;
 
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.UUID;
 
@@ -37,7 +36,9 @@ import java.util.UUID;
  * @Date: 2020/7/19 23:16
  * @Description:
  */
-@Component
+// Shiro 3.x 的 ShiroWebFilterConfiguration 会按 Filter bean 名收集过滤器，
+// 名称必须与 ShiroConfig 过滤链里用的 "jwt" 一致，否则报 "no filter with name 'jwt'"
+@Component("jwt")
 @Slf4j(topic = "hoj")
 public class JwtFilter extends AuthenticatingFilter {
 
@@ -56,7 +57,16 @@ public class JwtFilter extends AuthenticatingFilter {
                 "requestMappingHandlerMapping", RequestMappingHandlerMapping.class);
         try {
             HandlerExecutionChain handler = mapping.getHandler(httpRequest);
-            HandlerMethod handlerClazz = (HandlerMethod) handler.getHandler();
+            if (handler == null) {
+                // 未匹配到任何处理器（如404），放行交由后续处理
+                return true;
+            }
+            Object handlerObj = handler.getHandler();
+            if (!(handlerObj instanceof HandlerMethod)) {
+                // 静态资源等非控制器处理器，无需登录鉴权
+                return true;
+            }
+            HandlerMethod handlerClazz = (HandlerMethod) handlerObj;
             // 判断请求是否访问的是公共接口，如果拥有@AnonApi注解则不再走登录认证，直接访问controller对应的方法
             AnonApi anonApi = ServiceContextUtils.getAnnotation(handlerClazz.getMethod(),
                     handlerClazz.getBeanType(),
@@ -92,7 +102,9 @@ public class JwtFilter extends AuthenticatingFilter {
                 return false;
             }
         } catch (Exception e) {
-            return true;
+            // 鉴权判断异常时按“未授权”处理（fail-closed），避免异常时静默放行
+            log.error("JwtFilter 鉴权判断异常", e);
+            return false;
         }
     }
 
@@ -113,7 +125,9 @@ public class JwtFilter extends AuthenticatingFilter {
         HttpServletRequest request = (HttpServletRequest) servletRequest;
         String token = request.getHeader("Authorization");
         if (StrUtil.isBlank(token)) {
-            return true;
+            // 缺少 token 一律拒绝（fail-closed），避免未登录直接放行
+            return this.onLoginFailure(null,
+                    new AuthenticationException("请先登录后再访问该接口！"), servletRequest, servletResponse);
         } else {
             // 判断是否已过期
             Claims claim = jwtUtils.getClaimByToken(token);
@@ -180,32 +194,16 @@ public class JwtFilter extends AuthenticatingFilter {
             CommonResult<Void> result = CommonResult.errorResponse(throwable.getMessage(), resultStatus);
             String json = JSONUtil.toJsonStr(result);
             httpResponse.setContentType("application/json;charset=utf-8");
+            // 该错误响应在过滤器内直接写出、不会经过 Spring 的 CORS 处理器，需自行补 Allow-Origin 以便前端读取
+            httpResponse.setHeader("Access-Control-Allow-Origin", httpRequest.getHeader("Origin"));
             httpResponse.setHeader("Access-Control-Expose-Headers", "Refresh-Token,Authorization,Url-Type"); //让前端可用访问
             httpResponse.setHeader("Access-Control-Allow-Credentials", "true");
             httpResponse.setHeader("Url-Type", httpRequest.getHeader("Url-Type")); // 为了前端能区别请求来源
             httpResponse.setStatus(resultStatus.getStatus());
             httpResponse.getWriter().print(json);
         } catch (IOException e1) {
+            log.error("JwtFilter 写出错误响应失败", e1);
         }
     }
 
-    /**
-     * 对跨域提供支持
-     */
-    @Override
-    protected boolean preHandle(ServletRequest request, ServletResponse response) throws Exception {
-        HttpServletRequest httpServletRequest = WebUtils.toHttp(request);
-        HttpServletResponse httpServletResponse = WebUtils.toHttp(response);
-        httpServletResponse.setHeader("Access-control-Allow-Origin", httpServletRequest.getHeader("Origin"));
-        httpServletResponse.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS,PUT,DELETE");
-        httpServletResponse.setHeader("Access-Control-Allow-Headers", httpServletRequest.getHeader("Access-Control-Request-Headers"));
-        httpServletResponse.setHeader("Access-Control-Expose-Headers",
-                "Refresh-Token,Authorization,Url-Type,Content-disposition,Content-Type"); //让前端可用访问
-        // 跨域时会首先发送一个OPTIONS请求，这里我们给OPTIONS请求直接返回正常状态
-        if (httpServletRequest.getMethod().equals(RequestMethod.OPTIONS.name())) {
-            httpServletResponse.setStatus(org.springframework.http.HttpStatus.OK.value());
-            return false;
-        }
-        return super.preHandle(request, response);
-    }
 }

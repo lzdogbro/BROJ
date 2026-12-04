@@ -17,7 +17,7 @@ import top.hcode.hoj.dao.msg.AdminSysNoticeEntityService;
 import top.hcode.hoj.dao.msg.UserSysNoticeEntityService;
 import top.hcode.hoj.dao.user.SessionEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Date;
 import java.util.List;
 

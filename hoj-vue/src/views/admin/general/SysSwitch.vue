@@ -1,15 +1,15 @@
 <template>
   <div>
     <el-card class="card-top">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.System_Switch') }}</span>
-      </div>
+      </div></template>
       <el-row :gutter="20">
         <el-col :xs="24" :md="12">
             <el-card>
-                <div slot="header">
+                <template #header><div >
                     <span class="switch-item-title">{{ $t('m.Judge_Config') }}</span>
-                </div>
+                </div></template>
                 <el-form
                     :label-position="labelPosition"
                     label-width="320px"
@@ -40,6 +40,15 @@
                         >
                         </el-switch>
                     </el-form-item>
+                    <el-form-item :label="$t('m.Open_Remote_Judge')" label-width="320px">
+                        <el-switch
+                            v-model="switchConfig.openRemoteJudge"
+                            active-color="#13ce66"
+                            inactive-color="#ff4949"
+                        >
+                        </el-switch>
+                        <span class="switch-tip">{{ $t('m.Open_Remote_Judge_Tip') }}</span>
+                    </el-form-item>
                     <el-form-item :label="$t('m.Hide_Non_Contest_Submission_Code')" label-width="320px">
                         <el-switch
                             v-model="switchConfig.hideNonContestSubmissionCode"
@@ -59,7 +68,7 @@
                   type="primary"
                   :loading="loading"
                   style="margin-top:15px"
-                  @click.native="saveSwitchConfig"
+                  @click="saveSwitchConfig"
                   size="small"
                   ><i class="fa fa-save"> {{ $t('m.Save') }}</i></el-button
                 >
@@ -67,9 +76,9 @@
         </el-col>
         <el-col :xs="24" :md="12">
             <el-card class="card-top">
-                <div slot="header">
+                <template #header><div >
                     <span class="switch-item-title">{{ $t('m.Discussion_Config') }}</span>
-                </div>
+                </div></template>
                 <el-form
                     :label-position="labelPosition"
                     label-width="320px"
@@ -123,7 +132,7 @@
                   type="primary"
                   :loading="loading"
                   style="margin-top:15px"
-                  @click.native="saveSwitchConfig"
+                  @click="saveSwitchConfig"
                   size="small"
                   ><i class="fa fa-save"> {{ $t('m.Save') }}</i></el-button
                 >
@@ -131,9 +140,9 @@
         </el-col>
         <el-col :xs="24" :md="12">
             <el-card class="card-top">
-                <div slot="header">
+                <template #header><div >
                     <span class="switch-item-title">{{ $t('m.Group_Config') }}</span>
-                </div>
+                </div></template>
                 <el-form
                     :label-position="labelPosition"
                     label-width="320px"
@@ -163,7 +172,7 @@
                   type="primary"
                   :loading="loading"
                   style="margin-top:15px"
-                  @click.native="saveSwitchConfig"
+                  @click="saveSwitchConfig"
                   size="small"
                   ><i class="fa fa-save"> {{ $t('m.Save') }}</i></el-button
                 >
@@ -173,54 +182,54 @@
       <el-row :gutter="15">
         <el-col :xs="24" :md="12" style="margin-top: 15px;">
           <RemoteJudgeAccount 
-            :usernameList.sync="switchConfig.hduUsernameList"
-            :passwordList.sync="switchConfig.hduPasswordList"
-            :loading.sync="loading"
+            v-model:usernameList="switchConfig.hduUsernameList"
+            v-model:passwordList="switchConfig.hduPasswordList"
+            v-model:loading="loading"
             @saveSwitchConfig="saveSwitchConfig"
             OJ="HDU">
           </RemoteJudgeAccount>
         </el-col>
         <el-col :xs="24" :md="12" style="margin-top: 15px;">
           <RemoteJudgeAccount 
-            :usernameList.sync="switchConfig.cfUsernameList"
-            :passwordList.sync="switchConfig.cfPasswordList"
-            :loading.sync="loading"
+            v-model:usernameList="switchConfig.cfUsernameList"
+            v-model:passwordList="switchConfig.cfPasswordList"
+            v-model:loading="loading"
             @saveSwitchConfig="saveSwitchConfig"
             OJ="Codeforces">
           </RemoteJudgeAccount>
         </el-col>
         <el-col :xs="24" :md="12" style="margin-top: 15px;">
           <RemoteJudgeAccount 
-            :usernameList.sync="switchConfig.pojUsernameList"
-            :passwordList.sync="switchConfig.pojPasswordList"
-            :loading.sync="loading"
+            v-model:usernameList="switchConfig.pojUsernameList"
+            v-model:passwordList="switchConfig.pojPasswordList"
+            v-model:loading="loading"
             @saveSwitchConfig="saveSwitchConfig"
             OJ="POJ">
           </RemoteJudgeAccount>
         </el-col>
         <el-col :xs="24" :md="12" style="margin-top: 15px;">
           <RemoteJudgeAccount 
-            :usernameList.sync="switchConfig.atcoderUsernameList"
-            :passwordList.sync="switchConfig.atcoderPasswordList"
-            :loading.sync="loading"
+            v-model:usernameList="switchConfig.atcoderUsernameList"
+            v-model:passwordList="switchConfig.atcoderPasswordList"
+            v-model:loading="loading"
             @saveSwitchConfig="saveSwitchConfig"
             OJ="Atcoder">
           </RemoteJudgeAccount>
         </el-col>
         <el-col :xs="24" :md="12" style="margin-top: 15px;">
           <RemoteJudgeAccount 
-            :usernameList.sync="switchConfig.spojUsernameList"
-            :passwordList.sync="switchConfig.spojPasswordList"
-            :loading.sync="loading"
+            v-model:usernameList="switchConfig.spojUsernameList"
+            v-model:passwordList="switchConfig.spojPasswordList"
+            v-model:loading="loading"
             @saveSwitchConfig="saveSwitchConfig"
             OJ="SPOJ">
           </RemoteJudgeAccount>
         </el-col>
         <el-col :xs="24" :md="12" style="margin-top: 15px;">
           <RemoteJudgeAccount
-              :usernameList.sync="switchConfig.libreojUsernameList"
-              :passwordList.sync="switchConfig.libreojPasswordList"
-              :loading.sync="loading"
+              v-model:usernameList="switchConfig.libreojUsernameList"
+              v-model:passwordList="switchConfig.libreojPasswordList"
+              v-model:loading="loading"
               @saveSwitchConfig="saveSwitchConfig"
               OJ="LibreOJ">
           </RemoteJudgeAccount>
@@ -232,7 +241,7 @@
 <script>
 import api from '@/common/api';
 import myMessage from '@/common/message';
-const RemoteJudgeAccount = () => import('@/components/admin/RemoteJudgeAccount.vue');
+import RemoteJudgeAccount from '@/components/admin/RemoteJudgeAccount.vue';
 export default {
   name: 'SystemConfig',
   components:{
@@ -276,6 +285,11 @@ export default {
 .switch-item-title{
   font-size: 18px;
   font-weight: bolder;
+}
+.switch-tip{
+  margin-left: 12px;
+  font-size: 12px;
+  color: #909399;
 }
 @media screen and (max-width: 992px) {
   .card-top{

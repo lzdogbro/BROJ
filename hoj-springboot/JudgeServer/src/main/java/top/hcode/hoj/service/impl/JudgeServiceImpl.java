@@ -19,7 +19,7 @@ import top.hcode.hoj.remoteJudge.RemoteJudgeContext;
 import top.hcode.hoj.service.JudgeService;
 import top.hcode.hoj.util.Constants;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.Objects;
 
@@ -63,6 +63,7 @@ public class JudgeServiceImpl implements JudgeService {
             judgeContext.updateOtherTable(judge.getSubmitId(),
                     Constants.Judge.STATUS_CANCELLED.getStatus(),
                     judge.getCid(),
+                    judge.getAid(),
                     judge.getUid(),
                     judge.getPid(),
                     judge.getGid(),
@@ -104,6 +105,7 @@ public class JudgeServiceImpl implements JudgeService {
             judgeContext.updateOtherTable(finalJudgeRes.getSubmitId(),
                     finalJudgeRes.getStatus(),
                     judge.getCid(),
+                    judge.getAid(),
                     judge.getUid(),
                     judge.getPid(),
                     judge.getGid(),
@@ -132,6 +134,7 @@ public class JudgeServiceImpl implements JudgeService {
             judgeContext.updateOtherTable(judge.getSubmitId(),
                     Constants.Judge.STATUS_CANCELLED.getStatus(),
                     judge.getCid(),
+                    judge.getAid(),
                     judge.getUid(),
                     judge.getPid(),
                     judge.getGid(),

@@ -20,7 +20,7 @@ import java.util.List;
 public interface ProblemService {
 
     public CommonResult<Page<ProblemVO>> getProblemList(Integer limit, Integer currentPage,
-                                                        String keyword, List<Long> tagId, Integer difficulty, String oj);
+                                                        String keyword, List<Long> tagId, Integer difficulty, String source, String oj, String sort);
 
     public CommonResult<RandomProblemVO> getRandomProblem();
 
@@ -30,6 +30,6 @@ public interface ProblemService {
 
     public CommonResult<LastAcceptedCodeVO> getUserLastAcceptedCode(Long pid, Long cid);
 
-    public CommonResult<List<ProblemFullScreenListVO>> getFullScreenProblemList(Long tid, Long cid);
+    public CommonResult<List<ProblemFullScreenListVO>> getFullScreenProblemList(Long tid, Long cid, Long aid);
 
 }

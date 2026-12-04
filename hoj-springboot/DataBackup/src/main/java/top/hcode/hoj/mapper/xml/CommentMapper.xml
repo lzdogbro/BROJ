@@ -8,6 +8,7 @@
         <result column="from_uid" property="fromUid"></result>
         <result column="from_name" property="fromName"></result>
         <result column="from_avatar" property="fromAvatar"></result>
+        <result column="from_gender" property="fromGender"></result>
         <result column="from_role" property="fromRole"></result>
         <result column="title_name" property="fromTitleName"></result>
         <result column="title_color" property="fromTitleColor"></result>
@@ -22,7 +23,7 @@
     <!-- 主查询  -->
     <select id="getCommentList" resultMap="map_CommentList" resultType="list">
         SELECT c.*,(SELECT COUNT(1) FROM reply WHERE comment_id=c.id and status=0) as total_reply_num,
-        u.title_name,u.title_color
+        u.title_name,u.title_color,u.gender as from_gender
         FROM comment c,user_info u
         <where>
                 c.status=0 AND u.uuid = c.from_uid
@@ -46,7 +47,7 @@
 
     <!-- 子查询 -->
     <select id="getCommentListReply" resultType="top.hcode.hoj.pojo.vo.ReplyVO">
-        select r.*,u.title_name as from_title_name,u.title_color as from_title_color from reply r,user_info u
+        select r.*,u.title_name as from_title_name,u.title_color as from_title_color,u.gender as from_gender from reply r,user_info u
         where
         r.comment_id=#{id} and r.status=0 and r.from_uid = u.uuid
         order by r.gmt_create desc LIMIT 3

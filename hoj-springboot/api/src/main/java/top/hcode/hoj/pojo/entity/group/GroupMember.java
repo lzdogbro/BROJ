@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -21,7 +20,7 @@ import java.util.Date;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@ApiModel(value="GroupMember对象", description="")
+@Schema(name = "GroupMember对象", description="")
 public class GroupMember implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -29,16 +28,16 @@ public class GroupMember implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @ApiModelProperty(value = "团队id")
+    @Schema(description = "团队id")
     private Long gid;
 
-    @ApiModelProperty(value = "用户id")
+    @Schema(description = "用户id")
     private String uid;
 
-    @ApiModelProperty(value = "默认为1表示申请中，2为拒绝，3为普通成员，4为管理员，5为超级管理员")
+    @Schema(description = "默认为1表示申请中，2为拒绝，3为普通成员，4为管理员，5为超级管理员")
     private Integer auth;
 
-    @ApiModelProperty(value = "申请理由")
+    @Schema(description = "申请理由")
     private String reason;
 
     @TableField(fill = FieldFill.INSERT)

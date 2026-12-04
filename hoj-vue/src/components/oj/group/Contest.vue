@@ -2,11 +2,11 @@
   <el-row>
     <el-col :span="24">
       <el-card shadow="never">
-        <div slot="header">
+        <template #header><div >
           <span class="panel-title home-title">
             {{ title }}
           </span>
-        </div>
+        </div></template>
         <el-form label-position="top">
           <el-row :gutter="20">
             <el-col :span="24">
@@ -25,7 +25,7 @@
                 :label="$t('m.Contest_Description')"
                 required
               >
-                <Editor :value.sync="contest.description"></Editor>
+                <Editor v-model:value="contest.description"></Editor>
               </el-form-item>
             </el-col>
             <el-col
@@ -294,17 +294,17 @@
                   :close-transition="false"
                   :key="username"
                   type="warning"
-                  size="medium"
+                 
                   @close="removeStarUser(username)"
                   style="margin-right: 7px;margin-top:4px"
                 >{{ username }}</el-tag>
                 <el-input
                   v-if="inputVisible"
-                  size="medium"
+                 
                   class="input-new-star-user"
                   v-model="starUserInput"
                   :trigger-on-focus="true"
-                  @keyup.enter.native="addStarUser"
+                  @keyup.enter="addStarUser"
                   @blur="addStarUser"
                 >
                 </el-input>
@@ -318,7 +318,7 @@
                     class="button-new-tag"
                     size="small"
                     @click="inputVisible = true"
-                    icon="el-icon-plus"
+                    :icon="$icons.Plus"
                   ></el-button>
                 </el-tooltip>
               </el-form-item>
@@ -507,14 +507,14 @@
               <div style="margin-bottom:10px">
                 <el-button
                   type="primary"
-                  icon="el-icon-plus"
+                  :icon="$icons.Plus"
                   circle
                   @click="insertEvent(-1)"
                   size="small"
                 ></el-button>
                 <el-button
                   type="danger"
-                  icon="el-icon-delete"
+                  :icon="$icons.Delete"
                   circle
                   @click="removeEvent()"
                   size="small"
@@ -603,7 +603,7 @@
                       v-if="contest.awardType == 1"
                       type="number"
                     >
-                      <template slot="append">%</template>
+                      <template #append>%</template>
                     </el-input>
                     <el-input
                       :placeholder="$t('m.Contest_Award_Number')"
@@ -620,7 +620,7 @@
         </el-form>
         <el-button
           type="primary"
-          @click.native="submit"
+          @click="submit"
         >{{
           $t('m.Save')
         }}</el-button>
@@ -636,7 +636,7 @@ import time from "@/common/time";
 import moment from "moment";
 import { mapGetters } from "vuex";
 import Editor from "@/components/admin/Editor.vue";
-const RankBox = () => import("@/components/oj/common/RankBox");
+import RankBox from "@/components/oj/common/RankBox";
 export default {
   name: "GroupContest",
   components: {
@@ -917,7 +917,7 @@ export default {
     addStarUser() {
       this.starUserInput = this.starUserInput.replace(/(^\s*)|(\s*$)/g, "");
       if (this.starUserInput) {
-        for (var i = 0; i < this.contest.starAccount.length; i++) {
+        for (var i = 0; i <this.contest.starAccount.length; i++) {
           if (this.contest.starAccount[i] == this.starUserInput) {
             mMessage.warning(this.$i18n.t("m.Add_Star_User_Error"));
             this.starUserInput = "";

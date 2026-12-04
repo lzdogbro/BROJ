@@ -7,7 +7,7 @@ import top.hcode.hoj.pojo.entity.training.TrainingRecord;
 import top.hcode.hoj.pojo.vo.TrainingRecordVO;
 import top.hcode.hoj.dao.training.TrainingRecordEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

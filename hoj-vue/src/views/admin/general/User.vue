@@ -1,13 +1,14 @@
 <template>
   <div class="view">
+    <el-alert v-if="casdoorEnabled" title="账号注册、导入、用户名、邮箱和密码由 Casdoor 管理；此处管理 OJ 资料、封禁与角色权限。" type="info" :closable="false" />
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.General_User') }}</span>
         <div class="filter-row">
           <span>
             <el-button
               type="danger"
-              icon="el-icon-delete-solid"
+              :icon="$icons.DeleteFilled"
               @click="deleteUsers(null)"
               size="small"
               >{{ $t('m.Delete') }}
@@ -18,9 +19,9 @@
               v-model="keyword"
               :placeholder="$t('m.Enter_keyword')"
               type="search"
-              size="medium"
+             
               @search-click="filterByKeyword"
-              @keyup.enter.native="filterByKeyword"
+              @keyup.enter="filterByKeyword"
             ></vxe-input>
           </span>
           <span>
@@ -34,7 +35,7 @@
             </el-switch>
           </span>
         </div>
-      </div>
+      </div></template>
       <vxe-table
         stripe
         auto-resize
@@ -84,7 +85,7 @@
           min-width="150"
         >
           <template v-slot="{ row }">
-            {{ row.gmtCreate | localtime }}
+            {{ $localtime(row.gmtCreate) }}
           </template>
         </vxe-table-column>
         <vxe-table-column
@@ -93,7 +94,7 @@
           min-width="100"
         >
           <template v-slot="{ row }">
-            {{ getRole(row.roles) | parseRole }}
+            {{ $parseRole(getRole(row.roles)) }}
           </template>
         </vxe-table-column>
         <vxe-table-column
@@ -118,9 +119,9 @@
               placement="top"
             >
               <el-button
-                icon="el-icon-edit-outline"
-                size="mini"
-                @click.native="openUserDialog(row)"
+                :icon="$icons.EditPen"
+                size="small"
+                @click="openUserDialog(row)"
                 type="primary"
               >
               </el-button>
@@ -131,9 +132,9 @@
               placement="top"
             >
               <el-button
-                icon="el-icon-delete-solid"
-                size="mini"
-                @click.native="deleteUsers([row.uid])"
+                :icon="$icons.DeleteFilled"
+                size="small"
+                @click="deleteUsers([row.uid])"
                 type="danger"
               >
               </el-button>
@@ -156,10 +157,10 @@
     </el-card>
 
     <!-- 导入csv用户数据 -->
-    <el-card style="margin-top:20px">
-      <div slot="header">
+    <el-card v-if="casdoorEnabled === false" style="margin-top:20px">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Import_User') }}</span>
-      </div>
+      </div></template>
       <p>1. {{ $t('m.Import_User_Tips1') }}</p>
       <p>2. {{ $t('m.Import_User_Tips2') }}</p>
       <p>3. {{ $t('m.Import_User_Tips3') }}</p>
@@ -172,7 +173,7 @@
         accept=".csv"
         :before-upload="handleUsersCSV"
       >
-        <el-button size="small" icon="el-icon-folder-opened" type="primary">{{
+        <el-button size="small" :icon="$icons.FolderOpened" type="primary">{{
           $t('m.Choose_File')
         }}</el-button>
       </el-upload>
@@ -254,14 +255,14 @@
           <el-button
             type="primary"
             size="small"
-            icon="el-icon-upload"
+            :icon="$icons.Upload"
             @click="handleUsersUpload"
             >{{ $t('m.Upload_All') }}
           </el-button>
           <el-button
             type="danger"
             size="small"
-            icon="el-icon-delete"
+            :icon="$icons.Delete"
             @click="handleResetData"
             >{{ $t('m.Clear_All') }}
           </el-button>
@@ -269,7 +270,7 @@
             class="page"
             layout="prev, pager, next"
             :page-size="uploadUsersPageSize"
-            :current-page.sync="uploadUsersCurrentPage"
+            v-model:current-page="uploadUsersCurrentPage"
             :total="uploadUsers.length"
           >
           </el-pagination>
@@ -278,10 +279,10 @@
     </el-card>
 
     <!--生成用户数据-->
-    <el-card style="margin-top:20px">
-      <div slot="header">
+    <el-card v-if="casdoorEnabled === false" style="margin-top:20px">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Generate_User') }}</span>
-      </div>
+      </div></template>
       <el-form
         :model="formGenerateUser"
         ref="formGenerateUser"
@@ -337,7 +338,7 @@
           <el-button
             type="primary"
             @click="generateUser"
-            icon="fa fa-users"
+            :icon="$icons.UserFilled"
             :loading="loadingGenerate"
             size="small"
           >
@@ -384,7 +385,7 @@
     <!--编辑用户的对话框-->
     <el-dialog
       :title="$t('m.User')"
-      :visible.sync="showUserDialog"
+      v-model="showUserDialog"
       width="350px"
     >
       <el-form
@@ -397,7 +398,7 @@
         <el-row :gutter="10">
           <el-col :span="24">
             <el-form-item :label="$t('m.Username')" required prop="username">
-              <el-input v-model="selectUser.username" size="small"></el-input>
+              <el-input v-model="selectUser.username" :disabled="casdoorEnabled !== false" size="small"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -407,7 +408,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('m.Email')" prop="email">
-              <el-input v-model="selectUser.email" size="small"></el-input>
+              <el-input v-model="selectUser.email" :disabled="casdoorEnabled !== false" size="small"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -415,7 +416,7 @@
               <el-switch
                 :active-value="true"
                 :inactive-value="false"
-                v-model="selectUser.setNewPwd"
+                v-model="selectUser.setNewPwd" :disabled="casdoorEnabled !== false"
               >
               </el-switch>
             </el-form-item>
@@ -508,19 +509,20 @@
           </el-col>
         </el-row>
       </el-form>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="danger" @click.native="showUserDialog = false">{{
+      <template #footer><span  class="dialog-footer">
+        <el-button type="danger" @click="showUserDialog = false">{{
           $t('m.Cancel')
         }}</el-button>
-        <el-button type="primary" @click.native="saveUser">{{
+        <el-button type="primary" @click="saveUser">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import { getCasdoorConfig } from "@/common/casdoor";
 import papa from 'papaparse'; // csv插件
 import api from '@/common/api';
 import utils from '@/common/utils';
@@ -529,7 +531,7 @@ export default {
   name: 'user',
   data() {
     const CheckTogtFrom = (rule, value, callback) => {
-      if (value < this.formGenerateUser.number_from) {
+      if (value <this.formGenerateUser.number_from) {
         callback(
           new Error(
             this.$i18n.t(
@@ -580,6 +582,7 @@ export default {
       );
     };
     return {
+      casdoorEnabled: null,
       // 一页显示的用户数
       pageSize: 10,
       // 用户总数
@@ -687,6 +690,7 @@ export default {
     };
   },
   mounted() {
+    getCasdoorConfig().then(config => { this.casdoorEnabled = config.enabled }).catch(() => {});
     this.getUserList(1);
   },
   methods: {
@@ -761,7 +765,7 @@ export default {
         ids = this.selectedUsers;
       }
       if (ids.length > 0) {
-        this.$confirm(this.$i18n.t('m.Delete_User_Tips'), 'Tips', {
+        this.$msgbox.confirm(this.$i18n.t('m.Delete_User_Tips'), 'Tips', {
           confirmButtonText: this.$i18n.t('m.OK'),
           cancelButtonText: this.$i18n.t('m.Cancel'),
           type: 'warning',
@@ -793,7 +797,7 @@ export default {
     // 用户表部分勾选 改变选中的内容
     handleSelectionChange({ records }) {
       this.selectedUsers = [];
-      for (let num = 0; num < records.length; num++) {
+      for (let num = 0; num <records.length; num++) {
         this.selectedUsers.push(records[num].uid);
       }
     },
@@ -819,7 +823,7 @@ export default {
             this.loadingGenerate = false;
             let url = '/api/file/generate-user-excel?key=' + res.data.data.key;
             utils.downloadFile(url).then(() => {
-              this.$alert(this.$i18n.t('m.Generate_User_Success'), 'Tips');
+              this.$msgbox.alert(this.$i18n.t('m.Generate_User_Success'), 'Tips');
             });
             this.getUserList(1);
           })
@@ -896,13 +900,13 @@ export default {
   padding-left: 10px;
 }
 
-/deep/ .el-tag--dark {
+:deep(.el-tag--dark){
   border-color: #fff;
 }
-/deep/.el-dialog__body {
+:deep(.el-dialog__body){
   padding-bottom: 0;
 }
-/deep/.el-form-item {
+:deep(.el-form-item){
   margin-bottom: 10px !important;
 }
 .notification p {

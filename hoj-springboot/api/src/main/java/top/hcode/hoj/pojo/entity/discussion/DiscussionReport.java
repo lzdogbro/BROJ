@@ -4,8 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -20,23 +19,23 @@ import java.util.Date;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@ApiModel(value="DiscussionReport对象", description="")
+@Schema(name = "DiscussionReport对象", description="")
 public class DiscussionReport {
     private static final long serialVersionUID = 1L;
 
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @ApiModelProperty(value = "讨论id")
+    @Schema(description = "讨论id")
     private Integer did;
 
-    @ApiModelProperty(value = "举报者的用户名")
+    @Schema(description = "举报者的用户名")
     private String reporter;
 
-    @ApiModelProperty(value = "举报内容")
+    @Schema(description = "举报内容")
     private String content;
 
-    @ApiModelProperty(value = "是否已读")
+    @Schema(description = "是否已读")
     private Boolean status;
 
     @TableField(fill = FieldFill.INSERT)

@@ -1,5 +1,5 @@
 <template>
-  <el-row>
+  <div class="training-list-page">
     <el-card>
       <section>
         <span class="find-training">{{ $t('m.Search_Training') }}</span>
@@ -7,9 +7,9 @@
           v-model="query.keyword"
           :placeholder="$t('m.Enter_keyword')"
           type="search"
-          size="medium"
+         
           style="width:230px"
-          @keyup.enter.native="filterByKeyword"
+          @keyup.enter="filterByKeyword"
           @search-click="filterByKeyword"
         ></vxe-input>
       </section>
@@ -17,14 +17,14 @@
         <b class="training-category">{{ $t('m.Training_Auth') }}</b>
         <div>
           <el-tag
-            size="medium"
+           
             class="category-item"
             :effect="query.auth ? 'plain' : 'dark'"
             @click="filterByAuthType(null)"
             >{{ $t('m.All') }}</el-tag
           >
           <el-tag
-            size="medium"
+           
             class="category-item"
             v-for="(key, index) in TRAINING_TYPE"
             :type="key.color"
@@ -39,14 +39,14 @@
         <b class="training-category">{{ $t('m.Training_Category') }}</b>
         <div>
           <el-tag
-            size="medium"
+           
             class="category-item"
             :style="getCategoryBlockColor(null)"
             @click="filterByCategory(null)"
             >{{ $t('m.All') }}</el-tag
           >
           <el-tag
-            size="medium"
+           
             class="category-item"
             v-for="(category, index) in categoryList"
             :style="getCategoryBlockColor(category)"
@@ -108,7 +108,7 @@
         >
           <template v-slot="{ row }">
             <el-tag
-              size="medium"
+             
               class="category-item"
               :style="
                 'background-color: #fff;color: ' +
@@ -175,10 +175,10 @@
           <template v-slot="{ row }">
             <span>
                 <el-tooltip
-                  :content="row.gmtModified | localtime"
+                  :content="$localtime(row.gmtModified)"
                   placement="top"
                 >
-                  <span>{{ row.gmtModified | fromNow }}</span>
+                  <span>{{ $fromNow(row.gmtModified) }}</span>
                 </el-tooltip>
               </span>
           </template>
@@ -189,9 +189,9 @@
       :total="total"
       :pageSize="limit"
       @on-change="filterByPage"
-      :current.sync="currentPage"
+      v-model:current="currentPage"
     ></Pagination>
-  </el-row>
+  </div>
 </template>
 
 <script>
@@ -200,7 +200,7 @@ import utils from '@/common/utils';
 import { TRAINING_TYPE } from '@/common/constants';
 import myMessage from '@/common/message';
 import { mapGetters } from 'vuex';
-const Pagination = () => import('@/components/oj/common/Pagination');
+import Pagination from '@/components/oj/common/Pagination';
 export default {
   name: 'TrainingList',
   components: {
@@ -373,6 +373,11 @@ export default {
 </script>
 
 <style scoped>
+.training-list-page {
+  display: flow-root;
+  min-width: 0;
+}
+
 section {
   display: flex;
   min-height: 3em;

@@ -7,11 +7,10 @@
       class="msg-title"
       effect="dark"
     >
-      <template slot="title">
+      <template #title>
         <span
-          ><i class="el-icon-s-promotion">
-            {{ $t('m.Message_Center') }}</i
-          ></span
+          ><el-icon><Promotion /></el-icon>
+            {{ $t('m.Message_Center') }}</span
         >
       </template>
     </el-alert>
@@ -23,56 +22,56 @@
       @tab-click="handleRouter"
     >
       <el-tab-pane name="DiscussMsg">
-        <span slot="label">
+        <template #label><span >
           <span>{{ $t('m.DiscussMsg') }}</span>
           <span style=" margin-left: 2px;" v-if="unreadMessage.comment > 0">
             <MsgSvg :total="unreadMessage.comment"></MsgSvg>
           </span>
-        </span>
+        </span></template>
         <transition name="fadeInUp" mode="out-in">
           <router-view v-if="route_name === 'DiscussMsg'"></router-view>
         </transition>
       </el-tab-pane>
       <el-tab-pane name="ReplyMsg">
-        <span slot="label">
+        <template #label><span >
           <span>{{ $t('m.ReplyMsg') }}</span>
           <span style=" margin-left: 2px;" v-if="unreadMessage.reply > 0">
             <MsgSvg :total="unreadMessage.reply"></MsgSvg>
           </span>
-        </span>
+        </span></template>
         <transition name="fadeInUp" mode="out-in">
           <router-view v-if="route_name === 'ReplyMsg'"></router-view>
         </transition>
       </el-tab-pane>
       <el-tab-pane name="LikeMsg">
-        <span slot="label">
+        <template #label><span >
           <span>{{ $t('m.LikeMsg') }}</span>
           <span style=" margin-left: 2px;" v-if="unreadMessage.like > 0">
             <MsgSvg :total="unreadMessage.like"></MsgSvg>
           </span>
-        </span>
+        </span></template>
         <transition name="fadeInUp" mode="out-in">
           <router-view v-if="route_name === 'LikeMsg'"></router-view>
         </transition>
       </el-tab-pane>
       <el-tab-pane name="SysMsg">
-        <span slot="label">
+        <template #label><span >
           <span>{{ $t('m.SysMsg') }}</span>
           <span style=" margin-left: 2px;" v-if="unreadMessage.sys > 0">
             <MsgSvg :total="unreadMessage.sys"></MsgSvg>
           </span>
-        </span>
+        </span></template>
         <transition name="fadeInUp" mode="out-in">
           <router-view v-if="route_name === 'SysMsg'"></router-view>
         </transition>
       </el-tab-pane>
       <el-tab-pane name="MineMsg">
-        <span slot="label">
+        <template #label><span >
           <span>{{ $t('m.MineMsg') }}</span>
           <span style=" margin-left: 2px;" v-if="unreadMessage.mine > 0">
             <MsgSvg :total="unreadMessage.mine"></MsgSvg>
           </span>
-        </span>
+        </span></template>
         <transition name="fadeInUp" mode="out-in">
           <router-view v-if="route_name === 'MineMsg'"></router-view>
         </transition>
@@ -102,7 +101,7 @@ export default {
   },
   methods: {
     handleRouter(tab) {
-      let name = tab.name;
+      let name = tab.paneName;
       if (name !== this.$route.name) {
         this.$router.push({ name: name });
       }
@@ -118,28 +117,28 @@ export default {
 .msg-title {
   background-image: linear-gradient(135deg, #2afadf 10%, #4c83ff 100%);
 }
-/deep/.el-alert__title {
+:deep(.el-alert__title){
   font-size: 18px !important;
   line-height: 18px !important;
 }
-/deep/.el-tabs__item {
+:deep(.el-tabs__item){
   text-align: center !important;
 }
-/deep/.el-tabs__item {
+:deep(.el-tabs__item){
   padding: 0 40px;
   line-height: 53px;
   height: 53px;
   font-weight: 700;
 }
-/deep/.el-card__body {
+:deep(.el-card__body){
   padding: 15px;
   padding-bottom: 10px;
 }
 @media only screen and (max-width: 767px) {
-  /deep/.el-tabs__item {
+  :deep(.el-tabs__item){
     padding: 0 10px;
   }
-  /deep/.el-tabs__content {
+  :deep(.el-tabs__content){
     padding: 12px;
     padding-left: 0px !important;
   }

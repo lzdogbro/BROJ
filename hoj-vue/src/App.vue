@@ -4,9 +4,14 @@
     <div v-if="!isAdminView" class="full-height flex-column">
       <NavBar></NavBar>
       <div id="oj-content">
-        <transition name="el-zoom-in-bottom">
-          <router-view></router-view>
-        </transition>
+        <router-view v-slot="{ Component, route }">
+          <transition name="el-zoom-in-bottom">
+            <!-- 只用 path 作为 key：同一路由下的 query 变化（筛选/分页/搜索词）不应销毁重建页面，
+                 由各页面自己的 $route watcher 增量刷新。改动前这里用的是 route.fullPath，
+                 导致题目列表每点一次筛选就整页重建。 -->
+            <component :is="Component" :key="route.path" />
+          </transition>
+        </router-view>
       </div>
       <footer v-if="showFooter" class="fix-to-bottom">
         <div class="mundb-footer">
@@ -72,7 +77,7 @@
                 ></i><a @click="goRoute('/introduction')"> {{ $t('m.NavBar_About') }}</a>
               </p>
               <p>
-                <i class="el-icon-document"></i>
+                <el-icon><Document /></el-icon>
                 <a
                   href="https://docs.hdoi.cn"
                   target="_blank"
@@ -93,6 +98,7 @@
             style="color:#1E9FFF"
             target="_blank"
           >{{ websiteConfig.projectName }}</a>
+          <span style="margin-left:10px;color:#6b7280">© 2026 菠萝编程</span>
           <span style="margin-left:10px">
             <el-dropdown
               @command="changeWebLanguage"
@@ -103,15 +109,18 @@
                   class="fa fa-globe"
                   aria-hidden="true"
                 >
-                  {{ getLanguageLabelByValue(this.webLanguage) }}</i><i class="el-icon-arrow-up el-icon--right"></i>
+                  {{ getLanguageLabelByValue(this.webLanguage) }}</i><el-icon><ArrowUp /></el-icon>
               </span>
-              <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item 
-                  v-for="(lang, index) in languages"
-                  :key="index"
-                  :command="lang.value">{{ lang.label }}
-              </el-dropdown-item>
-              </el-dropdown-menu>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    v-for="(lang, index) in languages"
+                    :key="index"
+                    :command="lang.value"
+                    >{{ lang.label }}</el-dropdown-item
+                  >
+                </el-dropdown-menu>
+              </template>
             </el-dropdown>
           </span>
         </div>
@@ -119,21 +128,25 @@
     </div>
     <div v-else>
       <div id="admin-content">
-        <transition name="el-zoom-in-bottom">
-          <router-view></router-view>
-        </transition>
+        <router-view v-slot="{ Component, route }">
+          <transition name="el-zoom-in-bottom">
+            <component :is="Component" :key="route.fullPath" />
+          </transition>
+        </router-view>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { startPresence, stopPresence } from "@/common/presence";
 import NavBar from "@/components/oj/common/NavBar";
 import { mapActions, mapState, mapGetters } from "vuex";
 import { LOGO, MOTTO } from "@/common/logo";
 import storage from "@/common/storage";
 import utils from "@/common/utils";
 import { languages, getLangLabelByValue } from '@/i18n';
+import { initGuide } from '@/common/guide';
 export default {
   name: "app-content",
   components: {
@@ -234,7 +247,7 @@ export default {
       } else {
         this.isAdminView = false;
       }
-      if(newVal.name == 'ProblemDetails' || utils.isFocusModePage(newVal.name)){
+      if(newVal.name == 'ProblemDetails' || newVal.name == 'Chat' || utils.isFocusModePage(newVal.name)){
         this.showFooter = false;
       }else{
         this.showFooter = true;
@@ -265,10 +278,16 @@ export default {
       this.$store.dispatch("refreshUserAuthInfo");
     }
 
-    this.showFooter = !(this.$route.name == 'ProblemDetails'|| utils.isFocusModePage(this.$route.name));
+    this.showFooter = !(this.$route.name == 'ProblemDetails'|| this.$route.name == 'Chat' || utils.isFocusModePage(this.$route.name));
     window.addEventListener("visibilitychange", this.autoRefreshUserInfo);
   },
+  beforeUnmount() {
+    stopPresence();
+    window.removeEventListener("visibilitychange", this.autoRefreshUserInfo);
+  },
   mounted() {
+    initGuide(this.$router);
+    startPresence(this.$store);
     this.languages = languages;
     console.log(LOGO);
     console.log(MOTTO);
@@ -279,6 +298,155 @@ export default {
 </script>
 
 <style>
+/* 引导完成艺术字 */
+.broj-guide-finish {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(24px, 4.5vw, 46px);
+  font-weight: 900;
+  letter-spacing: 3px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #ff9a3c, #ff595e, #8ac926, #1982c4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.85);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.35));
+  z-index: 2147483002;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: brojGuidePop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.broj-guide-finish.out {
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+@keyframes brojGuidePop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* 新手指引：挖洞遮罩（不拦点击）+ 提示卡 */
+.broj-guide-mask {
+  pointer-events: none !important;
+}
+.broj-guide-card {
+  position: fixed;
+  width: min(360px, 88vw);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
+  border: 1px solid #e6f4ea;
+  padding: 14px 18px;
+  z-index: 2147483001;
+}
+.broj-guide-card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2e7d32;
+  margin-bottom: 5px;
+}
+.broj-guide-card-desc {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.broj-guide-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.broj-guide-prev {
+  background: #f1f7f2;
+  color: #2e7d32;
+  border: 1px solid #d6ead9;
+  border-radius: 16px;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.broj-guide-prev:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.broj-guide-skip {
+  background: transparent;
+  color: #888;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 新手指引遮罩放行点击：高亮框外的菜单弹出层也能点（否则「练习」下拉菜单被拦） */
+.driver-overlay,
+.driver-overlay * {
+  pointer-events: none !important;
+}
+/* 新手指引第 1 步：绿框 + 底部提示条（不拦截页面点击） */
+.broj-guide-union {
+  pointer-events: none !important;
+}
+.broj-guide-home-tip {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: min(420px, 90vw);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+  border: 1px solid #e6f4ea;
+  padding: 14px 18px;
+  z-index: 2147483001;
+}
+.broj-guide-tip-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2e7d32;
+  margin-bottom: 4px;
+}
+.broj-guide-tip-desc {
+  font-size: 13px;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+.broj-guide-tip-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.broj-guide-tip-next {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 18px;
+  padding: 7px 18px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.broj-guide-tip-skip {
+  background: transparent;
+  color: #888;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 第 1 步的合并高亮层只是个定位用的透明框，绝不能拦截点击 */
+.broj-guide-union {
+  pointer-events: none !important;
+}
+
 * {
   -webkit-box-sizing: border-box;
   -moz-box-sizing: border-box;
@@ -767,6 +935,38 @@ footer h1 {
   text-align: center;
   color: #3498db;
   font-size: 13px;
+}
+/* PK邀请通知按钮样式 */
+.pk-invite-notify {
+  border-left: 4px solid #e6a23c;
+}
+.pk-invite-notify-body p {
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.pk-invite-notify-actions {
+  display: flex;
+  gap: 8px;
+}
+.pk-notify-btn {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: opacity 0.2s;
+}
+.pk-notify-btn:hover {
+  opacity: 0.85;
+}
+.pk-notify-accept {
+  background: #409eff;
+  color: #fff;
+}
+.pk-notify-dismiss {
+  background: #909399;
+  color: #fff;
 }
 </style>
 <style>

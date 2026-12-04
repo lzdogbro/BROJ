@@ -7,7 +7,7 @@ import top.hcode.hoj.common.result.CommonResult;
 import top.hcode.hoj.manager.oj.RankManager;
 import top.hcode.hoj.service.oj.RankService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH
@@ -28,4 +28,5 @@ public class RankServiceImpl implements RankService {
             return CommonResult.errorResponse(e.getMessage());
         }
     }
+    @Override public IPage getDynamicRatingRankList(Integer limit, Integer currentPage) { return rankManager.getDynamicRatingRankList(limit, currentPage); }
 }

@@ -1,15 +1,15 @@
 # 默认以下配置默认会读取环境变量的值
 
 # redis配置
-redis-host: ${REDIS_HOST:172.20.0.2}
+redis-host: ${REDIS_HOST}
 redis-port: ${REDIS_PORT:6379}
 redis-password: ${REDIS_PASSWORD:hoj123456}
 
 # 本服务连接mysql的地址和端口号
-mysql-host: ${MYSQL_HOST:172.20.0.3}
+mysql-host: ${MYSQL_HOST}
 mysql-port: ${MYSQL_PORT:3306}
 # mysql的公网地址和端口号
-mysql-public-host: ${MYSQL_PUBLIC_HOST:172.20.0.3}
+mysql-public-host: ${MYSQL_PUBLIC_HOST}
 mysql-public-port: ${MYSQL_PUBLIC_PORT:3306}
 mysql-username: ${MYSQL_USERNAME:root}
 mysql-password: ${MYSQL_ROOT_PASSWORD:hoj123456}
@@ -124,3 +124,11 @@ logging:
   config: classpath:logback-spring.xml
   file:
     path: /hoj/log/backend
+
+# 微信小程序配置（appid/secret/订阅模板 id，从环境变量注入）
+hoj:
+  wechat:
+    appid: ${WECHAT_APPID:}
+    secret: ${WECHAT_SECRET:}
+    template-publish: ${WECHAT_TMPL_PUBLISH:}
+    template-done: ${WECHAT_TMPL_DONE:}

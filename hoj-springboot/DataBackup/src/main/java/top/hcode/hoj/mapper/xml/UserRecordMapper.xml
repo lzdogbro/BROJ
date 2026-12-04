@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="top.hcode.hoj.mapper.UserRecordMapper">
+    <select id="getDynamicRatingRankList" resultType="top.hcode.hoj.pojo.vo.DynamicRatingRankVO">
+        SELECT u.uuid uid, u.username, u.nickname, u.avatar, r.solved_count solvedCount, r.rating
+        FROM user_info u JOIN user_dynamic_rating r ON r.uid = u.uuid
+        WHERE u.status = 0 AND r.solved_count &gt; 0
+        ORDER BY r.rating DESC, r.solved_count DESC, u.username ASC
+    </select>
     <select id="getACMRankList" resultType="top.hcode.hoj.pojo.vo.ACMRankVO" useCache="true">
-        SELECT u.uuid as uid,u.nickname,u.username,left(u.signature,100) as signature,u.avatar,
+        SELECT u.uuid as uid,u.nickname,u.username,left(u.signature,100) as signature,u.avatar,u.gender,
         u.title_name,u.title_color,
         (SELECT COUNT( DISTINCT pid ) FROM user_acproblem WHERE uid = u.uuid) AS ac,
         (SELECT COUNT(uid) FROM judge WHERE uid=u.uuid AND cid=0 AND gid is null) AS total
@@ -20,7 +26,7 @@
     </select>
 
     <select id="getRecent7ACRank" resultType="top.hcode.hoj.pojo.vo.ACMRankVO">
-        SELECT u.uuid as uid,u.nickname,u.username,u.avatar,u.title_name,u.title_color,
+        SELECT u.uuid as uid,u.nickname,u.username,u.avatar,u.gender,u.title_name,u.title_color,
         (SELECT COUNT( DISTINCT pid ) FROM user_acproblem WHERE uid =u.uuid
         and DATE(gmt_create) >= DATE_SUB(CURDATE(),INTERVAL 7 DAY)) AS ac
         FROM user_info u WHERE u.status = 0
@@ -28,7 +34,7 @@
     </select>
 
     <select id="getOIRankList" resultType="top.hcode.hoj.pojo.vo.OIRankVO" useCache="true">
-        SELECT ui.uuid AS uid, ui.nickname, ui.username, left(ui.signature,100) as signature, ui.avatar,
+        SELECT ui.uuid AS uid, ui.nickname, ui.username, left(ui.signature,100) as signature, ui.avatar, ui.gender,
             ui.title_name,ui.title_color
             , (
                 SELECT COUNT(DISTINCT pid)
@@ -73,9 +79,11 @@
         <result column="github" property="github"></result>
         <result column="blog" property="blog"></result>
         <result column="avatar" property="avatar"></result>
+        <result column="gender" property="gender"></result>
         <result column="title_name" property="titleName"></result>
         <result column="title_color" property="titleColor"></result>
         <result column="rating" property="rating"></result>
+        <result column="pk_score" property="pkScore"></result>
         <result column="total" property="total"></result>
         <collection property="scoreList" ofType="java.lang.Integer" select="getProblemScore" column="uid">
         </collection>
@@ -83,7 +91,7 @@
 
     <select id="getUserHomeInfo" resultMap="map_UserHomeVo">
         SELECT u.uuid as uid,u.username,u.nickname,u.gender,u.signature,u.school,u.github,u.blog,
-        u.avatar,u.title_name,u.title_color,ur.rating,
+        u.avatar,u.title_name,u.title_color,ur.rating,ur.pk_score,
         (SELECT COUNT(uid) FROM judge WHERE uid=u.uuid AND cid=0 AND gid is null) AS total
         FROM user_info u,user_record ur
         <where>
@@ -105,7 +113,7 @@
 
 
     <select id="getGroupRankList" resultType="top.hcode.hoj.pojo.vo.OIRankVO" useCache="true">
-        SELECT ui.uuid AS uid, ui.nickname, ui.username, ui.avatar,
+        SELECT ui.uuid AS uid, ui.nickname, ui.username, ui.avatar, ui.gender,
         ui.title_name,ui.title_color
         , (
         SELECT COUNT(DISTINCT pid)

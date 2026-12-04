@@ -1,5 +1,11 @@
 # 单体部署②——MySQL更新工具
 
+:::warning 历史文档
+本文档描述的是早期使用单一 `hoj-update.sql` 增量脚本 + `arey/mysql-client` 镜像的数据库更新方式。
+当前 `deploy.sh` 已改为按功能拆分的迁移脚本（`hoj-assignment-update.sql` / `hoj-pk-chat-update.sql` /
+`hoj-wechat-update.sql`），由 `mysql-checker` 容器自动应用；`hoj-update.sql` 为历史遗留文件，勿再手动执行。
+:::
+
 :::tip
 本镜像主要是为了跟随HOJ主仓库更新，使用固定镜像来检查是否有更新，以达到MySQL数据库的平滑升级
 :::

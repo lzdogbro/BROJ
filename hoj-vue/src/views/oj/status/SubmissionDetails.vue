@@ -15,10 +15,10 @@
         :class="getbackgroudColor(submission.status)"
         style="padding: 18px;"
       >
-        <template slot="title">
+        <template #title>
           <span class="title">{{ status.statusName }}</span>
         </template>
-        <template slot>
+        <template #default>
           <div
             v-if="isCE || isSE || isSF"
             class="content"
@@ -64,7 +64,7 @@
           min-width="160"
         >
           <template v-slot="{ row }">
-            <span>{{ row.submitTime | localtime }}</span>
+            <span>{{ $localtime(row.submitTime) }}</span>
           </template>
         </vxe-table-column>
         <vxe-table-column
@@ -116,7 +116,7 @@
           <template v-slot="{ row }">
             <template v-if="row.score != null">
               <el-tooltip placement="top">
-                <div slot="content">
+                <template #content><div >
                   {{ $t('m.Problem_Score') }}：{{
                     row.score != null ? row.score : $t('m.Nothing')
                   }}<br />{{ $t('m.OI_Rank_Score') }}：{{
@@ -125,7 +125,7 @@
                   {{
                     $t('m.OI_Rank_Calculation_Rule')
                   }}：(score*0.1+diffculty*2)
-                </div>
+                </div></template>
                 <span>{{ row.score }}</span>
               </el-tooltip>
             </template>
@@ -170,7 +170,7 @@
               :style="'border-left: 3px solid '+ JUDGE_STATUS[item.status].rgb"
               :name="item.groupNum"
             >
-              <template slot="title">
+              <template #title>
                 <el-row
                   class="subtask-title"
                   :class="activeName == item.groupNum?'active':''"
@@ -189,10 +189,10 @@
                   >
                     <span :class="'text-color-'+JUDGE_STATUS[item.status].color">
                       <template v-if="item.status == JUDGE_STATUS_RESERVE.ac">
-                        <i class="el-icon-success"></i> {{JUDGE_STATUS[item.status].name}}
+                        <el-icon ><SuccessFilled /></el-icon> {{JUDGE_STATUS[item.status].name}}
                       </template>
                       <template v-else>
-                        <i class="el-icon-error"></i> {{JUDGE_STATUS[item.status].name}}
+                        <el-icon ><CircleCloseFilled /></el-icon> {{JUDGE_STATUS[item.status].name}}
                       </template>
                     </span>
                   </el-col>
@@ -202,7 +202,7 @@
                     :xs="4"
                   >
                     <el-tooltip placement="top" effect="light">
-                      <div slot="content">
+                      <template #content><div >
                         <template v-if="testCaseResult.judgeCaseMode == JUDGE_CASE_MODE.SUBTASK_AVERAGE">
                           {{$t('m.Judge_Case_Subtask_Average_Mode')}}<br/>
                         </template>
@@ -212,19 +212,19 @@
                         {{ $t('m.Score') }}：{{item.score}}<br />
                         {{ $t('m.AC') }}：{{item.ac}}<br />
                         {{ $t('m.Total') }}：{{item.total}}
-                      </div>
+                      </div></template>
                       <span>
                         <template v-if="!isMobile">
-                        <i
-                          class="el-icon-s-claim"
+                        <el-icon
+                          
                           style="font-weight: 700 !important;"
-                        > {{item.score}} pts ({{item.ac}}/{{item.total}})</i>
+                        ><DocumentChecked /></el-icon> {{item.score}} pts ({{item.ac}}/{{item.total}})
                       </template>
                       <template v-else>
-                        <i
-                          class="el-icon-s-claim"
+                        <el-icon
+                          
                           style="font-weight: 700 !important;"
-                        > {{item.score}}</i>
+                        ><DocumentChecked /></el-icon> {{item.score}}
                       </template>
                       </span>
                     </el-tooltip>
@@ -236,10 +236,10 @@
                     v-if="item.time != null && !isMobile"
                   >
                     <span>
-                      <i
-                        class="el-icon-time"
+                      <el-icon
+                        
                         style="font-weight: 700 !important;"
-                      > {{submissionTimeFormat(item.time)}}</i>
+                      ><Clock /></el-icon> {{submissionTimeFormat(item.time)}}
                     </span>
                   </el-col>
                   <el-col
@@ -249,10 +249,10 @@
                     v-if="item.memory != null && !isMobile"
                   >
                     <span>
-                      <i
-                        class="el-icon-cpu"
+                      <el-icon
+                        
                         style="font-weight: 700 !important;"
-                      > {{submissionMemoryFormat(item.memory)}}</i>
+                      ><Cpu /></el-icon> {{submissionMemoryFormat(item.memory)}}
                     </span>
                   </el-col>
                 </el-row>
@@ -281,14 +281,14 @@
         <Highlight
           :code="submission.code"
           :language="submission.language"
-          :border-color.sync="status.color"
+          v-model:border-color="status.color"
         ></Highlight>
       </el-col>
       <el-col :span="24">
         <div id="share-btn">
           <el-button
             type="primary"
-            icon="el-icon-document-copy"
+            :icon="$icons.DocumentCopy"
             size="large"
             @click="doCopy"
             v-if="submission.code"
@@ -298,7 +298,7 @@
               v-if="submission.share"
               type="warning"
               size="large"
-              icon="el-icon-circle-close"
+              :icon="$icons.CircleClose"
               @click="shareSubmission(false)"
             >
               {{ $t('m.Unshared') }}
@@ -307,7 +307,7 @@
               v-else-if="!submission.share"
               type="primary"
               size="large"
-              icon="el-icon-share"
+              :icon="$icons.Share"
               @click="shareSubmission(true)"
             >
               {{ $t('m.Shared') }}
@@ -586,7 +586,7 @@ export default {
 }
 
 @media screen and (min-width: 1050px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }

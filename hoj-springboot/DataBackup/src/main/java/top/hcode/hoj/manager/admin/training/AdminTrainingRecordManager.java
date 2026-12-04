@@ -15,7 +15,7 @@ import top.hcode.hoj.dao.training.TrainingRegisterEntityService;
 import top.hcode.hoj.dao.training.TrainingEntityService;
 import top.hcode.hoj.utils.Constants;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -83,7 +83,7 @@ public class AdminTrainingRecordManager {
         }
         QueryWrapper<TrainingRecord> trainingRecordQueryWrapper = new QueryWrapper<>();
         trainingRecordQueryWrapper.eq("tid", training.getId());
-        int count = trainingRecordEntityService.count(trainingRecordQueryWrapper);
+        long count = trainingRecordEntityService.count(trainingRecordQueryWrapper);
         if (count <= 0) {
             syncAllUserProblemRecord(training.getId());
         }

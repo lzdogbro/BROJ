@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Training_List') }}</span>
         <div class="filter-row">
           <span>
@@ -9,9 +9,9 @@
               v-model="keyword"
               :placeholder="$t('m.Enter_keyword')"
               type="search"
-              size="medium"
+             
               @search-click="filterByKeyword"
-              @keyup.enter.native="filterByKeyword"
+              @keyup.enter="filterByKeyword"
             ></vxe-input>
           </span>
           <span>
@@ -19,12 +19,12 @@
               type="primary"
               size="small"
               @click="goCreateTraining"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               >{{ $t('m.Create') }}
             </el-button>
           </span>
         </div>
-      </div>
+      </div></template>
       <vxe-table
         :loading="loading"
         ref="xTable"
@@ -62,8 +62,8 @@
         </vxe-table-column>
         <vxe-table-column min-width="210" :title="$t('m.Info')">
           <template v-slot="{ row }">
-            <p>Created Time: {{ row.gmtCreate | localtime }}</p>
-            <p>Update Time: {{ row.gmtModified | localtime }}</p>
+            <p>Created Time: {{ $localtime(row.gmtCreate) }}</p>
+            <p>Update Time: {{ $localtime(row.gmtModified) }}</p>
             <p>Creator: {{ row.author }}</p>
           </template>
         </vxe-table-column>
@@ -77,9 +77,9 @@
                   placement="top"
                 >
                   <el-button
-                    icon="el-icon-edit"
-                    size="mini"
-                    @click.native="goEdit(row.id)"
+                    :icon="$icons.Edit"
+                    size="small"
+                    @click="goEdit(row.id)"
                     type="primary"
                   >
                   </el-button>
@@ -90,9 +90,9 @@
                   placement="top"
                 >
                   <el-button
-                    icon="el-icon-tickets"
-                    size="mini"
-                    @click.native="goTrainingProblemList(row.id)"
+                    :icon="$icons.Tickets"
+                    size="small"
+                    @click="goTrainingProblemList(row.id)"
                     type="success"
                   >
                   </el-button>
@@ -106,9 +106,9 @@
               v-if="isSuperAdmin"
             >
               <el-button
-                icon="el-icon-delete"
-                size="mini"
-                @click.native="deleteTraining(row.id)"
+                :icon="$icons.Delete"
+                size="small"
+                @click="deleteTraining(row.id)"
                 type="danger"
               >
               </el-button>
@@ -198,7 +198,7 @@ export default {
       });
     },
     deleteTraining(trainingId) {
-      this.$confirm(this.$i18n.t('m.Delete_Training_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Training_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',

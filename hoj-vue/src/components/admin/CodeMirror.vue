@@ -6,7 +6,8 @@
   ></codemirror>
 </template>
 <script>
-import { codemirror, CodeMirror } from 'vue-codemirror-lite';
+import codemirror from '@/components/common/Codemirror.vue';
+import CodeMirror from 'codemirror';
 import 'codemirror/mode/javascript/javascript';
 import 'codemirror/mode/clike/clike.js';
 import 'codemirror/mode/python/python.js';

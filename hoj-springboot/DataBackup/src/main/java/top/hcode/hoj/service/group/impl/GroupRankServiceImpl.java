@@ -8,7 +8,7 @@ import top.hcode.hoj.manager.group.GroupRankManager;
 import top.hcode.hoj.pojo.vo.OIRankVO;
 import top.hcode.hoj.service.group.GroupRankService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

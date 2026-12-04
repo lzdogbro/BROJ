@@ -22,6 +22,9 @@
                 <if test="gid!=null">
                     AND j.gid = #{gid}
                 </if>
+                <if test="aid!=null and aid!=0">
+                    AND j.aid = #{aid}
+                </if>
                 <if test="searchPid!=null">
                     <if test="completeProblemID != true">
                         AND j.display_pid like concat('%',#{searchPid},'%')

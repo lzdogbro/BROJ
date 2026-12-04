@@ -17,6 +17,8 @@
   ></div>
 </template>
 <script>
+import pdfLogo from '@/assets/pdf-logo.svg';
+
 export default {
   name: "Markdown",
   props: {
@@ -31,7 +33,7 @@ export default {
   },
   data(){
     return{
-        pdfLogo: require('@/assets/pdf-logo.svg'),
+        pdfLogo: pdfLogo,
     }
   },
   computed: {

@@ -137,36 +137,88 @@ export const JUDGE_STATUS_RESERVE={
   'sf':10,
 }
 
+// 难度：洛谷 8 档，与「难度」标签一一对应（0=入门 … 7=NOI/NOI+/CTS）
+// 颜色同步 tag 表里的标签颜色，改颜色时两处一起改
 export const PROBLEM_LEVEL={
   '0':{
     name:{
-      'zh-CN':'简单',
-      'en-US':'Easy',
-      'zh-TW':'簡單',
-      'ja-JP':'簡単',
-      'ko-KR':'간단한'
+      'zh-CN':'入门',
+      'en-US':'Beginner',
+      'zh-TW':'入門',
+      'ja-JP':'入門',
+      'ko-KR':'입문'
     },
-    color:'#19be6b'
+    color:'#FE4C61'
   },
   '1':{
     name:{
-      'zh-CN':'中等',
-      'en-US':'Mid',
-      'zh-TW':'中等',
-      'ja-JP':'中等',
-      'ko-KR':'중간'
+      'zh-CN':'普及-',
+      'en-US':'Novice',
+      'zh-TW':'普及-',
+      'ja-JP':'普及-',
+      'ko-KR':'보급-'
     },
-    color:'#2d8cf0'
+    color:'#F39C11'
   },
   '2':{
     name:{
-      'zh-CN':'困难',
-      'en-US':'Hard',
-      'zh-TW':'困難​​',
-      'ja-JP':'困難',
-      'ko-KR':'곤란'
+      'zh-CN':'普及',
+      'en-US':'Intermediate',
+      'zh-TW':'普及',
+      'ja-JP':'普及',
+      'ko-KR':'보급'
     },
-    color:'#ed3f14'
+    color:'#FFC116'
+  },
+  '3':{
+    name:{
+      'zh-CN':'普及+/提高-',
+      'en-US':'Intermediate+',
+      'zh-TW':'普及+/提高-',
+      'ja-JP':'普及+/上級-',
+      'ko-KR':'보급+/향상-'
+    },
+    color:'#52C41A'
+  },
+  '4':{
+    name:{
+      'zh-CN':'提高',
+      'en-US':'Advanced',
+      'zh-TW':'提高',
+      'ja-JP':'上級',
+      'ko-KR':'향상'
+    },
+    color:'#13C2C2'
+  },
+  '5':{
+    name:{
+      'zh-CN':'提高+/省选-',
+      'en-US':'Advanced+',
+      'zh-TW':'提高+/省選-',
+      'ja-JP':'上級+/省選-',
+      'ko-KR':'향상+/선발-'
+    },
+    color:'#3498DB'
+  },
+  '6':{
+    name:{
+      'zh-CN':'省选/NOI-',
+      'en-US':'Expert',
+      'zh-TW':'省選/NOI-',
+      'ja-JP':'省選/NOI-',
+      'ko-KR':'선발/NOI-'
+    },
+    color:'#9D3DCF'
+  },
+  '7':{
+    name:{
+      'zh-CN':'NOI/NOI+/CTS',
+      'en-US':'Master',
+      'zh-TW':'NOI/NOI+/CTS',
+      'ja-JP':'NOI/NOI+/CTS',
+      'ko-KR':'NOI/NOI+/CTS'
+    },
+    color:'#0E1D69'
   }
 }
 
@@ -231,6 +283,11 @@ export const TRAINING_TYPE = {
     color:'danger',
     name:'Private'
   }
+}
+
+export const ASSIGNMENT_STATUS = {
+  DRAFT: 0,
+  PUBLISHED: 1
 }
 
 export const GROUP_TYPE = {

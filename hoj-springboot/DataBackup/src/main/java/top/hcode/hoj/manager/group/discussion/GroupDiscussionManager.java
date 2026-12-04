@@ -1,5 +1,10 @@
 package top.hcode.hoj.manager.group.discussion;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -15,10 +20,12 @@ import top.hcode.hoj.dao.discussion.DiscussionEntityService;
 import top.hcode.hoj.dao.group.GroupEntityService;
 import top.hcode.hoj.dao.problem.ProblemEntityService;
 import top.hcode.hoj.dao.user.UserAcproblemEntityService;
+import top.hcode.hoj.dao.user.UserInfoEntityService;
 import top.hcode.hoj.pojo.entity.discussion.Discussion;
 import top.hcode.hoj.pojo.entity.group.Group;
 import top.hcode.hoj.pojo.entity.problem.Problem;
 import top.hcode.hoj.pojo.entity.user.UserAcproblem;
+import top.hcode.hoj.pojo.entity.user.UserInfo;
 import top.hcode.hoj.shiro.AccountProfile;
 import top.hcode.hoj.utils.Constants;
 import top.hcode.hoj.utils.RedisUtils;
@@ -47,6 +54,9 @@ public class GroupDiscussionManager {
 
     @Autowired
     private UserAcproblemEntityService userAcproblemEntityService;
+
+    @Autowired
+    private UserInfoEntityService userInfoEntityService;
 
     @Autowired
     private RedisUtils redisUtils;
@@ -93,7 +103,9 @@ public class GroupDiscussionManager {
                 .orderByDesc("like_num")
                 .orderByDesc("view_num");
 
-        return discussionEntityService.page(iPage, discussionQueryWrapper);
+        IPage<Discussion> result = discussionEntityService.page(iPage, discussionQueryWrapper);
+        fillGender(result.getRecords());
+        return result;
     }
 
     public IPage<Discussion> getAdminDiscussionList(Integer limit, Integer currentPage, Long gid) throws StatusNotFoundException, StatusForbiddenException {
@@ -127,7 +139,31 @@ public class GroupDiscussionManager {
                 .orderByDesc("like_num")
                 .orderByDesc("view_num");
 
-        return discussionEntityService.page(iPage, discussionQueryWrapper);
+        IPage<Discussion> result = discussionEntityService.page(iPage, discussionQueryWrapper);
+        fillGender(result.getRecords());
+        return result;
+    }
+
+    private void fillGender(List<Discussion> discussions) {
+        if (discussions == null || discussions.isEmpty()) {
+            return;
+        }
+        List<String> uidList = discussions.stream()
+                .map(Discussion::getUid)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+        if (uidList.isEmpty()) {
+            return;
+        }
+        Map<String, String> genderMap = userInfoEntityService.listByIds(uidList).stream()
+                .filter(u -> u.getGender() != null)
+                .collect(Collectors.toMap(UserInfo::getUuid, UserInfo::getGender, (a, b) -> a));
+        discussions.forEach(d -> {
+            if (d.getUid() != null) {
+                d.setGender(genderMap.get(d.getUid()));
+            }
+        });
     }
 
     public void addDiscussion(Discussion discussion) throws StatusForbiddenException, StatusNotFoundException, StatusFailException {
@@ -175,7 +211,7 @@ public class GroupDiscussionManager {
         if (!isRoot && !isProblemAdmin && !isAdmin) {
             QueryWrapper<UserAcproblem> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("uid", userRolesVo.getUid()).select("distinct pid");
-            int userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
+            long userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
 
             if (userAcProblemCount < 10) {
                 throw new StatusForbiddenException("对不起，您暂时不能评论！请先去提交题目通过10道以上!");

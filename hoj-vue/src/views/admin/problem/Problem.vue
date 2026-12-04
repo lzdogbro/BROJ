@@ -1,9 +1,9 @@
 <template>
   <div class="problem">
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ title }}</span>
-      </div>
+      </div></template>
       <el-form
         ref="form"
         :model="problem"
@@ -84,7 +84,7 @@
               :label="$t('m.Description')"
               required
             >
-              <Editor :value.sync="problem.description"></Editor>
+              <Editor v-model:value="problem.description"></Editor>
             </el-form-item>
           </el-col>
         </el-row>
@@ -169,7 +169,7 @@
               :label="$t('m.Input')"
               required
             >
-              <Editor :value.sync="problem.input"></Editor>
+              <Editor v-model:value="problem.input"></Editor>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -178,7 +178,7 @@
               :label="$t('m.Output')"
               required
             >
-              <Editor :value.sync="problem.output"></Editor>
+              <Editor v-model:value="problem.output"></Editor>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -186,7 +186,7 @@
               style="margin-top: 20px"
               :label="$t('m.Hint')"
             >
-              <Editor :value.sync="problem.hint"></Editor>
+              <Editor v-model:value="problem.hint"></Editor>
             </el-form-item>
           </el-col>
         </el-row>
@@ -264,11 +264,11 @@
               <!-- 输入时建议，回车，选择，光标消失触发更新 -->
               <el-autocomplete
                 v-if="inputVisible"
-                size="mini"
+                size="small"
                 class="input-new-tag"
                 v-model="tagInput"
                 :trigger-on-focus="true"
-                @keyup.enter.native="addTag"
+                @keyup.enter="addTag"
                 @click="selectTag"
                 @select="addTag"
                 :fetch-suggestions="querySearch"
@@ -284,7 +284,7 @@
                   class="button-new-tag"
                   size="small"
                   @click="inputVisible = true"
-                  icon="el-icon-plus"
+                  :icon="$icons.Plus"
                 ></el-button>
               </el-tooltip>
             </el-form-item>
@@ -326,10 +326,10 @@
               <p>
                 {{ $t('m.Problem_Examples_Desc') }}
               </p>
-              <i
-                slot="reference"
-                class="el-icon-question"
-              ></i>
+              <template #reference><el-icon
+                
+                
+              ><QuestionFilled /></el-icon></template>
             </el-popover>
           </div>
           <el-form-item
@@ -342,15 +342,15 @@
               :index="index"
               @changeVisible="changeExampleVisible"
             >
-              <el-button
+              <template #header><el-button
                 type="danger"
                 size="small"
-                icon="el-icon-delete"
-                slot="header"
+                :icon="$icons.Delete"
+                
                 @click="deleteExample(index)"
               >
                 {{ $t('m.Delete') }}
-              </el-button>
+              </el-button></template>
               <el-row :gutter="20">
                 <el-col
                   :xs="24"
@@ -396,7 +396,7 @@
           <el-button
             class="add-examples"
             @click="addExample()"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             type="small"
           >{{ $t('m.Add_Example') }}
           </el-button>
@@ -411,10 +411,10 @@
             >
               <p>{{ $t('m.Judge_Extra_File_Tips1') }}</p>
               <p>{{ $t('m.Judge_Extra_File_Tips2') }}</p>
-              <i
-                slot="reference"
-                class="el-icon-question"
-              ></i>
+              <template #reference><el-icon
+                
+                
+              ><QuestionFilled /></el-icon></template>
             </el-popover>
           </div>
 
@@ -430,7 +430,7 @@
               </el-form-item>
               <el-form-item v-if="addUserExtraFile">
                 <AddExtraFile
-                  :files.sync="userExtraFile"
+                  v-model:files="userExtraFile"
                   type="user"
                   @upsertFile="upsertFile"
                   @deleteFile="deleteFile"
@@ -448,7 +448,7 @@
               </el-form-item>
               <el-form-item v-if="addJudgeExtraFile">
                 <AddExtraFile
-                  :files.sync="judgeExtraFile"
+                  v-model:files="judgeExtraFile"
                   type="judge"
                   @upsertFile="upsertFile"
                   @deleteFile="deleteFile"
@@ -482,14 +482,14 @@
             <el-col :xs="24" :md="8">
               <el-form-item v-if="problem.isFileIO">
                 <el-input  v-model="problem.ioReadFileName" size="small">
-                    <template slot="prepend">{{  $t('m.Input_File_Name')}}</template>
+                    <template #prepend>{{  $t('m.Input_File_Name')}}</template>
                 </el-input>
               </el-form-item>
             </el-col>
             <el-col :xs="24" :md="8">
               <el-form-item v-if="problem.isFileIO">
                 <el-input v-model="problem.ioWriteFileName" size="small">
-                  <template slot="prepend">{{  $t('m.Output_File_Name')}}</template>
+                  <template #prepend>{{  $t('m.Output_File_Name')}}</template>
                 </el-input>
               </el-form-item>
             </el-col>
@@ -506,10 +506,10 @@
               <p>1. {{ $t('m.General_Judge_Mode_Tips') }}</p>
               <p>2. {{ $t('m.Special_Judge_Mode_Tips') }}</p>
               <p>3. {{ $t('m.Interactive_Judge_Mode_Tips') }}</p>
-              <i
-                slot="reference"
-                class="el-icon-question"
-              ></i>
+              <template #reference><el-icon
+                
+                
+              ><QuestionFilled /></el-icon></template>
             </el-popover>
           </div>
           <el-form-item
@@ -535,7 +535,7 @@
                   ? $t('m.Special_Judge_Code')
                   : $t('m.Interactive_Judge_Code')
               ">
-              <template slot="header">
+              <template #header>
                 <span style="margin-right:5px;">{{
                     problem.judgeMode == 'spj'
                       ? $t('m.SPJ_Language')
@@ -556,7 +556,7 @@
                 <el-button
                   type="primary"
                   size="small"
-                  icon="el-icon-folder-checked"
+                  :icon="$icons.FolderChecked"
                   @click="compileSPJ"
                   :loading="loadingCompile"
                   style="margin-left:10px"
@@ -592,8 +592,8 @@
           </el-row>
         </el-form-item>
 
-        <el-row
-          :gutter="20"
+        <section
+          class="judge-samples"
           v-if="!problem.isRemote"
         >
           <div class="panel-title home-title">
@@ -603,10 +603,10 @@
               trigger="hover"
             >
               <p>{{ $t('m.Sample_Tips') }}</p>
-              <i
-                slot="reference"
-                class="el-icon-question"
-              ></i>
+              <template #reference><el-icon
+                
+                
+              ><QuestionFilled /></el-icon></template>
             </el-popover>
           </div>
 
@@ -653,7 +653,7 @@
                   <el-button
                     size="small"
                     type="primary"
-                    icon="el-icon-upload"
+                    :icon="$icons.Upload"
                   >{{ $t('m.Choose_File') }}</el-button>
                 </el-upload>
               </el-form-item>
@@ -736,15 +736,15 @@
                 :index="index"
                 @changeVisible="changeSampleVisible"
               >
-                <el-button
+                <template #header><el-button
                   type="danger"
                   size="small"
-                  icon="el-icon-delete"
-                  slot="header"
+                  :icon="$icons.Delete"
+                  
                   @click="deleteSample(index)"
                 >
                   {{ $t('m.Delete') }}
-                </el-button>
+                </el-button></template>
                 <el-row :gutter="20">
                   <el-col
                     :xs="24"
@@ -818,13 +818,13 @@
               <el-button
                 class="add-samples"
                 @click="addSample()"
-                icon="el-icon-plus"
-                type="small"
+                :icon="$icons.Plus"
+                size="small"
               >{{ $t('m.Add_Sample') }}
               </el-button>
             </div>
           </div>
-        </el-row>
+        </section>
 
         <el-form-item :label="$t('m.Source')">
           <el-input
@@ -856,7 +856,7 @@
 
         <el-button
           type="primary"
-          @click.native="submit()"
+          @click="submit()"
           size="small"
         >{{
           $t('m.Save')
@@ -872,10 +872,10 @@ import { mapGetters } from "vuex";
 import api from "@/common/api";
 import myMessage from "@/common/message";
 import { PROBLEM_LEVEL, JUDGE_CASE_MODE } from "@/common/constants";
-const Editor = () => import("@/components/admin/Editor.vue");
-const Accordion = () => import("@/components/admin/Accordion.vue");
-const AddExtraFile = () => import("@/components/admin/AddExtraFile.vue");
-const CodeMirror = () => import("@/components/admin/CodeMirror.vue");
+import Editor from "@/components/admin/Editor.vue";
+import Accordion from "@/components/admin/Accordion.vue";
+import AddExtraFile from "@/components/admin/AddExtraFile.vue";
+import CodeMirror from "@/components/admin/CodeMirror.vue";
 export default {
   name: "Problem",
   components: {
@@ -1015,7 +1015,7 @@ export default {
     api.getLanguages(this.$route.params.problemId, false).then((res) => {
       let allLanguage = res.data.data;
       this.allLanguage = allLanguage;
-      for (let i = 0; i < allLanguage.length; i++) {
+      for (let i = 0; i <allLanguage.length; i++) {
         if (allLanguage[i].isSpj == true) {
           this.allSpjLanguage.push(allLanguage[i]);
         }
@@ -1091,42 +1091,45 @@ export default {
       this.init();
     },
 
-    problemLanguages(newVal) {
-      let data = {};
-      // use deep copy to avoid infinite loop
-      let languages = JSON.parse(JSON.stringify(newVal)).sort();
-      for (let item of languages) {
-        if (this.codeTemplate[item] === undefined) {
-          let langConfig = this.allLanguage.find((lang) => {
-            return lang.name === item;
-          });
-          let codeTemp;
-          let problemCodeTemplate = this.problemCodeTemplate;
-          if (problemCodeTemplate) {
-            codeTemp = problemCodeTemplate.find((temp) => {
-              return temp.lid == langConfig.id;
+    problemLanguages: {
+      deep: true,
+      handler(newVal) {
+        let data = {};
+        // use deep copy to avoid infinite loop
+        let languages = JSON.parse(JSON.stringify(newVal)).sort();
+        for (let item of languages) {
+          if (this.codeTemplate[item] === undefined) {
+            let langConfig = this.allLanguage.find((lang) => {
+              return lang.name === item;
             });
-          }
-          if (codeTemp == undefined) {
-            data[item] = {
-              id: null,
-              status: false,
-              code: langConfig.codeTemplate,
-              mode: langConfig.contentType,
-            };
+            let codeTemp;
+            let problemCodeTemplate = this.problemCodeTemplate;
+            if (problemCodeTemplate) {
+              codeTemp = problemCodeTemplate.find((temp) => {
+                return temp.lid == langConfig.id;
+              });
+            }
+            if (codeTemp == undefined) {
+              data[item] = {
+                id: null,
+                status: false,
+                code: langConfig.codeTemplate,
+                mode: langConfig.contentType,
+              };
+            } else {
+              data[item] = {
+                id: codeTemp.id,
+                status: true,
+                code: codeTemp.code,
+                mode: langConfig.contentType,
+              };
+            }
           } else {
-            data[item] = {
-              id: codeTemp.id,
-              status: true,
-              code: codeTemp.code,
-              mode: langConfig.contentType,
-            };
+            data[item] = this.codeTemplate[item];
           }
-        } else {
-          data[item] = this.codeTemplate[item];
         }
-      }
-      this.codeTemplate = data;
+        this.codeTemplate = data;
+      },
     },
 
     "problem.spjLanguage"(newVal) {
@@ -1229,7 +1232,7 @@ export default {
       });
       api.getProblemLanguages(that.pid).then((res) => {
         let Languages = res.data.data;
-        for (let i = 0; i < Languages.length; i++) {
+        for (let i = 0; i <Languages.length; i++) {
           that.problemLanguages.push(Languages[i].name);
         }
       });
@@ -1285,7 +1288,7 @@ export default {
     },
 
     selectTag(item) {
-      for (var i = 0; i < this.problemTags.length; i++) {
+      for (var i = 0; i <this.problemTags.length; i++) {
         if (this.problemTags[i].name == item.value) {
           myMessage.warning(this.$i18n.t("m.Add_Tag_Error"));
           this.tagInput = "";
@@ -1322,16 +1325,16 @@ export default {
 
     deleteFile(type, name) {
       if (type == "user") {
-        this.$delete(this.userExtraFile, name);
+        delete this.userExtraFile[name];
       } else {
-        this.$delete(this.judgeExtraFile, name);
+        delete this.judgeExtraFile[name];
       }
     },
 
     upsertFile(type, name, oldname, content) {
       if (type == "user") {
         if (oldname && oldname != name) {
-          this.$delete(this.userExtraFile, oldname);
+          delete this.userExtraFile[oldname];
         }
         if (!this.userExtraFile) {
           this.userExtraFile = {};
@@ -1339,7 +1342,7 @@ export default {
         this.userExtraFile[name] = content;
       } else {
         if (oldname && oldname != name) {
-          this.$delete(this.judgeExtraFile, name);
+          delete this.judgeExtraFile[name];
         }
         if (!this.judgeExtraFile) {
           this.judgeExtraFile = {};
@@ -1353,7 +1356,7 @@ export default {
         let length = this.problemSamples.length;
         let aver = parseInt(100 / length);
         let add_1_num = 100 - aver * length;
-        for (let i = 0; i < length; i++) {
+        for (let i = 0; i <length; i++) {
           if (i >= length - add_1_num) {
             this.problemSamples[i].score = aver + 1;
           } else {
@@ -1418,7 +1421,7 @@ export default {
       let fileList = response.data.fileList;
       let averSorce = parseInt(100 / fileList.length);
       let add_1_num = 100 - averSorce * fileList.length;
-      for (let i = 0; i < fileList.length; i++) {
+      for (let i = 0; i <fileList.length; i++) {
         if (averSorce) {
           if (i >= fileList.length - add_1_num) {
             fileList[i].score = averSorce + 1;
@@ -1579,7 +1582,7 @@ export default {
 
           // 同时是oi题目，则对应的每个测试样例的io得分不能为空或小于0
           if (this.problem.type == 1) {
-            for (let i = 0; i < this.problemSamples.length; i++) {
+            for (let i = 0; i <this.problemSamples.length; i++) {
               if (this.problemSamples[i].score == "") {
                 myMessage.error(
                   this.$i18n.t("m.Problem_Sample") +
@@ -1740,7 +1743,7 @@ export default {
       let problemTagList = [];
       if (this.problemTags.length > 0) {
         problemTagList = Object.assign([], this.problemTags);
-        for (let i = 0; i < problemTagList.length; i++) {
+        for (let i = 0; i <problemTagList.length; i++) {
           //避免后台插入违反唯一性
           for (let tag2 of this.allTags) {
             if (problemTagList[i].name == tag2.name && tag2.oj == ojName) {
@@ -1872,7 +1875,7 @@ export default {
 </script>
 
 <style scoped>
-/deep/.el-form-item__label {
+:deep(.el-form-item__label){
   padding: 0 !important;
 }
 .el-form-item {

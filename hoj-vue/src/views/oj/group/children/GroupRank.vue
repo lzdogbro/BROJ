@@ -6,14 +6,14 @@
             <el-input
             :placeholder="$t('m.Rank_Search_Placeholder')"
             v-model="query.searchUser"
-            @keyup.enter.native="filterByUserOrType"
+            @keyup.enter="filterByUserOrType"
             >
-            <el-button
-                slot="append"
-                icon="el-icon-search"
+            <template #append><el-button
+                
+                :icon="$icons.Search"
                 class="search-btn"
                 @click="filterByUserOrType"
-            ></el-button>
+            ></el-button></template>
             </el-input>
             </span>
         </div>
@@ -52,6 +52,7 @@
               :size="25"
               color="#FFF"
               :src="row.avatar"
+              :gender="row.gender"
               class="user-avatar"
             ></avatar>
             <a
@@ -109,8 +110,8 @@
 
     <Pagination
         :total="total"
-        :page-size.sync="query.limit"
-        :current.sync="query.page"
+        v-model:page-size="query.limit"
+        v-model:current="query.page"
         @on-change="currentChange"
         show-sizer
         @on-page-size-change="onPageSizeChange"
@@ -123,8 +124,8 @@
 import api from '@/common/api';
 import utils from '@/common/utils';
 import { mapGetters } from 'vuex';
-import Avatar from 'vue-avatar';
-const Pagination = () => import('@/components/oj/common/Pagination');
+import Avatar from '@/components/common/Avatar.vue';
+import Pagination from '@/components/oj/common/Pagination';
 export default {
   name: 'group-rank',
   components: {
@@ -234,7 +235,7 @@ export default {
     float: right;
 }
 @media screen and (max-width: 768px) {
-  /deep/.el-card__body {
+  :deep(.el-card__body){
     padding: 0 !important;
   }
   .swtich-type{

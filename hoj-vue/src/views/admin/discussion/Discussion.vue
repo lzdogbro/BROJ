@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.Discussion_Admin')
         }}</span>
@@ -9,7 +9,7 @@
           <span>
             <el-button
               type="danger"
-              icon="el-icon-delete-solid"
+              :icon="$icons.DeleteFilled"
               @click="deleteDiscussion(null)"
               size="small"
               >{{ $t('m.Delete') }}
@@ -20,13 +20,13 @@
               v-model="keyword"
               :placeholder="$t('m.Enter_keyword')"
               type="search"
-              size="medium"
+             
               @search-click="filterByKeyword"
-              @keyup.enter.native="filterByKeyword"
+              @keyup.enter="filterByKeyword"
             ></vxe-input>
           </span>
         </div>
-      </div>
+      </div></template>
       <vxe-table
         stripe
         auto-resize
@@ -68,7 +68,7 @@
           min-width="150"
         >
           <template v-slot="{ row }">
-            {{ row.gmtCreate | localtime }}
+            {{ $localtime(row.gmtCreate) }}
           </template>
         </vxe-table-column>
         <vxe-table-column
@@ -112,9 +112,9 @@
           <template v-slot="{ row }">
             <el-tooltip effect="dark" :content="$t('m.Delete')" placement="top">
               <el-button
-                icon="el-icon-delete-solid"
-                size="mini"
-                @click.native="deleteDiscussion([row.id])"
+                :icon="$icons.DeleteFilled"
+                size="small"
+                @click="deleteDiscussion([row.id])"
                 type="danger"
               >
               </el-button>
@@ -125,9 +125,9 @@
               placement="top"
             >
               <el-button
-                icon="el-icon-search"
-                size="mini"
-                @click.native="toDiscussion(row.id, row.gid)"
+                :icon="$icons.Search"
+                size="small"
+                @click="toDiscussion(row.id, row.gid)"
                 type="primary"
               >
               </el-button>
@@ -147,11 +147,11 @@
       </div>
     </el-card>
     <el-card style="margin-top:20px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.Discussion_Report')
         }}</span>
-      </div>
+      </div></template>
       <vxe-table
         :loading="discussionReportLoadingTable"
         ref="table"
@@ -193,7 +193,7 @@
           :title="$t('m.Report_Time')"
         >
           <template v-slot="{ row }">
-            {{ row.gmtCreate | localtime }}
+            {{ $localtime(row.gmtCreate) }}
           </template>
         </vxe-table-column>
         <vxe-table-column
@@ -222,9 +222,9 @@
               placement="top"
             >
               <el-button
-                icon="el-icon-document"
-                @click.native="openReportDialog(row.content)"
-                size="mini"
+                :icon="$icons.Document"
+                @click="openReportDialog(row.content)"
+                size="small"
                 type="success"
               ></el-button>
             </el-tooltip>
@@ -234,9 +234,9 @@
               placement="top"
             >
               <el-button
-                icon="el-icon-search"
-                size="mini"
-                @click.native="toDiscussion(row.did, row.gid)"
+                :icon="$icons.Search"
+                size="small"
+                @click="toDiscussion(row.did, row.gid)"
                 type="primary"
               >
               </el-button>
@@ -335,7 +335,7 @@ export default {
     // 用户表部分勾选 改变选中的内容
     handleSelectionChange({ records }) {
       this.selectedDiscussions = [];
-      for (let num = 0; num < records.length; num++) {
+      for (let num = 0; num <records.length; num++) {
         this.selectedDiscussions.push(records[num].id);
       }
     },
@@ -389,7 +389,7 @@ export default {
         didList = this.selectedDiscussions;
       }
       if (didList.length > 0) {
-        this.$confirm(this.$i18n.t('m.Delete_Discussion_Tips'), 'Tips', {
+        this.$msgbox.confirm(this.$i18n.t('m.Delete_Discussion_Tips'), 'Tips', {
           type: 'warning',
         }).then(
           () => {
@@ -426,7 +426,7 @@ export default {
         this.$i18n.t('m.Content') +
         '</strong>：' +
         content.replace(/#(.*?)# /g, '');
-      this.$alert(showContent, this.$i18n.t('m.Report_Content'), {
+      this.$msgbox.alert(showContent, this.$i18n.t('m.Report_Content'), {
         confirmButtonText: this.$i18n.t('m.OK'),
         dangerouslyUseHTMLString: true,
       });

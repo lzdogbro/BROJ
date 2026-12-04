@@ -4,8 +4,6 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.shiro.session.Session;
-import org.crazycake.shiro.RedisSessionDAO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import top.hcode.hoj.dao.user.UserRoleEntityService;
@@ -32,9 +30,6 @@ import java.util.List;
 public class UserRoleEntityServiceImpl extends ServiceImpl<UserRoleMapper, UserRole> implements UserRoleEntityService {
     @Autowired
     private UserRoleMapper userRoleMapper;
-
-    @Autowired
-    private RedisSessionDAO redisSessionDAO;
 
     @Autowired
     private RedisUtils redisUtils;
@@ -70,24 +65,6 @@ public class UserRoleEntityServiceImpl extends ServiceImpl<UserRoleMapper, UserR
      */
     @Override
     public void deleteCache(String uid, boolean isRemoveSession) {
-        //从缓存中获取Session
-//        Collection<Session> sessions = redisSessionDAO.getActiveSessions();
-//        for (Session sessionInfo : sessions) {
-//            //遍历Session,找到该用户名称对应的Session
-//            Object attribute = sessionInfo.getAttribute(DefaultSubjectContext.PRINCIPALS_SESSION_KEY);
-//            if (attribute == null) {
-//                continue;
-//            }
-//            AccountProfile accountProfile = (AccountProfile) ((SimplePrincipalCollection) attribute).getPrimaryPrincipal();
-//            if (accountProfile == null) {
-//                continue;
-//            }
-//            // 如果该session是指定的uid用户的
-//            if (Objects.equals(accountProfile.getUid(), uid)) {
-//                deleteSession(isRemoveSession, sessionInfo, uid);
-//            }
-//        }
-
         if (isRemoveSession) {
             redisUtils.del(ShiroConstant.SHIRO_TOKEN_KEY + uid,
                     ShiroConstant.SHIRO_TOKEN_REFRESH + uid,
@@ -96,20 +73,6 @@ public class UserRoleEntityServiceImpl extends ServiceImpl<UserRoleMapper, UserR
             redisUtils.del(ShiroConstant.SHIRO_AUTHORIZATION_CACHE + uid);
         }
 
-    }
-
-
-    private void deleteSession(boolean isRemoveSession, Session session, String uid) {
-        //删除session 会强制退出！主要是在禁用用户或角色时，强制用户退出的
-        if (isRemoveSession) {
-            redisSessionDAO.delete(session);
-        }
-
-        //删除Cache，在访问受限接口时会重新授权
-        redisUtils.del(ShiroConstant.SHIRO_AUTHORIZATION_CACHE + uid);
-//        DefaultWebSecurityManager securityManager = (DefaultWebSecurityManager) SecurityUtils.getSecurityManager();
-//        Authenticator authc = securityManager.getAuthenticator();
-//        ((LogoutAware) authc).onLogout((SimplePrincipalCollection) attribute);
     }
 
 

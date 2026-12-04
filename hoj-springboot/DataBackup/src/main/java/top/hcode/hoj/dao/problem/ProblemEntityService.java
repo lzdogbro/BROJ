@@ -22,7 +22,7 @@ import java.util.List;
 
 public interface ProblemEntityService extends IService<Problem> {
     Page<ProblemVO> getProblemList(int limit, int currentPage, Long pid, String title,
-                                   Integer difficulty, List<Long> tid, String oj);
+                                   Integer difficulty, String source, List<Long> tid, String oj, String sort);
 
     boolean adminUpdateProblem(ProblemDTO problemDto);
 

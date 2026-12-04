@@ -28,7 +28,7 @@
         :title="$t('m.Created_Time')"
       >
         <template v-slot="{ row }">
-          {{ row.gmtCreate | localtime }}
+          {{ $localtime(row.gmtCreate) }}
         </template>
       </vxe-table-column>
       <vxe-table-column
@@ -37,7 +37,7 @@
         :title="$t('m.Modified_Time')"
       >
         <template v-slot="{ row }">
-          {{ row.gmtModify | localtime }}
+          {{ $localtime(row.gmtModify) }}
         </template>
       </vxe-table-column>
       <vxe-table-column
@@ -89,9 +89,9 @@
             placement="top"
           >
             <el-button
-              icon="el-icon-search"
-              @click.native="viewReason(row.reason)"
-              size="mini"
+              :icon="$icons.Search"
+              @click="viewReason(row.reason)"
+              size="small"
               type="primary"
             ></el-button>
           </el-tooltip>
@@ -107,9 +107,9 @@
             "
           >
             <el-button
-              icon="el-icon-delete-solid"
-              @click.native="deleteMember(row.uid, row.gid)"
-              size="mini"
+              :icon="$icons.DeleteFilled"
+              @click="deleteMember(row.uid, row.gid)"
+              size="small"
               type="danger"
             ></el-button>
           </el-tooltip>
@@ -120,7 +120,7 @@
       :total="adminTotal"
       :page-size="limit"
       @on-change="currentChange"
-      :current.sync="currentPage"
+      v-model:current="currentPage"
       @on-page-size-change="onPageSizeChange"
       :layout="'prev, pager, next, sizes'"
     ></Pagination>
@@ -205,12 +205,12 @@ export default {
         .catch(() => {});
     },
     viewReason(value) {
-      this.$alert(value, this.$t('m.Apply_Reason'), {
+      this.$msgbox.alert(value, this.$t('m.Apply_Reason'), {
         confirmButtonText: this.$t('m.OK'),
       });
     },
     deleteMember(uid, gid) {
-      this.$confirm(
+      this.$msgbox.confirm(
         this.$i18n.t('m.Delete_Member_Tips'),
         this.$i18n.t('m.Warning'),
         {
@@ -282,7 +282,7 @@ export default {
 .el-form-item {
   margin-bottom: 2px !important;
 }
-/deep/.el-dialog__body {
+:deep(.el-dialog__body){
   padding-top: 0 !important;
 }
 </style>

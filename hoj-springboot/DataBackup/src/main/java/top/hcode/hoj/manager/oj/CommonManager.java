@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import top.hcode.hoj.dao.problem.*;
+import top.hcode.hoj.mapper.ProblemMapper;
 import top.hcode.hoj.dao.training.TrainingCategoryEntityService;
 import top.hcode.hoj.pojo.entity.problem.*;
 import top.hcode.hoj.pojo.entity.training.TrainingCategory;
@@ -28,6 +29,9 @@ public class CommonManager {
 
     @Autowired
     private TagEntityService tagEntityService;
+
+    @Autowired
+    private ProblemMapper problemMapper;
 
     @Autowired
     private TagClassificationEntityService tagClassificationEntityService;
@@ -111,6 +115,25 @@ public class CommonManager {
             tagQueryWrapper.eq("oj", oj);
             tagList = tagEntityService.list(tagQueryWrapper);
         }
+        // 统计各标签下的公开题目数（口径与列表查询一致），前端据此把 0 题的标签置灰，
+        // 避免用户选中空标签后只得到一张空表。
+        Map<Long, Integer> problemCountMap = new HashMap<>();
+        List<Map<String, Object>> tagCountRows = problemMapper.countProblemsByTag(oj);
+        if (!CollectionUtils.isEmpty(tagCountRows)) {
+            for (Map<String, Object> row : tagCountRows) {
+                Object tid = row.get("tid");
+                Object cnt = row.get("cnt");
+                if (tid instanceof Number && cnt instanceof Number) {
+                    problemCountMap.put(((Number) tid).longValue(), ((Number) cnt).intValue());
+                }
+            }
+        }
+        if (!CollectionUtils.isEmpty(tagList)) {
+            for (Tag tag : tagList) {
+                tag.setProblemCount(problemCountMap.getOrDefault(tag.getId(), 0));
+            }
+        }
+
         if (CollectionUtils.isEmpty(classificationList)) {
             ProblemTagVO problemTagVo = new ProblemTagVO();
             problemTagVo.setTagList(tagList);

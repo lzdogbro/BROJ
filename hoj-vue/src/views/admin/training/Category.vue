@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Admin_Category') }}</span>
         <div class="filter">
           <span>
@@ -9,12 +9,12 @@
               type="primary"
               size="small"
               @click="openCategoryDialog('add', null)"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               >{{ $t('m.Add_Category') }}
             </el-button>
           </span>
         </div>
-      </div>
+      </div></template>
 
       <el-tag
         :key="index"
@@ -41,7 +41,7 @@
     <el-dialog
       :title="$t('m.' + upsertTitle)"
       width="350px"
-      :visible.sync="addCategoryDialogVisible"
+      v-model="addCategoryDialogVisible"
       :close-on-click-modal="false"
     >
       <el-form>
@@ -100,7 +100,7 @@ export default {
     },
 
     deleteCategory(category) {
-      this.$confirm(this.$i18n.t('m.Delete_Category_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Category_Tips'), 'Tips', {
         type: 'warning',
       }).then(
         () => {

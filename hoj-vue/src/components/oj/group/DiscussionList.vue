@@ -36,7 +36,7 @@
         min-width="150"
       >
         <template v-slot="{ row }">
-          {{ row.gmtCreate | localtime }}
+          {{ $localtime(row.gmtCreate) }}
         </template>
       </vxe-table-column>
       <vxe-table-column field="status" :title="$t('m.Status')" min-width="100">
@@ -76,9 +76,9 @@
         <template v-slot="{ row }">
           <el-tooltip effect="dark" :content="$t('m.Delete')" placement="top">
             <el-button
-              icon="el-icon-delete-solid"
-              size="mini"
-              @click.native="deleteGroupDiscussion(row.id)"
+              :icon="$icons.DeleteFilled"
+              size="small"
+              @click="deleteGroupDiscussion(row.id)"
               type="danger"
             >
             </el-button>
@@ -89,9 +89,9 @@
             placement="top"
           >
             <el-button
-              icon="el-icon-search"
-              size="mini"
-              @click.native="goGroupDiscussion(row.id)"
+              :icon="$icons.Search"
+              size="small"
+              @click="goGroupDiscussion(row.id)"
               type="primary"
             >
             </el-button>
@@ -103,7 +103,7 @@
       :total="adminTotal"
       :page-size="limit"
       @on-change="currentChange"
-      :current.sync="currentPage"
+      v-model:current="currentPage"
       @on-page-size-change="onPageSizeChange"
       :layout="'prev, pager, next, sizes'"
     ></Pagination>
@@ -182,7 +182,7 @@ export default {
       });
     },
     deleteGroupDiscussion(did) {
-      this.$confirm(
+      this.$msgbox.confirm(
         this.$i18n.t('m.Delete_Discussion_Tips'),
         this.$i18n.t('m.Warning'),
         {
@@ -242,7 +242,7 @@ export default {
 .el-form-item {
   margin-bottom: 2px !important;
 }
-/deep/.el-dialog__body {
+:deep(.el-dialog__body){
   padding-top: 0 !important;
 }
 </style>

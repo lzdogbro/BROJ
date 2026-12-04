@@ -10,7 +10,7 @@ import top.hcode.hoj.pojo.dto.RegisterTrainingDTO;
 import top.hcode.hoj.pojo.vo.*;
 import top.hcode.hoj.service.oj.TrainingService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

@@ -1,55 +1,73 @@
 <template>
   <div>
+    <GuideWelcome />
     <el-row :gutter="20">
       <el-col
         :md="15"
         :sm="24"
       >
         <el-card>
-          <div
-            slot="header"
+          <template #header><div
+            
             class="content-center"
           >
-            <span class="panel-title home-title welcome-title">{{ $t('m.Welcome_to')
-              }}{{ websiteConfig.shortName }}</span>
-          </div>
-          <el-carousel
-            :interval="interval"
-            :height="srcHight"
-            class="img-carousel"
-            arrow="always"
-            indicator-position="outside"
-          >
-            <el-carousel-item
-              v-for="(item, index) in carouselImgList"
-              :key="index"
+            <span class="panel-title home-title welcome-title">{{ welcomeTitle }}</span>
+          </div></template>
+          <template v-if="!isAuthenticated">
+            <el-carousel
+              :interval="interval"
+              :height="srcHight"
+              class="img-carousel"
+              arrow="always"
+              indicator-position="outside"
             >
-              <el-image
-                :src="item.url"
-                fit="fill"
+              <el-carousel-item
+                v-for="(item, index) in carouselImgList"
+                :key="index"
               >
-                <div
-                  slot="error"
-                  class="image-slot"
+                <el-image
+                  :src="item.url"
+                  fit="fill"
                 >
-                  <i class="el-icon-picture-outline"></i>
-                </div>
-              </el-image>
-            </el-carousel-item>
-          </el-carousel>
+                  <template #error><div
+
+                    class="image-slot"
+                  >
+                    <el-icon ><Picture /></el-icon>
+                  </div></template>
+                </el-image>
+              </el-carousel-item>
+            </el-carousel>
+          </template>
+          <div v-else class="todo-panel" v-loading="todoLoading">
+            <template v-if="todoItems.length">
+              <div v-for="item in todoItems" :key="item.key" class="todo-item" @click="openTodo(item)">
+                <div class="todo-main"><el-tag size="small" :type="item.kind === 'push' ? 'danger' : 'warning'">{{ item.kind === 'push' ? '推送题目' : '作业' }}</el-tag><span class="todo-title">{{ item.title }}</span></div>
+                <div class="todo-meta"><span v-if="item.progress != null">{{ item.progress }}</span><span v-if="item.deadline">截止 {{ $localtime(item.deadline, 'MM-DD HH:mm') }}</span></div>
+              </div>
+              <el-link type="primary" class="todo-more" @click.stop="$router.push('/assignment')">查看全部</el-link>
+            </template>
+            <template v-else>
+              <div class="recommend-tip">推荐题目</div>
+              <div v-for="item in recommendations" :key="item.id" class="todo-item recommendation" @click="goRecommendedProblem(item)">
+                <div class="todo-main"><el-icon><MagicStick /></el-icon><span class="todo-title">{{ item.title || item.problemId }}</span></div><div class="todo-meta">{{ item.difficultyText || '推荐练习' }}</div>
+              </div>
+              <div v-if="!recommendations.length" class="todo-none">暂时没有推荐题目</div>
+            </template>
+          </div>
         </el-card>
         <Announcements class="card-top"></Announcements>
         <SubmissionStatistic class="card-top"></SubmissionStatistic>
         <el-card class="card-top">
-          <div
-            slot="header"
+          <template #header><div
+            
             class="clearfix"
           >
             <span class="panel-title home-title">
-              <i class="el-icon-magic-stick"></i> {{
+              <el-icon ><MagicStick /></el-icon> {{
               $t('m.Latest_Problem')
             }}</span>
-          </div>
+          </div></template>
           <vxe-table
             border="inner"
             highlight-hover-row
@@ -84,10 +102,10 @@
             >
               <template v-slot="{ row }">
                 <el-tooltip
-                  :content="row.gmtModified | localtime"
+                  :content="$localtime(row.gmtModified)"
                   placement="top"
                 >
-                  <span>{{ row.gmtModified | fromNow }}</span>
+                  <span>{{ $fromNow(row.gmtModified) }}</span>
                 </el-tooltip>
               </template>
             </vxe-table-column>
@@ -102,14 +120,14 @@
       >
         <template v-if="contests.length">
           <el-card>
-            <div
-              slot="header"
+            <template #header><div
+              
               class="clearfix title content-center"
             >
               <div class="home-title home-contest">
-                <i class="el-icon-trophy"></i> {{ $t('m.Recent_Contest') }}
+                <el-icon ><Trophy /></el-icon> {{ $t('m.Recent_Contest') }}
               </div>
-            </div>
+            </div></template>
             <el-card
               shadow="hover"
               v-for="(contest, index) in contests"
@@ -121,8 +139,8 @@
                   : 'contest-card-schedule'
               "
             >
-              <div
-                slot="header"
+              <template #header><div
+                
                 class="clearfix contest-header"
               >
                 <a
@@ -134,7 +152,7 @@
                 <div class="contest-status">
                   <el-tag
                     effect="dark"
-                    size="medium"
+                   
                     :color="CONTEST_STATUS_REVERSE[contest.status]['color']"
                   >
                     <i
@@ -146,17 +164,17 @@
                     }}
                   </el-tag>
                 </div>
-              </div>
+              </div></template>
               <div class="contest-type-auth">
                 <template v-if="contest.type == 0">
                   <el-button
                     :type="'primary'"
                     round
                     @click="goContestList(contest.type)"
-                    size="mini"
+                    size="small"
                     style="margin-right: 10px;"
                   ><i class="fa fa-trophy"></i>
-                    {{ contest.type | parseContestType }}
+                    {{ $parseContestType(contest.type) }}
                   </el-button>
                 </template>
                 <template v-else>
@@ -178,10 +196,10 @@
                       :type="'warning'"
                       round
                       @click="goContestList(contest.type)"
-                      size="mini"
+                      size="small"
                       style="margin-right: 10px;"
                     ><i class="fa fa-trophy"></i>
-                      {{ contest.type | parseContestType }}
+                      {{ $parseContestType(contest.type) }}
                     </el-button>
                   </el-tooltip>
                 </template>
@@ -192,7 +210,7 @@
                 >
                   <el-tag
                     :type="CONTEST_TYPE_REVERSE[contest.auth]['color']"
-                    size="medium"
+                   
                     effect="plain"
                   >
                     {{ $t('m.' + CONTEST_TYPE_REVERSE[contest.auth]['name']) }}
@@ -204,19 +222,17 @@
                   <el-button
                     type="primary"
                     round
-                    size="mini"
+                    size="small"
                     style="margin-top: 4px;"
                   ><i class="fa fa-calendar"></i>
-                    {{
-                      contest.startTime | localtime((format = 'MM-DD HH:mm'))
-                    }}
+                    {{ $localtime(contest.startTime, 'MM-DD HH:mm') }}
                   </el-button>
                 </li>
                 <li>
                   <el-button
                     type="success"
                     round
-                    size="mini"
+                    size="small"
                     style="margin-top: 4px;"
                   ><i class="fa fa-clock-o"></i>
                     {{ getDuration(contest.startTime, contest.endTime) }}
@@ -224,15 +240,15 @@
                 </li>
                 <li>
                   <el-button
-                    size="mini"
+                    size="small"
                     round
                     plain
                     v-if="contest.count != null"
                   >
-                    <i
-                      class="el-icon-user-solid"
+                    <el-icon
+                      
                       style="color:rgb(48, 145, 242);"
-                    ></i>x{{ contest.count }}
+                    ><UserFilled /></el-icon>x{{ contest.count }}
                   </el-button>
                 </li>
               </ul>
@@ -240,26 +256,27 @@
           </el-card>
         </template>
         <el-card :class="contests.length ? 'card-top' : ''">
-          <div
-            slot="header"
+          <template #header><div
+            
             class="clearfix"
           >
             <span class="panel-title home-title">
-              <i class="el-icon-s-data"></i> {{ $t('m.Recent_7_Days_AC_Rank')}}
+              <el-icon ><DataLine /></el-icon> {{ $t('m.Recent_7_Days_AC_Rank')}}
             </span>
-          </div>
+          </div></template>
           <vxe-table
             border="inner"
             stripe
             auto-resize
             align="center"
             :data="recentUserACRecord"
-            max-height="500px"
+            height="726px"
             :loading="loading.recent7ACRankLoading"
           >
             <vxe-table-column
               type="seq"
               min-width="50"
+              :title="$t('m.Rank')"
             >
               <template v-slot="{ rowIndex }">
                 <span :class="getRankTagClass(rowIndex)">{{ rowIndex + 1 }}
@@ -280,6 +297,7 @@
                   :size="25"
                   color="#FFF"
                   :src="row.avatar"
+                  :gender="row.gender"
                   class="user-avatar"
                 ></avatar>
                 <a
@@ -302,56 +320,12 @@
             </vxe-table-column>
             <vxe-table-column
               field="ac"
-              :title="$t('m.AC')"
+              :title="$t('m.AC_Count')"
               min-width="50"
               align="left"
             >
             </vxe-table-column>
           </vxe-table>
-        </el-card>
-        <el-card class="card-top">
-          <div
-            slot="header"
-            class="clearfix title"
-          >
-            <span class="home-title panel-title">
-              <i class="el-icon-monitor"></i> {{ $t('m.Supported_Remote_Online_Judge') }}
-            </span>
-          </div>
-          <el-row :gutter="20">
-            <el-col
-              :md="8"
-              :sm="24"
-              v-for="(oj, index) in remoteJudgeList"
-              :key="index"
-            >
-              <a
-                :href="oj.url"
-                target="_blank"
-              >
-                <el-tooltip
-                  :content="oj.name"
-                  placement="top"
-                >
-                  <el-image
-                    :src="oj.logo"
-                    fit="fill"
-                    class="oj-logo"
-                    :class="
-                      oj.status ? 'oj-normal ' + oj.name : 'oj-error ' + oj.name
-                    "
-                  >
-                    <div
-                      slot="error"
-                      class="image-slot"
-                    >
-                      <i class="el-icon-picture-outline"></i>
-                    </div>
-                  </el-image>
-                </el-tooltip>
-              </a>
-            </el-col>
-          </el-row>
         </el-card>
       </el-col>
     </el-row>
@@ -366,14 +340,16 @@ import {
   CONTEST_TYPE_REVERSE,
 } from "@/common/constants";
 import { mapState, mapGetters } from "vuex";
-import Avatar from "vue-avatar";
+import Avatar from '@/components/common/Avatar.vue';
 import myMessage from "@/common/message";
-const Announcements = () => import("@/components/oj/common/Announcements.vue");
-const SubmissionStatistic = () =>
-  import("@/components/oj/home/SubmissionStatistic.vue");
+import home1 from '@/assets/home1.jpeg';
+import Announcements from "@/components/oj/common/Announcements.vue";
+import GuideWelcome from "@/components/oj/guide/GuideWelcome.vue";
+import SubmissionStatistic from "@/components/oj/home/SubmissionStatistic.vue";
 export default {
   name: "home",
   components: {
+    GuideWelcome,
     Announcements,
     SubmissionStatistic,
     Avatar,
@@ -381,6 +357,14 @@ export default {
   data() {
     return {
       interval: 5000,
+      carouselImgList: [
+        {
+          url: home1,
+        },
+      ],
+      todoItems: [],
+      recommendations: [],
+      todoLoading: false,
       recentUpdatedProblems: [],
       recentUserACRecord: [],
       CONTEST_STATUS_REVERSE: {},
@@ -391,56 +375,7 @@ export default {
         recentUpdatedProblemsLoading: false,
         recentContests: false,
       },
-      carouselImgList: [
-        {
-          url:  require('@/assets/home1.jpeg'),
-        },
-      ],
       srcHight: "440px",
-      remoteJudgeList: [
-        {
-          url: "http://acm.hdu.edu.cn",
-          name: "HDU",
-          logo: require("@/assets/hdu-logo.png"),
-          status: true,
-        },
-        {
-          url: "http://poj.org",
-          name: "POJ",
-          logo: require("@/assets/poj-logo.png"),
-          status: true,
-        },
-        {
-          url: "https://codeforces.com",
-          name: "Codeforces",
-          logo: require("@/assets/codeforces-logo.png"),
-          status: true,
-        },
-        {
-          url: "https://codeforces.com/gyms",
-          name: "GYM",
-          logo: require("@/assets/gym-logo.png"),
-          status: true,
-        },
-        {
-          url: "https://atcoder.jp",
-          name: "AtCoder",
-          logo: require("@/assets/atcoder-logo.png"),
-          status: true,
-        },
-        {
-          url: "https://www.spoj.com",
-          name: "SPOJ",
-          logo: require("@/assets/spoj-logo.png"),
-          status: true,
-        },
-        {
-          url: "https://loj.ac/",
-          name: "LibreOJ",
-          logo: require("@/assets/libre-logo.png"),
-          status: true,
-        },
-      ],
     };
   },
   mounted() {
@@ -453,6 +388,7 @@ export default {
     this.CONTEST_STATUS_REVERSE = Object.assign({}, CONTEST_STATUS_REVERSE);
     this.CONTEST_TYPE_REVERSE = Object.assign({}, CONTEST_TYPE_REVERSE);
     this.getHomeCarousel();
+    this.loadTodos();
     this.getRecentContests();
     this.getRecent7ACRank();
     this.getRecentUpdatedProblemList();
@@ -465,6 +401,36 @@ export default {
         }
       });
     },
+    loadTodos() {
+      if (!this.isAuthenticated) return;
+      this.todoLoading = true;
+      const assignmentRequest = this.isAdminRole
+        ? api.admin_getAssignmentList(1, 10)
+        : api.getAssignmentList(1, 10);
+      Promise.all([assignmentRequest, api.getProblemPushTodos()]).then(([assignments, pushes]) => {
+        let rows = assignments.data.data.records || [];
+        if (this.isAdminRole) rows = rows.filter(x => !x.creatorUsername || x.creatorUsername === this.userInfo.username);
+        if (this.isAdminRole) {
+          this.todoItems = rows.filter(x => x.status === 1 || x.isRunning || x.isEnded).slice(0, 5).map(x => ({ key: `a-${x.id}`, id: x.id, title: x.title, deadline: x.endTime, progress: x.completionRate != null ? `${x.completionRate}%` : '查看完成情况', kind: 'assignment', route: 'admin-assignment' }));
+        } else {
+          this.todoItems = rows.filter(x => !x.completed).slice(0, 5).map(x => ({ key: `a-${x.id}`, id: x.id, title: x.title, deadline: x.endTime, progress: `${x.acceptedCount || 0}/${x.problemCount || 0}`, kind: 'assignment', route: 'assignment' }));
+        }
+        this.todoItems = rows.filter(x => !x.completed).slice(0, 5).map(x => ({ key: `a-${x.id}`, id: x.id, title: x.title, deadline: x.endTime, progress: `${x.acceptedCount || 0}/${x.problemCount || 0}`, kind: 'assignment', route: 'assignment' }));
+        const pushRows = pushes.data.data || [];
+        pushRows.slice(0, 5 - this.todoItems.length).forEach(x => this.todoItems.push({ key: `p-${x.id}`, id: x.pid, title: x.title || x.problemId, deadline: x.deadline, kind: 'push', route: 'problem' }));
+        if (!this.todoItems.length) this.loadRecommendations();
+      }).finally(() => { this.todoLoading = false; });
+    },
+    loadRecommendations() {
+      if (api.getRecommendedProblems) api.getRecommendedProblems().then(res => { this.recommendations = (res.data.data || []).slice(0, 3); });
+      else api.getProblemList({ limit: 3, currentPage: 1 }).then(res => { this.recommendations = (res.data.data.records || []).slice(0, 3); });
+    },
+    openTodo(item) {
+      if (item.route === 'assignment') this.$router.push({ name: 'AssignmentDetails', params: { assignmentID: item.id } });
+      else if (item.route === 'admin-assignment') this.$router.push('/admin/assignment');
+      else this.$router.push({ name: 'ProblemDetails', params: { problemID: item.problemId || item.id } });
+    },
+    goRecommendedProblem(item) { this.$router.push({ name: 'ProblemDetails', params: { problemID: item.problemId || item.id } }); },
 
     getRecentContests() {
       this.loading.recentContests = true;
@@ -544,7 +510,16 @@ export default {
   },
   computed: {
     ...mapState(["websiteConfig"]),
-    ...mapGetters(["isAuthenticated"]),
+    ...mapGetters(["isAuthenticated", "userInfo", "isAdminRole"]),
+    welcomeTitle() {
+      if (this.isAuthenticated && this.userInfo && this.userInfo.username) {
+        return this.$i18n.t('m.Welcome_User') + this.userInfo.username;
+      }
+      return this.$i18n.t('m.Welcome_to') + this.websiteConfig.shortName;
+    },
+  },
+  watch: {
+    isAuthenticated(value) { if (value) this.loadTodos(); else { this.todoItems = []; this.recommendations = []; } }
   },
 };
 </script>
@@ -557,7 +532,7 @@ export default {
 }
 </style>
 <style scoped>
-/deep/.el-card__header {
+:deep(.el-card__header){
   padding: 0.6rem 1.25rem !important;
 }
 .card-top {
@@ -569,21 +544,6 @@ export default {
   font-weight: 500;
   line-height: 30px;
 }
-.oj-logo {
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-  margin-bottom: 1rem;
-  padding: 0.5rem 1rem;
-  background: rgb(255, 255, 255);
-  min-height: 47px;
-}
-.oj-normal {
-  border-color: #409eff;
-}
-.oj-error {
-  border-color: #e65c47;
-}
-
 .el-carousel__item h3 {
   color: #475669;
   font-size: 14px;
@@ -618,7 +578,7 @@ li {
   padding-right: 10px;
 }
 
-/deep/.contest-card-running .el-card__header {
+:deep(.contest-card-running .el-card__header){
   border-color: rgb(25, 190, 107);
   background-color: rgba(94, 185, 94, 0.15);
 }
@@ -626,7 +586,7 @@ li {
   color: #5eb95e;
 }
 
-/deep/.contest-card-schedule .el-card__header {
+:deep(.contest-card-schedule .el-card__header){
   border-color: #f90;
   background-color: rgba(243, 123, 29, 0.15);
 }
@@ -657,6 +617,16 @@ li {
 .img-carousel {
   height: 490px;
 }
+.todo-panel { min-height: 440px; padding: 8px 4px; }
+.todo-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 8px; border-bottom:1px solid var(--el-border-color-lighter); cursor:pointer; }
+.todo-item:hover { background:var(--el-fill-color-light); }
+.todo-main { display:flex; align-items:center; gap:8px; min-width:0; }
+.todo-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.todo-meta { color:#909399; font-size:12px; white-space:nowrap; }
+.todo-more { display:block; text-align:center; margin-top:15px; }
+.todo-empty-title,.recommend-tip { text-align:center; padding:12px 0; color:#909399; }
+.recommend-tip { color:#409eff; font-weight:600; }
+.todo-none { text-align:center; color:#c0c4cc; padding:20px; }
 
 @media screen and (max-width: 768px) {
   .contest-status {
@@ -743,11 +713,11 @@ span.rank-tag {
 }
 
 @media screen and (min-width: 1050px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }
-/deep/.el-image {
+:deep(.el-image){
   height: 100%;
   width: 100%;
 }

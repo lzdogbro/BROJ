@@ -34,16 +34,15 @@
             <span class="title">{{ item.title }}</span>
             <span class="extra"
               ><el-tooltip
-                :content="item.gmtCreate | localtime"
+                :content="$localtime(item.gmtCreate)"
                 placement="top"
               >
-                <span>&nbsp;{{ item.gmtCreate | fromNow }}</span>
+                <span>&nbsp;{{ $fromNow(item.gmtCreate) }}</span>
               </el-tooltip></span
             >
             <span class="extra delete"
-              ><i class="el-icon-delete" @click="deleteMsg(item.id)">
-                {{ $t('m.Delete') }}</i
-              ></span
+              ><el-icon @click="deleteMsg(item.id)"><Delete /></el-icon>
+                {{ $t('m.Delete') }}</span
             >
           </div>
 
@@ -65,7 +64,7 @@
       :total="total"
       :page-size="query.limit"
       @on-change="changeRoute"
-      :current.sync="query.currentPage"
+      v-model:current="query.currentPage"
     ></Pagination>
   </div>
 </template>
@@ -127,7 +126,7 @@ export default {
       });
     },
     deleteMsg(id = undefined) {
-      this.$confirm(this.$i18n.t('m.Delete_Msg_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Msg_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',

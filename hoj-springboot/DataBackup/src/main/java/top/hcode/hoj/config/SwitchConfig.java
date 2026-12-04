@@ -70,6 +70,11 @@ public class SwitchConfig {
     private Boolean openContestJudge = true;
 
     /**
+     * 是否开启远程判题：关闭后所有远程 OJ 题目不可提交、不可重判，远程账号配置仍保留
+     */
+    private Boolean openRemoteJudge = true;
+
+    /**
      * 是否隐藏非比赛提交详情的代码（超管不受限制）
      */
     private Boolean hideNonContestSubmissionCode = false;

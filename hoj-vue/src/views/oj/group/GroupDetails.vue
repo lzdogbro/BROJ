@@ -5,27 +5,27 @@
         <div class="sub-menu">
           <el-tabs @tab-click="tabClick" v-model="route_name">
             <el-tab-pane name="GroupDetails" lazy>
-              <span slot="label">
-                <i class="el-icon-s-home"></i>&nbsp;{{ $t('m.Group_Home') }}
-              </span>
+              <template #label><span >
+                <el-icon ><HomeFilled /></el-icon>&nbsp;{{ $t('m.Group_Home') }}
+              </span></template>
             </el-tab-pane>
             <el-tab-pane
               lazy
               name="GroupProblemList"
               :disabled="groupMenuDisabled"
             >
-              <span slot="label">
+              <template #label><span >
                 <i class="fa fa-list"></i>&nbsp;{{ $t('m.Group_Problem') }}
-              </span>
+              </span></template>
             </el-tab-pane>
             <el-tab-pane
               lazy
               name="GroupTrainingList"
               :disabled="groupMenuDisabled"
             >
-              <span slot="label">
-                <i class="el-icon-s-flag"></i>&nbsp;{{ $t('m.Group_Training') }}
-              </span>
+              <template #label><span >
+                <el-icon ><Flag /></el-icon>&nbsp;{{ $t('m.Group_Training') }}
+              </span></template>
             </el-tab-pane>
 
             <el-tab-pane
@@ -33,9 +33,9 @@
               name="GroupContestList"
               :disabled="groupMenuDisabled"
             >
-              <span slot="label">
-                <i class="el-icon-s-data"></i>&nbsp;{{ $t('m.Group_Contest') }}
-              </span>
+              <template #label><span >
+                <el-icon ><DataLine /></el-icon>&nbsp;{{ $t('m.Group_Contest') }}
+              </span></template>
             </el-tab-pane>
 
             <el-tab-pane
@@ -43,11 +43,11 @@
               name="GroupSubmissionList"
               :disabled="groupMenuDisabled"
             >
-              <span slot="label">
-                <i class="el-icon-s-marketing"></i>&nbsp;{{
+              <template #label><span >
+                <el-icon ><Promotion /></el-icon>&nbsp;{{
                   $t('m.Group_Submission')
                 }}
-              </span>
+              </span></template>
             </el-tab-pane>
 
             <el-tab-pane
@@ -56,42 +56,42 @@
               :disabled="groupMenuDisabled"
               v-if="websiteConfig.openGroupDiscussion"
             >
-              <span slot="label">
-                <i class="el-icon-share"></i>&nbsp;{{
+              <template #label><span >
+                <el-icon ><Share /></el-icon>&nbsp;{{
                   $t('m.Group_Discussion')
                 }}
-              </span>
+              </span></template>
             </el-tab-pane>
             <el-tab-pane
               lazy
               name="GroupMemberList"
               :disabled="groupMenuDisabled"
             >
-              <span slot="label">
-                <i class="el-icon-user-solid"></i>&nbsp;{{
+              <template #label><span >
+                <el-icon ><UserFilled /></el-icon>&nbsp;{{
                   $t('m.Group_Member')
                 }}
-              </span>
+              </span></template>
             </el-tab-pane>
             <el-tab-pane lazy name="GroupAnnouncementList" v-if="isGroupAdmin">
-              <span slot="label">
+              <template #label><span >
                 <i class="fa fa-bullhorn"></i>&nbsp;{{
                   $t('m.Group_Announcement')
                 }}
-              </span>
+              </span></template>
             </el-tab-pane>
             <el-tab-pane lazy name="GroupSetting" v-if="isGroupRoot">
-              <span slot="label">
-                <i class="el-icon-s-tools"></i>&nbsp;{{ $t('m.Group_Setting') }}
-              </span>
+              <template #label><span >
+                <el-icon ><Tools /></el-icon>&nbsp;{{ $t('m.Group_Setting') }}
+              </span></template>
             </el-tab-pane>
             <el-tab-pane 
               lazy 
               name="GroupRank" 
               :disabled="groupMenuDisabled">
-              <span slot="label">
-                <i class="el-icon-medal-1"></i>&nbsp;{{ $t('m.Group_Rank') }}
-              </span>
+              <template #label><span >
+                <el-icon ><Medal /></el-icon>&nbsp;{{ $t('m.Group_Rank') }}
+              </span></template>
             </el-tab-pane>
           </el-tabs>
         </div>
@@ -153,7 +153,7 @@
         </el-col>
         <el-col :md="6" :xs="24" style="margin-bottom: 10px;">
           <el-card>
-            <div slot="header" style="text-align: center">
+            <template #header><div  style="text-align: center">
               <avatar
                 :inline="true"
                 :size="130"
@@ -161,7 +161,7 @@
                 :src="group.avatar ? group.avatar : defaultAvatar"
                 shape="square"
               ></avatar>
-            </div>
+            </div></template>
             <div class="info-rows">
               <div>
                 <span>
@@ -174,7 +174,7 @@
                     :content="group.name"
                     placement="top"
                   >
-                    <span>{{ group.name | ellipsis }}</span>
+                    <span>{{ $ellipsis(group.name) }}</span>
                   </el-tooltip>
                 </span>
               </div>
@@ -188,7 +188,7 @@
                     type="primary"
                     :underline="false"
                     @click="toUserHome(group.owner)"
-                    ><i class="el-icon-user-solid"></i> {{ group.owner }}
+                    ><el-icon ><UserFilled /></el-icon> {{ group.owner }}
                   </el-link>
                 </span>
               </div>
@@ -203,7 +203,7 @@
                   >
                     <el-tag
                       :type="GROUP_TYPE_REVERSE[group.auth].color"
-                      size="medium"
+                     
                       effect="dark"
                     >
                       {{ $t('m.Group_' + GROUP_TYPE_REVERSE[group.auth].name) }}
@@ -212,7 +212,7 @@
                   <el-tooltip :content="$t('m.Group_Hidden_Tips')">
                     <el-tag
                       v-if="!group.visible"
-                      size="medium"
+                     
                       type="primary"
                       effect="dark"
                     >
@@ -226,9 +226,9 @@
                   <span>{{ $t('m.Created_Time') }}</span>
                 </span>
                 <span>
-                  <i class="el-icon-time">
-                    {{ group.gmtCreate | localtime((format = 'YYYY-MM-DD')) }}
-                  </i>
+                  <el-icon ><Clock /></el-icon>
+                    {{ $localtime(group.gmtCreate, 'YYYY-MM-DD') }}
+                  
                 </span>
               </div>
               <div>
@@ -273,7 +273,7 @@
     </el-row>
     <el-dialog
       :title="$t('m.Apply_Group')"
-      :visible.sync="showApplyDialog"
+      v-model="showApplyDialog"
       width="400px"
       :close-on-click-modal="false"
     >
@@ -315,14 +315,14 @@
           </el-col>
         </el-row>
       </el-form>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="danger" @click.native="showApplyDialog = false">{{
+      <template #footer><span  class="dialog-footer">
+        <el-button type="danger" @click="showApplyDialog = false">{{
           $t('m.Cancel')
         }}</el-button>
-        <el-button type="primary" @click.native="submitApply">{{
+        <el-button type="primary" @click="submitApply">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </div>
 </template>
@@ -330,11 +330,12 @@
 <script>
 import { GROUP_TYPE, GROUP_TYPE_REVERSE } from '@/common/constants';
 import { mapState, mapGetters, mapActions } from 'vuex';
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
 import Announcement from '@/components/oj/group/Announcement.vue';
 import api from '@/common/api';
 import mMessage from '@/common/message';
 import Markdown from '@/components/oj/common/Markdown';
+import defaultImg from '@/assets/default.jpg'
 export default {
   name: 'GroupDetails',
   components: {
@@ -365,7 +366,7 @@ export default {
     };
     return {
       route_name: 'GroupDetails',
-      defaultAvatar: require('@/assets/default.jpg'),
+      defaultAvatar: defaultImg,
       showApplyDialog: false,
       appliaction: {
         code: '',
@@ -407,7 +408,7 @@ export default {
   methods: {
     ...mapActions(['changeDomTitle']),
     tabClick(tab) {
-      let name = tab.name;
+      let name = tab.paneName;
       if (name !== this.$route.name) {
         this.$router.push({ name: name });
       }
@@ -441,7 +442,7 @@ export default {
         .catch(() => {});
     },
     exitGroup() {
-      this.$confirm(
+      this.$msgbox.confirm(
         this.$i18n.t('m.Exit_Group_Tips'),
         this.$i18n.t('m.Warning'),
         {
@@ -466,7 +467,7 @@ export default {
         });
     },
     disbandGroup() {
-      this.$confirm(
+      this.$msgbox.confirm(
         this.$i18n.t('m.Disband_Group_Tips'),
         this.$i18n.t('m.Warning'),
         {
@@ -498,25 +499,6 @@ export default {
         query: { username: username },
       });
     },
-  },
-  computed: {
-    ...mapState({
-      group: (state) => state.group.group,
-    }),
-    ...mapGetters([
-      'userInfo',
-      'isAuthenticated',
-      'isGroupAdmin',
-      'isGroupRoot',
-      'groupMenuDisabled',
-      'isGroupMember',
-      'isGroupOwner',
-      'userAuth',
-      'isSuperAdmin',
-      'websiteConfig'
-    ]),
-  },
-  filters: {
     //文字数超出时，超出部分使用...
     ellipsis(value) {
       if (!value) return '';
@@ -535,6 +517,23 @@ export default {
       }
       return ans;
     },
+  },
+  computed: {
+    ...mapState({
+      group: (state) => state.group.group,
+    }),
+    ...mapGetters([
+      'userInfo',
+      'isAuthenticated',
+      'isGroupAdmin',
+      'isGroupRoot',
+      'groupMenuDisabled',
+      'isGroupMember',
+      'isGroupOwner',
+      'userAuth',
+      'isSuperAdmin',
+      'websiteConfig'
+    ]),
   },
   watch: {
     $route(newVal) {
@@ -569,22 +568,22 @@ export default {
       this.changeDomTitle({ title: this.group.name });
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$store.commit('clearGroup');
   },
 };
 </script>
 
 <style scoped>
-/deep/ .el-card__header {
+:deep(.el-card__header){
   border-bottom: 0px;
   padding-bottom: 0px;
 }
-/deep/.el-tabs__nav-wrap {
+:deep(.el-tabs__nav-wrap){
   background: #fff;
   border-radius: 3px;
 }
-/deep/.el-tabs--top .el-tabs__item.is-top:nth-child(2) {
+:deep(.el-tabs--top .el-tabs__item.is-top:nth-child(2)){
   padding-left: 20px;
 }
 .description-body {

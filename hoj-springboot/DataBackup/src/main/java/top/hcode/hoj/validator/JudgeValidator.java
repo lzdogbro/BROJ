@@ -9,7 +9,7 @@ import top.hcode.hoj.exception.AccessException;
 import top.hcode.hoj.pojo.dto.TestJudgeDTO;
 import top.hcode.hoj.pojo.dto.SubmitJudgeDTO;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;

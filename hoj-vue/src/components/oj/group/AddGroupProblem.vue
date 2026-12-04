@@ -1,17 +1,17 @@
 <template>
   <div>
-    <el-form :model="problemId" @submit.native.prevent>
+    <el-form :model="problemId" @submit.prevent>
       <el-form-item :label="$t('m.Problem_ID')" required>
         <el-input
           v-model="problemId"
           size="small"
-          @keyup.enter.native="addGroupProblem"
+          @keyup.enter="addGroupProblem"
         ></el-input>
       </el-form-item>
       <el-form-item style="text-align:center">
         <el-button
           type="primary"
-          icon="el-icon-plus"
+          :icon="$icons.Plus"
           @click="addGroupProblem"
           :loading="loading"
           size="small"
@@ -45,7 +45,7 @@ export default {
   methods: {
     addGroupProblem() {
       if (this.contestId) {
-        this.$prompt(
+        this.$msgbox.prompt(
           this.$i18n.t('m.Enter_The_Problem_Display_ID_in_the_Contest'),
           'Tips'
         ).then(

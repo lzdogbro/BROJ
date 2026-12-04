@@ -1,9 +1,9 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Website_Config') }}</span>
-      </div>
+      </div></template>
       <el-form
         label-position="left"
         label-width="110px"
@@ -94,18 +94,18 @@
       </el-form>
       <el-button
         type="primary"
-        @click.native="saveWebsiteConfig"
+        @click="saveWebsiteConfig"
         size="small"
         >{{ $t('m.Save') }}</el-button
       >
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.Home_Rotation_Chart')
         }}</span>
-      </div>
+      </div></template>
 
       <ul class="el-upload-list el-upload-list--picture-card">
         <li
@@ -125,21 +125,21 @@
                 class="el-upload-list__item-preview"
                 @click="handlePictureCardPreview(img)"
               >
-                <i class="el-icon-zoom-in"></i>
+                <el-icon ><ZoomIn /></el-icon>
               </span>
               <span
                 v-if="!disabled"
                 class="el-upload-list__item-delete"
                 @click="handleDownload(img)"
               >
-                <i class="el-icon-download"></i>
+                <el-icon ><Download /></el-icon>
               </span>
               <span
                 v-if="!disabled"
                 class="el-upload-list__item-delete"
                 @click="handleRemove(img, index)"
               >
-                <i class="el-icon-delete"></i>
+                <el-icon ><Delete /></el-icon>
               </span>
             </span>
           </div>
@@ -154,20 +154,20 @@
         :on-remove="handleRemove"
         style="display: inline;"
       >
-        <i class="el-icon-plus"></i>
+        <el-icon ><Plus /></el-icon>
       </el-upload>
-      <el-dialog :visible.sync="dialogVisible">
+      <el-dialog v-model="dialogVisible">
         <img width="100%" :src="dialogImageUrl" alt="" />
       </el-dialog>
-      <el-dialog :visible.sync="dialogVisible">
+      <el-dialog v-model="dialogVisible">
         <img width="100%" :src="dialogImageUrl" alt="" />
       </el-dialog>
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.SMTP_Config') }}</span>
-      </div>
+      </div></template>
       <el-form label-position="left" label-width="80px" :model="smtp">
         <el-row :gutter="20">
           <el-col :md="24" :xs="24">
@@ -219,12 +219,12 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-button type="primary" @click.native="saveSMTPConfig" size="small">{{
+      <el-button type="primary" @click="saveSMTPConfig" size="small">{{
         $t('m.Save')
       }}</el-button>
       <el-button
         type="warning"
-        @click.native="testSMTPConfig"
+        @click="testSMTPConfig"
         v-if="saved"
         :loading="loadingBtnTest"
         size="small"
@@ -233,11 +233,11 @@
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.DataSource_Config')
         }}</span>
-      </div>
+      </div></template>
       <el-form label-position="top" :model="databaseConfig">
         <el-row :gutter="20">
           <el-col :md="12" :xs="24">
@@ -332,7 +332,7 @@
       </el-form>
       <el-button
         type="primary"
-        @click.native="saveDataBaseConfig"
+        @click="saveDataBaseConfig"
         size="small"
         >{{ $t('m.Save') }}</el-button
       >
@@ -426,7 +426,7 @@ export default {
       );
     },
     testSMTPConfig() {
-      this.$prompt(this.$i18n.t('m.Please_input_your_email'), '', {
+      this.$msgbox.prompt(this.$i18n.t('m.Please_input_your_email'), '', {
         inputPattern: /[\w!#$%&'*+/=?^_`{|}~-]+(?:\.[\w!#$%&'*+/=?^_`{|}~-]+)*@(?:[\w](?:[\w-]*[\w])?\.)+[\w](?:[\w-]*[\w])?/,
         inputErrorMessage: this.$i18n.t('m.Email_Check_Format'),
       })

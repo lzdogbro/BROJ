@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Export_Problem') }}</span>
         <div class="filter-row">
           <span>
@@ -9,7 +9,7 @@
               type="primary"
               size="small"
               @click="exportProblems"
-              icon="el-icon-arrow-down"
+              :icon="$icons.ArrowDown"
               >{{ $t('m.Export') }}
             </el-button>
           </span>
@@ -18,13 +18,13 @@
               v-model="keyword"
               :placeholder="$t('m.Enter_keyword')"
               type="search"
-              size="medium"
-              @keyup.enter.native="filterByKeyword"
+             
+              @keyup.enter="filterByKeyword"
               @search-click="filterByKeyword"
             ></vxe-input>
           </span>
         </div>
-      </div>
+      </div></template>
       <vxe-table
         :data="problems"
         stripe
@@ -49,7 +49,7 @@
 
         <vxe-table-column field="gmtCreate" :title="$t('m.Created_Time')">
           <template v-slot="{ row }">
-            {{ row.gmtCreate | localtime }}
+            {{ $localtime(row.gmtCreate) }}
           </template>
         </vxe-table-column>
       </vxe-table>
@@ -69,9 +69,9 @@
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Import_Problem') }}</span>
-      </div>
+      </div></template>
       <el-upload
         ref="hoj"
         action="/api/file/import-problem"
@@ -85,14 +85,14 @@
         :on-success="uploadSucceeded"
         :on-error="uploadFailed"
       >
-        <el-button
+        <template #trigger><el-button
           size="small"
           :loading="loading.hoj"
           type="primary"
-          slot="trigger"
-          icon="el-icon-folder-opened"
+          
+          :icon="$icons.FolderOpened"
           >{{ $t('m.Choose_File') }}</el-button
-        >
+        ></template>
         <el-button
           style="margin-left: 10px;"
           size="small"
@@ -100,18 +100,18 @@
           @click="submitUpload('hoj')"
           :loading="loading.hoj"
           :disabled="!fileList1.length"
-          icon="el-icon-upload"
+          :icon="$icons.Upload"
           >{{ $t('m.Upload') }}</el-button
         >
       </el-upload>
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.Import_QDUOJ_Problem')
         }}</span>
-      </div>
+      </div></template>
       <el-upload
         ref="qduoj"
         action="/api/file/import-qdoj-problem"
@@ -125,21 +125,21 @@
         :on-success="uploadSucceeded"
         :on-error="uploadFailed"
       >
-        <el-button
+        <template #trigger><el-button
           size="small"
           type="primary"
-          slot="trigger"
+          
           :loading="loading.qduoj"
-          icon="el-icon-folder-opened"
+          :icon="$icons.FolderOpened"
           >{{ $t('m.Choose_File') }}</el-button
-        >
+        ></template>
         <el-button
           style="margin-left: 10px;"
           size="small"
           type="success"
           @click="submitUpload('qduoj')"
           :loading="loading.qduoj"
-          icon="el-icon-upload"
+          :icon="$icons.Upload"
           :disabled="!fileList2.length"
           >{{ $t('m.Upload') }}</el-button
         >
@@ -147,11 +147,11 @@
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.Import_FPS_Problem')
         }}</span>
-      </div>
+      </div></template>
       <el-upload
         ref="fps"
         action="/api/file/import-fps-problem"
@@ -165,21 +165,21 @@
         :on-success="uploadSucceeded"
         :on-error="uploadFailed"
       >
-        <el-button
+        <template #trigger><el-button
           size="small"
           type="primary"
-          slot="trigger"
+          
           :loading="loading.fps"
-          icon="el-icon-folder-opened"
+          :icon="$icons.FolderOpened"
           >{{ $t('m.Choose_File') }}</el-button
-        >
+        ></template>
         <el-button
           style="margin-left: 10px;"
           size="small"
           type="success"
           @click="submitUpload('fps')"
           :loading="loading.fps"
-          icon="el-icon-upload"
+          :icon="$icons.Upload"
           :disabled="!fileList3.length"
           >{{ $t('m.Upload') }}</el-button
         >
@@ -187,11 +187,11 @@
     </el-card>
 
     <el-card style="margin-top:15px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           $t('m.Import_Hydro_Problem')
         }}</span>
-      </div>
+      </div></template>
       <el-upload
         ref="hydro"
         action="/api/file/import-hydro-problem"
@@ -205,21 +205,21 @@
         :on-success="uploadSucceeded"
         :on-error="uploadFailed"
       >
-        <el-button
+        <template #trigger><el-button
           size="small"
           type="primary"
-          slot="trigger"
+          
           :loading="loading.hydro"
-          icon="el-icon-folder-opened"
+          :icon="$icons.FolderOpened"
           >{{ $t('m.Choose_File') }}</el-button
-        >
+        ></template>
         <el-button
           style="margin-left: 10px;"
           size="small"
           type="success"
           @click="submitUpload('hydro')"
           :loading="loading.hydro"
-          icon="el-icon-upload"
+          :icon="$icons.Upload"
           :disabled="!fileList4.length"
           >{{ $t('m.Upload') }}</el-button
         >

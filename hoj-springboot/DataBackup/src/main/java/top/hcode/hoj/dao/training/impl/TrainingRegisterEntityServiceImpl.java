@@ -7,7 +7,7 @@ import top.hcode.hoj.mapper.TrainingRegisterMapper;
 import top.hcode.hoj.pojo.entity.training.TrainingRegister;
 import top.hcode.hoj.dao.training.TrainingRegisterEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.stream.Collectors;
 

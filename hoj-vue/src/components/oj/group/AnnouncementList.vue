@@ -22,7 +22,7 @@
         :title="$t('m.Created_Time')"
       >
         <template v-slot="{ row }">
-          {{ row.gmtCreate | localtime }}
+          {{ $localtime(row.gmtCreate) }}
         </template>
       </vxe-table-column>
       <vxe-table-column
@@ -31,7 +31,7 @@
         :title="$t('m.Modified_Time')"
       >
         <template v-slot="{ row }">
-          {{ row.gmtModified | localtime }}
+          {{ $localtime(row.gmtModified) }}
         </template>
       </vxe-table-column>
       <vxe-table-column
@@ -69,9 +69,9 @@
             v-if="isGroupRoot || row.uid == userInfo.uid"
           >
             <el-button
-              icon="el-icon-edit-outline"
-              @click.native="openAnnouncementDialog(row)"
-              size="mini"
+              :icon="$icons.EditPen"
+              @click="openAnnouncementDialog(row)"
+              size="small"
               type="primary"
             ></el-button>
           </el-tooltip>
@@ -83,9 +83,9 @@
             v-if="isGroupRoot || row.uid == userInfo.uid"
           >
             <el-button
-              icon="el-icon-delete-solid"
-              @click.native="deleteAnnouncement(row.id)"
-              size="mini"
+              :icon="$icons.DeleteFilled"
+              @click="deleteAnnouncement(row.id)"
+              size="small"
               type="danger"
             ></el-button>
           </el-tooltip>
@@ -96,13 +96,13 @@
       :total="adminTotal"
       :page-size="limit"
       @on-change="currentChange"
-      :current.sync="currentPage"
+      v-model:current="currentPage"
       @on-page-size-change="onPageSizeChange"
       :layout="'prev, pager, next, sizes'"
     ></Pagination>
     <el-dialog
       :title="announcementDialogTitle"
-      :visible.sync="showEditAnnouncementDialog"
+      v-model="showEditAnnouncementDialog"
       :fullscreen="true"
       @open="onOpenEditDialog"
       style="text-align: left"
@@ -117,7 +117,7 @@
           </el-input>
         </el-form-item>
         <el-form-item :label="$t('m.Announcement_Content')" required>
-          <Editor :value.sync="announcement.content"></Editor>
+          <Editor v-model:value="announcement.content"></Editor>
         </el-form-item>
         <div class="visible-box">
           <span>{{ $t('m.Announcement_visible') }}</span>
@@ -131,16 +131,16 @@
           </el-switch>
         </div>
       </el-form>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span  class="dialog-footer">
         <el-button
           type="danger"
-          @click.native="showEditAnnouncementDialog = false"
+          @click="showEditAnnouncementDialog = false"
           >{{ $t('m.Cancel') }}</el-button
         >
-        <el-button type="primary" @click.native="submitAnnouncement">{{
+        <el-button type="primary" @click="submitAnnouncement">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </div>
 </template>
@@ -151,13 +151,11 @@ import Pagination from '@/components/oj/common/Pagination';
 import api from '@/common/api';
 import mMessage from '@/common/message';
 import Editor from '@/components/admin/Editor.vue';
-import AnnouncementList from '@/components/oj/group/AnnouncementList.vue';
 export default {
   name: 'GroupAnnouncementList',
   components: {
     Pagination,
     Editor,
-    AnnouncementList
   },
   props: {
     contestId: {
@@ -274,7 +272,7 @@ export default {
         .catch();
     },
     deleteAnnouncement(announcementId) {
-      this.$confirm(this.$i18n.t('m.Delete_Announcement_Tips'), this.$i18n.t('m.Warning'), {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Announcement_Tips'), this.$i18n.t('m.Warning'), {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',
@@ -348,7 +346,7 @@ export default {
 .el-form-item {
   margin-bottom: 2px !important;
 }
-/deep/.el-dialog__body {
+:deep(.el-dialog__body){
   padding-top: 0 !important;
 }
 </style>

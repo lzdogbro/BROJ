@@ -2,7 +2,7 @@ package top.hcode.hoj.pojo.vo;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -21,25 +21,25 @@ public class DiscussionReportVO {
 
     private Long id;
 
-    @ApiModelProperty(value = "讨论id")
+    @Schema(description = "讨论id")
     private Integer did;
 
-    @ApiModelProperty(value = "讨论所属团队id")
+    @Schema(description = "讨论所属团队id")
     private Long gid;
 
-    @ApiModelProperty(value = "讨论标题")
+    @Schema(description = "讨论标题")
     private String discussionTitle;
 
-    @ApiModelProperty(value = "讨论作者")
+    @Schema(description = "讨论作者")
     private String discussionAuthor;
 
-    @ApiModelProperty(value = "举报者的用户名")
+    @Schema(description = "举报者的用户名")
     private String reporter;
 
-    @ApiModelProperty(value = "举报内容")
+    @Schema(description = "举报内容")
     private String content;
 
-    @ApiModelProperty(value = "是否已读")
+    @Schema(description = "是否已读")
     private Boolean status;
 
     @TableField(fill = FieldFill.INSERT)

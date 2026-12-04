@@ -14,7 +14,7 @@
             type="primary"
             size="small"
             @click="goCreateDiscussion"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
           >
             {{
               this.problemID ? $t('m.Post_problem_discussion') : $t('m.Create')
@@ -25,15 +25,15 @@
             type="success"
             @click="goGroupAllDiscussion"
             size="small"
-            icon="el-icon-back"
-            ><i class="el-icon-s-home"> {{ $t('m.Group_Discussion') }}</i>
+            :icon="$icons.Back"
+            ><el-icon ><HomeFilled /></el-icon> {{ $t('m.Group_Discussion') }}
           </el-button>
           <el-button
             v-if="isSuperAdmin || isGroupAdmin"
             :type="adminPage ? 'warning' : 'success'"
             size="small"
             @click="handleAdminPage"
-            :icon="adminPage ? 'el-icon-back' : 'el-icon-s-opportunity'"
+            :icon="adminPage ? $icons.Back : $icons.Opportunity"
             >{{
               adminPage ? $t('m.Back') : $t('m.Discussion_Admin')
             }}</el-button
@@ -85,7 +85,7 @@
             }}</a>
             <el-button
               type="primary"
-              size="mini"
+              size="small"
               style="margin-left:5px;"
               v-if="discussion.pid"
               @click="goGroupProblemDetails(discussion.pid)"
@@ -108,6 +108,7 @@
                   color="#FFF"
                   class="user-avatar"
                   :src="discussion.avatar"
+                  :gender="discussion.gender"
                 ></avatar>
                 <span class="pl">{{ discussion.author }}</span></a
               >
@@ -126,7 +127,7 @@
             </span>
 
             <span class="pr pl"
-              ><label class="fw"><i class="el-icon-chat-round"></i></label
+              ><label class="fw"><el-icon ><ChatRound /></el-icon></label
               ><span>
                 <span class="hidden-xs-only"> {{ $t('m.Comment') }}:</span>
                 {{ discussion.commentNum }}</span
@@ -149,7 +150,7 @@
             >
             <span class="pr">
               <label class="fw">
-                <i class="el-icon-folder-opened"></i>
+                <el-icon ><FolderOpened /></el-icon>
                 {{ cidMapName[discussion.categoryId] }}
               </label>
             </span>
@@ -157,10 +158,10 @@
               <label class="fw"><i class="fa fa-clock-o"></i></label
               ><span>
                 {{ $t('m.Release_Time') }}：<el-tooltip
-                  :content="discussion.gmtCreate | localtime"
+                  :content="$localtime(discussion.gmtCreate)"
                   placement="top"
                 >
-                  <span>{{ discussion.gmtCreate | fromNow }}</span>
+                  <span>{{ $fromNow(discussion.gmtCreate) }}</span>
                 </el-tooltip></span
               >
             </span>
@@ -175,22 +176,22 @@
               @command="handleCommand"
             >
               <span class="el-dropdown-link">
-                <i class="el-icon-more"></i>
+                <el-icon ><More /></el-icon>
               </span>
-              <el-dropdown-menu slot="dropdown">
+              <template #dropdown><el-dropdown-menu >
                 <el-dropdown-item
-                  icon="el-icon-edit-outline"
+                  :icon="$icons.EditPen"
                   :command="'edit:' + index"
                   v-show="discussion.uid === userInfo.uid"
                   >{{ $t('m.Edit') }}</el-dropdown-item
                 >
                 <el-dropdown-item
-                  icon="el-icon-delete"
+                  :icon="$icons.Delete"
                   :command="'delete:' + index"
                   v-show="discussion.uid === userInfo.uid || isAdminRole"
                   >{{ $t('m.Delete') }}</el-dropdown-item
                 >
-              </el-dropdown-menu>
+              </el-dropdown-menu></template>
             </el-dropdown>
 
             <div class="hidden-sm-and-up">
@@ -203,27 +204,27 @@
                 @command="handleCommand"
               >
                 <span class="el-dropdown-link">
-                  <i class="el-icon-more"></i>
+                  <el-icon ><More /></el-icon>
                 </span>
-                <el-dropdown-menu slot="dropdown">
+                <template #dropdown><el-dropdown-menu >
                   <el-dropdown-item
-                    icon="el-icon-edit-outline"
+                    :icon="$icons.EditPen"
                     :command="'edit:' + index"
                     v-show="discussion.uid === userInfo.uid"
                     >{{ $t('m.Edit') }}</el-dropdown-item
                   >
                   <el-dropdown-item
-                    icon="el-icon-delete"
+                    :icon="$icons.Delete"
                     :command="'delete:' + index"
                     v-show="discussion.uid === userInfo.uid || isAdminRole"
                     >{{ $t('m.Delete') }}</el-dropdown-item
                   >
-                </el-dropdown-menu>
+                </el-dropdown-menu></template>
               </el-dropdown>
 
               <span class="pr" style="float:right;margin-top:10px; "
                 ><label class="fw"><i class="fa fa-clock-o"></i></label
-                ><span> {{ discussion.gmtCreate | localtime }}</span></span
+                ><span> {{ $localtime(discussion.gmtCreate) }}</span></span
               >
             </div>
           </div>
@@ -233,7 +234,7 @@
         :total="total"
         :page-size="limit"
         @on-change="currentChange"
-        :current.sync="currentPage"
+        v-model:current="currentPage"
         @on-page-size-change="onPageSizeChange"
         :layout="'prev, pager, next, sizes'"
       ></Pagination>
@@ -244,7 +245,7 @@
     ></DiscussionList>
     <el-dialog
       :title="title"
-      :visible.sync="showEditDiscussionDialog"
+      v-model="showEditDiscussionDialog"
       :fullscreen="true"
       @open="onOpenEditDialog"
       style="text-align: left"
@@ -285,25 +286,25 @@
           <el-switch v-model="discussion.topPriority"> </el-switch>
         </el-form-item>
         <el-form-item :label="$t('m.Discussion_content')" required>
-          <Editor :value.sync="discussion.content"></Editor>
+          <Editor v-model:value="discussion.content"></Editor>
         </el-form-item>
       </el-form>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span  class="dialog-footer">
         <el-button
           type="danger"
-          @click.native="showEditDiscussionDialog = false"
+          @click="showEditDiscussionDialog = false"
           >{{ $t('m.Cancel') }}</el-button
         >
-        <el-button type="primary" @click.native="submitDiscussion">{{
+        <el-button type="primary" @click="submitDiscussion">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </el-card>
 </template>
 
 <script>
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
 import { mapGetters } from 'vuex';
 import Pagination from '@/components/oj/common/Pagination';
 import DiscussionList from '@/components/oj/group/DiscussionList';
@@ -352,7 +353,7 @@ export default {
     api.getCategoryList().then(
       (res) => {
         this.categoryList = res.data.data;
-        for (let i = 0; i < this.categoryList.length; i++) {
+        for (let i = 0; i <this.categoryList.length; i++) {
           this.cidMapName[this.categoryList[i].id] = this.categoryList[i].name;
         }
       },
@@ -475,7 +476,7 @@ export default {
           this.showEditDiscussionDialog = true;
           break;
         case 'delete':
-          this.$confirm(this.$i18n.t('m.Delete_Discussion_Tips'), 'Tips', {
+          this.$msgbox.confirm(this.$i18n.t('m.Delete_Discussion_Tips'), 'Tips', {
             confirmButtonText: this.$i18n.t('m.OK'),
             cancelButtonText: this.$i18n.t('m.Cancel'),
             type: 'warning',

@@ -1,8 +1,8 @@
 <template>
   <el-card shadow="always">
-    <div slot="header">
+    <template #header><div >
       <span class="panel-title">{{ $t('m.Contest_Rejudge') }}</span>
-    </div>
+    </div></template>
     <vxe-table
       border="inner"
       stripe
@@ -37,7 +37,7 @@
             type="primary"
             size="small"
             :loading="btnLoading"
-            icon="el-icon-refresh-right"
+            :icon="$icons.RefreshRight"
             @click="rejudgeProblem(row)"
             round
             >{{ $t('m.Rejudge_All') }}</el-button
@@ -68,7 +68,7 @@ export default {
   methods: {
     ...mapActions(['getContestProblems']),
     rejudgeProblem(row) {
-      this.$confirm(this.$i18n.t('m.Contest_Rejudge_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Contest_Rejudge_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',
@@ -103,7 +103,7 @@ export default {
 </script>
 <style scoped>
 @media screen and (min-width: 1050px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }

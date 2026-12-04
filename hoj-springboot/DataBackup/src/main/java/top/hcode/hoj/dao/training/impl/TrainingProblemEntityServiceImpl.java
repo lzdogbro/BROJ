@@ -12,7 +12,7 @@ import top.hcode.hoj.pojo.vo.ProblemFullScreenListVO;
 import top.hcode.hoj.pojo.vo.ProblemVO;
 import top.hcode.hoj.dao.training.TrainingProblemEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -67,7 +67,7 @@ public class TrainingProblemEntityServiceImpl extends ServiceImpl<TrainingProble
             judgeQueryWrapper.eq("gid", gid);
         }
 
-        return judgeEntityService.count(judgeQueryWrapper);
+        return (int) judgeEntityService.count(judgeQueryWrapper);
     }
 
     @Override

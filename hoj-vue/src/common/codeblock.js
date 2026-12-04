@@ -1,14 +1,18 @@
 
 import $ from 'jquery'
 import myMessage from '@/common/message';
+import { copyText } from '@/common/clipboard';
+
+// 只装饰旧版 Markdown 阅读区域（.markdown-body）；实时编辑器（v-md-editor 的
+// github-markdown-body 预览）由自己的行号 / 复制 / 高亮插件负责，互不干扰。
 export const addCodeBtn = _ => {
-	//markdown代码存放在pre code 标签对中
-  $('pre code').each(function () {
+  $('.markdown-body pre code').each(function () {
+    $(this).parent().children('.pre-numbering, .code-copy').remove()
     let lines = $(this).text().split('\n').length - 1
     //添加有序列表
     let $numbering = $('<ol/>').addClass('pre-numbering')
     //添加复制按钮，此处使用的是element-ui icon 图标
-    let $copy = $('<i title="copy"> COPY</i>').addClass('el-icon-document-copy code-copy')
+    let $copy = $('<i title="copy"> COPY</i>').addClass('code-copy')
     $(this)
       .parent()
       .append($numbering)
@@ -17,16 +21,9 @@ export const addCodeBtn = _ => {
       $numbering.append($('<li/>'))
     }
   })
-  //监听复制按钮点击事件
-  $('pre i.code-copy').click(e => {
+  // 监听复制按钮点击事件（用现代剪贴板 API，废弃 document.execCommand）
+  $('.markdown-body pre i.code-copy').off('click.codeCopy').on('click.codeCopy', e => {
     let text = $(e.target).siblings('code').text()
-    let element = $('<textarea>' + text + '</textarea>')
-    $('body').append(element)
-    element[0].select()
-    document.execCommand('Copy')
-    element.remove()
-    //这里是自定义的消息通知组件
-    myMessage.success('success')
+    copyText(text).then(() => myMessage.success('success'))
   })
 }
-

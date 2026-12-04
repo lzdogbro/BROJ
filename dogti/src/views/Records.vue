@@ -1,0 +1,10 @@
+<template><section><div class="page-head"><div><div class="eyebrow">LEARNING RECORDS</div><h1>{{ mistakes ? '我的错题本' : review ? '阅卷中心' : '我的成绩' }}</h1><p>{{ mistakes ? '按最近一次已批改结果整理，重新答对后移出。' : review ? '选择答卷，为填空和简答题评分。' : '继续未完成答卷，或查看评分与解析。' }}</p></div><el-button @click="load">刷新</el-button></div>
+<el-card><el-alert v-if="error" type="error" :title="error" :closable="false"/><el-table :data="rows" v-loading="loading" empty-text="暂无记录"><el-table-column prop="id" label="编号" width="90"/><el-table-column prop="title" label="标题" min-width="200"/><el-table-column v-if="review" prop="username" label="答题用户" width="120"/><el-table-column v-if="!mistakes" label="状态" width="110"><template #default="{row}"><el-tag :type="row.status==='PENDING'?'warning':'info'">{{ statuses[row.status] }}</el-tag></template></el-table-column><el-table-column v-if="!mistakes" label="得分" width="130"><template #default="{row}">{{ row.status==='DRAFT' ? '—' : row.score+' / '+row.max_score }}{{ row.status==='PENDING' ? '（暂计）' : '' }}</template></el-table-column><el-table-column v-if="!mistakes" label="开始时间" min-width="170"><template #default="{row}">{{ formatTime(row.started_at) }}</template></el-table-column><el-table-column label="操作" width="120"><template #default="{row}"><el-button link type="primary" @click="$router.push('/attempts/'+(row.attemptId||row.id))">{{ review?'查看 / 阅卷':mistakes?'查看错题':'打开答卷' }}</el-button></template></el-table-column></el-table></el-card></section></template>
+<script setup>
+import { ref,computed,onMounted } from 'vue'
+import { useRoute } from 'vue-router'
+import { request,statuses,formatTime } from '../api'
+const route=useRoute(),review=computed(()=>route.path==='/review'),mistakes=computed(()=>route.path==='/mistakes'),rows=ref([]),loading=ref(false),error=ref('')
+async function load(){loading.value=true;error.value='';try{rows.value=await request('get',mistakes.value?'/mistakes':'/attempts',null,{review:review.value})}catch(e){error.value=e.message}finally{loading.value=false}}
+onMounted(load)
+</script>

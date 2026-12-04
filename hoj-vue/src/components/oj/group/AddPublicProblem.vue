@@ -11,9 +11,9 @@
       v-model="keyword"
       :placeholder="$t('m.Enter_keyword')"
       type="search"
-      size="medium"
+     
       @search-click="filterByKeyword"
-      @keyup.enter.native="filterByKeyword"
+      @keyup.enter="filterByKeyword"
       style="margin-bottom:10px"
     ></vxe-input>
     <vxe-table
@@ -31,9 +31,9 @@
         <template v-slot="{ row }">
           <el-tooltip effect="dark" :content="$t('m.Add')" placement="top">
             <el-button
-              icon="el-icon-plus"
-              size="mini"
-              @click.native="addPublicProblem(row.id, row.problemId)"
+              :icon="$icons.Plus"
+              size="small"
+              @click="addPublicProblem(row.id, row.problemId)"
               type="primary"
             >
             </el-button>
@@ -46,7 +46,7 @@
       layout="prev, pager, next, sizes"
       @current-change="currentChange"
       :page-size="limit"
-      :current-page.sync="currentPage"
+      v-model:current-page="currentPage"
       :total="total"
       @size-change="onPageSizeChange"
       :page-sizes="[10, 30, 50, 100]"
@@ -134,7 +134,7 @@ export default {
     },
     addPublicProblem(id, problemId) {
       if (this.contestId) {
-        this.$prompt(
+        this.$msgbox.prompt(
           this.$i18n.t('m.Enter_The_Problem_Display_ID_in_the_Contest'),
           'Tips'
         ).then(

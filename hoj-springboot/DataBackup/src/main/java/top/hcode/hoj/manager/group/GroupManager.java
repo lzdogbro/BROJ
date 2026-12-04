@@ -144,7 +144,7 @@ public class GroupManager {
 
             QueryWrapper<UserAcproblem> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("uid", userRolesVo.getUid()).select("distinct pid");
-            int userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
+            long userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
             SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
             if (userAcProblemCount < switchConfig.getDefaultCreateGroupACInitValue()) {
                 throw new StatusForbiddenException("对不起，您暂时无权限创建团队！请先去提交题目通过" +
@@ -163,7 +163,7 @@ public class GroupManager {
 
             QueryWrapper<Group> existedGroupQueryWrapper = new QueryWrapper<>();
             existedGroupQueryWrapper.eq("owner", userRolesVo.getUsername());
-            int existedGroupNum = groupEntityService.count(existedGroupQueryWrapper);
+            long existedGroupNum = groupEntityService.count(existedGroupQueryWrapper);
 
             if (existedGroupNum >= switchConfig.getDefaultCreateGroupLimit()) {
                 throw new StatusForbiddenException("对不起，您总共已创建了" + switchConfig.getDefaultCreateGroupLimit() + "个团队，不可再创建，已被限制！");
@@ -201,14 +201,14 @@ public class GroupManager {
 
         QueryWrapper<Group> groupQueryWrapper = new QueryWrapper<>();
         groupQueryWrapper.eq("name", group.getName());
-        int sameNameGroupCount = groupEntityService.count(groupQueryWrapper);
+        long sameNameGroupCount = groupEntityService.count(groupQueryWrapper);
         if (sameNameGroupCount > 0) {
             throw new StatusFailException("团队名称已存在，请修改后重试！");
         }
 
         groupQueryWrapper = new QueryWrapper<>();
         groupQueryWrapper.eq("short_name", group.getShortName());
-        int sameShortNameGroupCount = groupEntityService.count(groupQueryWrapper);
+        long sameShortNameGroupCount = groupEntityService.count(groupQueryWrapper);
         if (sameShortNameGroupCount > 0) {
             throw new StatusFailException("团队简称已存在，请修改后重试！");
         }
@@ -260,7 +260,7 @@ public class GroupManager {
         QueryWrapper<Group> groupQueryWrapper = new QueryWrapper<>();
         groupQueryWrapper.eq("name", group.getName())
                 .ne("id", group.getId());
-        int sameNameGroupCount = groupEntityService.count(groupQueryWrapper);
+        long sameNameGroupCount = groupEntityService.count(groupQueryWrapper);
         if (sameNameGroupCount > 0) {
             throw new StatusFailException("团队名称已存在，请修改后重试！");
         }
@@ -268,7 +268,7 @@ public class GroupManager {
         groupQueryWrapper = new QueryWrapper<>();
         groupQueryWrapper.eq("short_name", group.getShortName())
                 .ne("id", group.getId());
-        int sameShortNameGroupCount = groupEntityService.count(groupQueryWrapper);
+        long sameShortNameGroupCount = groupEntityService.count(groupQueryWrapper);
         if (sameShortNameGroupCount > 0) {
             throw new StatusFailException("团队简称已存在，请修改后重试！");
         }

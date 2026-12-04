@@ -17,7 +17,7 @@
           :before-upload="handleSelectFile"
         >
           <div style="padding: 20px 0">
-            <i class="el-icon-upload" style="color: #3399ff;font-size:52px"></i>
+            <el-icon  style="color: #3399ff;font-size:52px"><Upload /></el-icon>
             <p>{{ $t('m.Upload_avatar_hint') }}</p>
           </div>
         </el-upload>
@@ -50,8 +50,8 @@
               >
                 <el-button
                   @click="rotate('left')"
-                  icon="el-icon-refresh-left"
-                  size="mini"
+                  :icon="$icons.RefreshLeft"
+                  size="small"
                 ></el-button>
               </el-tooltip>
               <el-tooltip
@@ -63,8 +63,8 @@
               >
                 <el-button
                   @click="rotate('right')"
-                  icon="el-icon-refresh-right"
-                  size="mini"
+                  :icon="$icons.RefreshRight"
+                  size="small"
                 ></el-button>
               </el-tooltip>
               <el-tooltip
@@ -76,8 +76,8 @@
               >
                 <el-button
                   @click="reselect"
-                  icon="el-icon-refresh"
-                  size="mini"
+                  :icon="$icons.Refresh"
+                  size="small"
                 ></el-button>
               </el-tooltip>
               <el-tooltip
@@ -89,8 +89,8 @@
               >
                 <el-button
                   @click="finishCrop"
-                  icon="el-icon-check"
-                  size="mini"
+                  :icon="$icons.Check"
+                  size="small"
                 ></el-button>
               </el-tooltip>
             </div>
@@ -105,7 +105,7 @@
         </el-row>
       </template>
       <el-dialog
-        :visible.sync="uploadModalVisible"
+        v-model="uploadModalVisible"
         :title="$t('m.Upload')"
         width="350px"
       >
@@ -113,14 +113,14 @@
           <p class="notice">{{ $t('m.Your_new_avatar') + ':' }}</p>
           <img :src="uploadImgSrc" />
         </div>
-        <div slot="footer">
+        <template #footer><div >
           <el-button
             @click="uploadAvatar"
             :loading="loadingUploadBtn"
             type="primary"
             >{{ $t('m.Upload') }}</el-button
           >
-        </div>
+        </div></template>
       </el-dialog>
     </div>
     <div class="section-title">{{ $t('m.UserInfo_Setting') }}</div>
@@ -228,7 +228,7 @@
             required
             prop="description"
           >
-            <Editor :value.sync="group.description"></Editor>
+            <Editor v-model:value="group.description"></Editor>
           </el-form-item>
         </el-col>
       </el-row>
@@ -250,9 +250,9 @@ import mMessage from '@/common/message';
 import { mapState, mapActions } from 'vuex';
 import utils from '@/common/utils';
 import { VueCropper } from 'vue-cropper';
-import Avatar from 'vue-avatar';
-import 'element-ui/lib/theme-chalk/display.css';
-const Editor = () => import('@/components/admin/Editor.vue');
+import Avatar from '@/components/common/Avatar.vue';
+import defaultImg from '@/assets/default.jpg'
+import Editor from '@/components/admin/Editor.vue';
 export default {
   components: {
     Avatar,
@@ -271,7 +271,7 @@ export default {
         size: 0.8,
         outputType: 'png',
       },
-      defaultAvatar: require('@/assets/default.jpg'),
+      defaultAvatar: defaultImg,
       rules: {
         name: [
           {
@@ -394,7 +394,7 @@ export default {
       }
     },
     reselect() {
-      this.$confirm(this.$i18n.t('m.Cancel_Avater_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Cancel_Avater_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',
@@ -492,7 +492,7 @@ export default {
   margin-bottom: 20px;
 }
 
-/deep/.upload-container .el-upload {
+:deep(.upload-container .el-upload){
   border: 1px dashed #d9d9d9;
   border-radius: 6px;
   cursor: pointer;
@@ -500,7 +500,7 @@ export default {
   overflow: hidden;
   width: 320px;
 }
-/deep/.upload-container .el-upload:hover {
+:deep(.upload-container .el-upload:hover){
   border-color: #409eff;
 }
 .inline {
@@ -535,10 +535,10 @@ export default {
   vertical-align: top;
   padding: 10px;
 }
-/deep/ .el-dialog__body {
+:deep(.el-dialog__body){
   padding: 0;
 }
-/deep/ .el-upload-dragger {
+:deep(.el-upload-dragger){
   width: 100%;
   height: 100%;
 }

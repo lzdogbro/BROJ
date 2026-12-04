@@ -1,6 +1,6 @@
 package top.hcode.hoj.pojo.vo;
 
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.List;
@@ -12,9 +12,9 @@ import java.util.List;
 @Data
 public class UserAuthInfoVO {
 
-    @ApiModelProperty(value = "角色列表")
+    @Schema(description = "角色列表")
     private List<String> roles;
 
-    @ApiModelProperty(value = "权限列表")
+    @Schema(description = "权限列表")
     private List<String> permissions;
 }

@@ -20,9 +20,9 @@
               name="problemDetail"
               v-loading="loading"
             >
-              <span slot="label"><i class="fa fa-list-alt">
+              <template #label><span ><i class="fa fa-list-alt">
                   {{ $t('m.Problem_Description') }}</i>
-              </span>
+              </span></template>
               <div
                 :padding="10"
                 shadow
@@ -30,7 +30,6 @@
                 class="js-left"
               >
                 <div
-                  slot="header"
                   class="panel-title"
                 >
                   <span>{{ problemData.problem.title }}</span><br />
@@ -41,14 +40,14 @@
                         placement="bottom"
                         trigger="hover"
                       >
-                      <el-tag
-                          slot="reference"
-                          size="medium"
+                      <template #reference><el-tag
+                          
+                         
                           type="warning"
                           style="cursor: pointer;"
                           effect="dark"
-                      ><i class="el-icon-document"> {{ $t('m.File_IO') }}</i>
-                      </el-tag>
+                      ><el-icon ><Document /></el-icon> {{ $t('m.File_IO') }}
+                      </el-tag></template>
                       <table style="white-space: nowrap;">
                         <tbody>
                           <tr>
@@ -70,7 +69,7 @@
                     <span v-if="contestID && !contestEnded">
                       <el-tag
                         effect="plain"
-                        size="medium"
+                       
                       >{{
                         $t('m.Contest_Problem')
                       }}</el-tag>
@@ -83,13 +82,13 @@
                         width="60"
                         trigger="hover"
                       >
-                        <el-tag
-                          slot="reference"
-                          size="medium"
+                        <template #reference><el-tag
+                          
+                         
                           type="primary"
                           style="cursor: pointer;"
                           effect="plain"
-                        >{{ $t('m.Show_Tags') }} <i class="el-icon-caret-bottom"></i></el-tag>
+                        >{{ $t('m.Show_Tags') }} <el-icon ><CaretBottom /></el-icon></el-tag></template>
                         <el-tag
                           v-for="(tag, index) in problemData.tags"
                           :key="index"
@@ -105,7 +104,7 @@
                     >
                       <el-tag
                         effect="plain"
-                        size="medium"
+                       
                       >{{
                         $t('m.No_tag')
                       }}</el-tag>
@@ -145,6 +144,11 @@
                           aria-hidden="true"
                         ></i>
                         {{ $t('m.Solutions') }}</el-link>
+                    </span>
+                    <span v-if="canPushProblem">
+                      <el-link type="primary" :underline="false" @click="openPushDialog">
+                        <i class="fa fa-paper-plane" aria-hidden="true"></i> 推送此题
+                      </el-link>
                     </span>
                   </div>
                   <div class="question-intr">
@@ -249,7 +253,7 @@
                               v-clipboard:success="onCopy"
                               v-clipboard:error="onCopyError"
                             >
-                              <i class="el-icon-document-copy"></i>
+                              <el-icon ><DocumentCopy /></el-icon>
                             </a>
                           </p>
                           <pre>{{ example.input }}</pre>
@@ -263,7 +267,7 @@
                               v-clipboard:success="onCopy"
                               v-clipboard:error="onCopyError"
                             >
-                              <i class="el-icon-document-copy"></i>
+                              <el-icon ><DocumentCopy /></el-icon>
                             </a>
                           </p>
                           <pre>{{ example.output }}</pre>
@@ -302,7 +306,7 @@
               </div>
             </el-tab-pane>
             <el-tab-pane name="mySubmission">
-              <span slot="label"><i class="el-icon-time"></i> {{ $t('m.My_Submission') }}</span>
+              <template #label><span ><el-icon ><Clock /></el-icon> {{ $t('m.My_Submission') }}</span></template>
               <template v-if="!isAuthenticated">
                 <div
                   style="margin:20px 0px;margin-left:-20px;"
@@ -339,10 +343,10 @@
                       <template v-slot="{ row }">
                         <span>
                           <el-tooltip
-                            :content="row.submitTime | localtime"
+                            :content="$localtime(row.submitTime)"
                             placement="top"
                           >
-                            <span>{{ row.submitTime | fromNow }}</span>
+                            <span>{{ $fromNow(row.submitTime) }}</span>
                           </el-tooltip>
                         </span>
                       </template>
@@ -383,13 +387,13 @@
                         <template v-if="contestID && row.score != null">
                           <el-tag
                             effect="plain"
-                            size="medium"
+                           
                             :type="JUDGE_STATUS[row.status]['type']"
                           >{{ row.score }}</el-tag>
                         </template>
                         <template v-else-if="row.score != null">
                           <el-tooltip placement="top">
-                            <div slot="content">
+                            <template #content><div >
                               {{ $t('m.Problem_Score') }}：{{
                                 row.score != null ? row.score : $t('m.Unknown')
                               }}<br />{{ $t('m.OI_Rank_Score') }}：{{
@@ -400,10 +404,10 @@
                               {{
                                 $t('m.OI_Rank_Calculation_Rule')
                               }}：(score*0.1+difficulty*2)
-                            </div>
+                            </div></template>
                             <el-tag
                               effect="plain"
-                              size="medium"
+                             
                               :type="JUDGE_STATUS[row.status]['type']"
                             >{{ row.score }}</el-tag>
                           </el-tooltip>
@@ -415,16 +419,16 @@
                           ">
                           <el-tag
                             effect="plain"
-                            size="medium"
+                           
                             :type="JUDGE_STATUS[row.status]['type']"
                           >
-                            <i class="el-icon-loading"></i>
+                            <el-icon ><Loading /></el-icon>
                           </el-tag>
                         </template>
                         <template v-else>
                           <el-tag
                             effect="plain"
-                            size="medium"
+                           
                             :type="JUDGE_STATUS[row.status]['type']"
                           >--</el-tag>
                         </template>
@@ -455,7 +459,7 @@
                     :total="mySubmission_total"
                     :page-size="mySubmission_limit"
                     @on-change="getMySubmission"
-                    :current.sync="mySubmission_currentPage"
+                    v-model:current="mySubmission_currentPage"
                   ></Pagination>
                 </div>
               </template>
@@ -465,8 +469,8 @@
               name="extraFile"
               v-if="userExtraFile"
             >
-              <span slot="label"><i class="fa fa-file-code-o"> {{ $t('m.Problem_Annex') }}</i>
-              </span>
+              <template #label><span ><i class="fa fa-file-code-o"> {{ $t('m.Problem_Annex') }}</i>
+              </span></template>
               <div id="js-extraFile">
                 <el-divider></el-divider>
                 <div>
@@ -490,7 +494,7 @@
                     {{ fileName }}
                     <el-button
                       type="primary"
-                      icon="el-icon-download"
+                      :icon="$icons.Download"
                       size="small"
                       circle
                       @click="downloadExtraFile"
@@ -520,11 +524,11 @@
               v-if="!toResetWatch"
             >
               <el-button
-                icon="el-icon-caret-right"
+                :icon="$icons.CaretRight"
                 circle
                 class="right-fold fold"
                 @click.stop="onlyWatchProblem"
-                size="mini"
+                size="small"
               ></el-button>
             </el-tooltip>
             <el-tooltip
@@ -533,11 +537,11 @@
               v-else
             >
               <el-button
-                icon="el-icon-caret-left"
+                :icon="$icons.CaretLeft"
                 circle
                 class="left-fold fold"
                 @click.stop="resetWatch(false)"
-                size="mini"
+                size="small"
               ></el-button>
             </el-tooltip>
           </span>
@@ -549,6 +553,20 @@
           class="problem-right"
           :id="'problem-right' + '-' + $route.name"
         >
+          <div v-if="loadError" class="problem-load-error">
+            <el-alert
+              type="error"
+              show-icon
+              :closable="false"
+              title="题目加载失败，可能是网络波动"
+            >
+              <el-button
+                type="primary"
+                size="small"
+                @click="init()"
+              >重新加载</el-button>
+            </el-alert>
+          </div>
           <el-card
             :padding="10"
             id="submit-code"
@@ -556,20 +574,22 @@
             class="submit-detail"
           >
             <CodeMirror
-              :value.sync="code"
+              id="guide-editor"
+              ref="codeMirror"
+              v-model:value="code"
               :languages="problemData.languages"
-              :language.sync="language"
-              :theme.sync="theme"
-              :height.sync="height"
-              :fontSize.sync="fontSize"
-              :tabSize.sync="tabSize"
+              v-model:language="language"
+              v-model:theme="theme"
+              v-model:height="height"
+              v-model:fontSize="fontSize"
+              v-model:tabSize="tabSize"
               @resetCode="onResetToTemplate"
               @changeTheme="onChangeTheme"
               @changeLang="onChangeLang"
               @getUserLastAccepetedCode="getUserLastAccepetedCode"
               @switchFocusMode="switchFocusMode"
-              :openFocusMode.sync="openFocusMode"
-              :openTestCaseDrawer.sync="openTestCaseDrawer"
+              v-model:openFocusMode="openFocusMode"
+              v-model:openTestCaseDrawer="openTestCaseDrawer"
               :problemTestCase="problemData.problem.examples"
               :pid="problemData.problem.id"
               :type="problemType"
@@ -602,9 +622,9 @@
                       <el-tag
                         effect="dark"
                         :color="submissionStatus.color"
-                        @click.native="reSubmit(submissionId)"
+                        @click="reSubmit(submissionId)"
                       >
-                        <i class="el-icon-refresh"></i>
+                        <el-icon ><Refresh /></el-icon>
                         {{ submissionStatus.text }}
                       </el-tag>
                     </template>
@@ -635,22 +655,22 @@
                           effect="dark"
                           class="submission-status"
                           :color="submissionStatus.color"
-                          @click.native="submissionRoute"
+                          @click="submissionRoute"
                         >
                           <template v-if="this.result.status == JUDGE_STATUS_RESERVE['Pending'] 
                           || this.result.status == JUDGE_STATUS_RESERVE['Compiling'] 
                           || this.result.status == JUDGE_STATUS_RESERVE['Judging'] 
                           || this.result.status == JUDGE_STATUS_RESERVE['Submitting']">
-                            <i class="el-icon-loading"></i> {{ submissionStatus.text }}
+                            <el-icon ><Loading /></el-icon> {{ submissionStatus.text }}
                           </template>
                           <template v-else-if="this.result.status == JUDGE_STATUS_RESERVE.ac">
-                            <i class="el-icon-success"> {{ submissionStatus.text }}</i>
+                            <el-icon ><SuccessFilled /></el-icon> {{ submissionStatus.text }}
                           </template>
                           <template v-else-if="this.result.status == JUDGE_STATUS_RESERVE.pa">
-                            <i class="el-icon-remove"> {{ submissionStatus.text }}</i>
+                            <el-icon ><Remove /></el-icon> {{ submissionStatus.text }}
                           </template>
                           <template v-else>
-                            <i class="el-icon-error"> {{ submissionStatus.text }}</i>
+                            <el-icon ><CircleCloseFilled /></el-icon> {{ submissionStatus.text }}
                           </template>
                         </el-tag>
                       </el-tooltip>
@@ -727,13 +747,55 @@
                       />
                     </div>
                   </template>
+                  <el-alert
+                    v-if="isAssignmentPreview"
+                    type="info"
+                    show-icon
+                    :closable="false"
+                    style="margin-bottom: 8px"
+                    >{{ $t('m.Assignment_Preview_No_Submit') }}</el-alert
+                  >
+                  <el-alert
+                    v-if="isAssignmentPreview && problemData.problem && problemData.problem.auth === 2"
+                    type="warning"
+                    show-icon
+                    :closable="false"
+                    style="margin-bottom: 8px"
+                    >{{ $t('m.Assignment_Hidden_Problem_Warning') }}</el-alert
+                  >
+                  <el-button
+                    type="warning"
+                    size="small"
+                    @click="openPkDialog"
+                    :disabled="!isAuthenticated || submitDisabled"
+                    class="fl-left"
+                    style="margin-right: 10px; margin-left: 15px;"
+                  >
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      version="1.1"
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      style="vertical-align: middle; margin-right: 3px;"
+                    >
+                      <rect x="11" y="2" width="2" height="13" fill="currentColor"/>
+                      <polygon points="12,2 9,5 15,5" fill="currentColor"/>
+                      <rect x="5" y="10" width="14" height="2" rx="0.5" fill="currentColor"/>
+                      <rect x="11" y="14" width="2" height="7" fill="currentColor"/>
+                      <rect x="9" y="20" width="6" height="2" rx="1" fill="currentColor"/>
+                    </svg>
+                    {{ $t('m.PK_Invite') }}
+                  </el-button>
                   <el-button
                     type="primary"
-                    icon="el-icon-edit-outline"
+                    :icon="$icons.EditPen"
                     size="small"
                     :loading="submitting"
-                    @click.native="submitCode"
-                    :disabled="problemSubmitDisabled || submitted || submitDisabled"
+                    id="guide-submit-btn"
+                    @click="submitCode"
+                    :disabled="problemSubmitDisabled || submitted || submitDisabled || isAssignmentPreview"
                     class="fl-right"
                   >
                     <span v-if="submitting">{{ $t('m.Submitting') }}</span>
@@ -741,8 +803,9 @@
                   </el-button>
                   <el-tag
                     type="success"
+                    id="guide-tj-btn"
                     :class="openTestCaseDrawer?'tj-btn active':'tj-btn non-active'"
-                    @click.native="openTestJudgeDrawer"
+                    @click="openTestJudgeDrawer"
                     v-if="!submitDisabled"
                     effect="plain"
                   >
@@ -777,24 +840,25 @@
     </div>
     <ProblemHorizontalMenu
       v-if="showProblemHorizontalMenu"
-      :pid.sync="problemData.problem.id" 
+      v-model:pid="problemData.problem.id"
       :cid="contestID"
       :tid="trainingID"
       ref="problemHorizontalMenu"
-      :gid="groupID">
+      :gid="groupID"
+      :aid="aid">
     </ProblemHorizontalMenu>
 
     <el-dialog
-      :visible.sync="graphVisible"
+      v-model="graphVisible"
       width="400px"
     >
       <div id="pieChart-detail">
         <ECharts
-          :options="largePie"
+          :option="largePie"
           :initOptions="largePieInitOpts"
         ></ECharts>
       </div>
-      <div slot="footer">
+      <template #footer><div >
         <el-button
           type="ghost"
           @click="graphVisible = false"
@@ -802,11 +866,28 @@
         >{{
           $t('m.Close')
         }}</el-button>
-      </div>
+      </div></template>
+    </el-dialog>
+    <el-dialog v-model="pushDialogVisible" title="推送此题" width="520px">
+      <el-input v-model="pushKeyword" clearable placeholder="按用户名搜索" @input="loadPushUsers" />
+      <el-table :data="pushUsers" v-loading="pushUsersLoading" @selection-change="selectedPushUsers = $event" style="margin-top:12px">
+        <el-table-column type="selection" width="48" :selectable="row => !row.pushed" />
+        <el-table-column prop="username" label="用户名" />
+        <el-table-column label="推送状态" width="100">
+          <template #default="scope">{{ scope.row.pushed ? '已推送' : '未推送' }}</template>
+        </el-table-column>
+      </el-table>
+      <div style="margin-top:14px">截止日期</div>
+      <el-date-picker v-model="pushDate" type="date" value-format="YYYY-MM-DD" :disabled-date="disablePushDate" style="width:100%" />
+      <el-button size="small" style="margin-top:8px" @click="setPushTomorrow">1天（明天20:00）</el-button>
+      <template #footer><el-button @click="pushDialogVisible=false">取消</el-button><el-button type="primary" :loading="pushing" @click="submitProblemPush">推送给 {{ selectedPushUsers.length }} 位用户</el-button></template>
     </el-dialog>
 
+    <PkInviteDialog v-model="pkDialogVisible" :problem-id="problemID"
+      :problem-title="problemData.problem ? problemData.problem.title : ''" />
+
     <el-dialog
-      :visible.sync="submitPwdVisible"
+      v-model="submitPwdVisible"
       width="340px"
     >
       <el-form>
@@ -834,6 +915,7 @@
 </template>
 
 <script>
+import PkInviteDialog from "@/components/oj/common/PkInviteDialog.vue";
 import { mapGetters, mapActions } from "vuex";
 import storage from "@/common/storage";
 import utils from "@/common/utils";
@@ -848,6 +930,7 @@ import {
 } from "@/common/constants";
 import { pie, largePie } from "./chartData";
 import api from "@/common/api";
+import { onGuideSubmitResult } from "@/common/guide";
 import myMessage from "@/common/message";
 import { addCodeBtn } from "@/common/codeblock";
 import CodeMirror from "@/components/oj/common/CodeMirror.vue";
@@ -860,6 +943,7 @@ const filtedStatus = ["wa", "ce", "ac", "pa", "tle", "mle", "re", "pe"];
 export default {
   name: "ProblemDetails",
   components: {
+    PkInviteDialog,
     CodeMirror,
     Pagination,
     ProblemHorizontalMenu,
@@ -867,6 +951,8 @@ export default {
   },
   data() {
     return {
+      loadError: false,
+      loadRetried: false,
       statusVisible: false,
       captchaRequired: false,
       graphVisible: false,
@@ -877,6 +963,8 @@ export default {
       groupID: null,
       problemID: "",
       trainingID: null,
+      aid: null,
+      assignmentAccess: null,
       submitting: false,
       code: "",
       language: "",
@@ -929,9 +1017,19 @@ export default {
       openTestCaseDrawer: false,
       openFocusMode: false,
       showProblemHorizontalMenu: false,
+      // PK对战相关
+      pkDialogVisible: false,
+      pushDialogVisible: false,
+      pushKeyword: '',
+      pushUsers: [],
+      selectedPushUsers: [],
+      pushUsersLoading: false,
+      pushDate: '',
+      pushing: false,
     };
   },
   created() {
+    this.problemID = this.$route.params.problemID || '';
     this.initProblemCodeAndSetting();
     this.JUDGE_STATUS_RESERVE = Object.assign({}, JUDGE_STATUS_RESERVE);
     this.JUDGE_STATUS = Object.assign({}, JUDGE_STATUS);
@@ -946,6 +1044,10 @@ export default {
     if(isFocusModePage && (this.$route.params.contestID || this.$route.params.trainingID)){
       this.contestID = this.$route.params.contestID;
       this.trainingID = this.$route.params.trainingID;
+      this.showProblemHorizontalMenu = true;
+    }
+    if (this.$route.name === "AssignmentFullProblemDetails") {
+      this.aid = this.$route.params.assignmentID;
       this.showProblemHorizontalMenu = true;
     }
   },
@@ -987,8 +1089,8 @@ export default {
         }
       }
     },
-    handleClickTab({ name }) {
-      if (name == "mySubmission" && this.isAuthenticated) {
+    handleClickTab({ paneName }) {
+      if (paneName === "mySubmission" && this.isAuthenticated) {
         this.getMySubmission();
       }
     },
@@ -1080,6 +1182,9 @@ export default {
       var box = document.getElementById(
         "problem-box" + "-" + this.$route.name
       );
+      if (!resize || !left || !right || !box) {
+        return;
+      }
       const _this = this;
       // 鼠标按下事件
       resize.onmousedown = function (e) {
@@ -1138,6 +1243,9 @@ export default {
       var box = document.getElementById(
         "problem-box" + "-" + this.$route.name
       );
+      if (!resize || !left || !right || !box) {
+        return;
+      }
       resize.style.left = box.clientWidth - 10 + "px";
       left.style.width = box.clientWidth - 10 + "px";
       right.style.width = "0px";
@@ -1157,6 +1265,9 @@ export default {
       var box = document.getElementById(
         "problem-box" + "-" + this.$route.name
       );
+      if (!resize || !left || !right || !box) {
+        return;
+      }
 
       let leftWidth = 0;
       if (minLeft) {
@@ -1258,6 +1369,7 @@ export default {
       }
     },
     init() {
+      this.loadError = false;
       if(this.$route.name === "ContestFullProblemDetails"){
         this.$store.dispatch('getContest');
       }
@@ -1272,15 +1384,24 @@ export default {
       if (this.$route.params.trainingID) {
         this.trainingID = this.$route.params.trainingID;
       }
+      if (this.$route.params.assignmentID) {
+        this.aid = this.$route.params.assignmentID;
+      }
+      let isAssignment = this.$route.name === "AssignmentFullProblemDetails";
       let func =
         this.$route.name === "ContestProblemDetails" ||
         this.$route.name === "ContestFullProblemDetails"
           ? "getContestProblem"
           : "getProblem";
       this.loading = true;
-      api[func](this.problemID, this.contestID, this.groupID, true).then(
+      let fetchPromise = isAssignment
+        ? api.getAssignmentProblemDetail(this.aid, this.problemID)
+        : api[func](this.problemID, this.contestID, this.groupID, true);
+      fetchPromise.then(
         (res) => {
-          let result = res.data.data;
+          let data = res.data.data;
+          let result = isAssignment ? data.problem : data;
+          this.assignmentAccess = isAssignment ? (data.access || {}) : null;
           this.changeDomTitle({ title: result.problem.title });
           result["myStatus"] = -10; // 设置默认值
 
@@ -1292,8 +1413,6 @@ export default {
           }
 
           this.problemData = result;
-
-          this.loading = false;
 
           if (this.isAuthenticated) {
             let pidList = [result.problem.id];
@@ -1341,12 +1460,25 @@ export default {
           this.$nextTick((_) => {
             addCodeBtn();
           });
-        },
-        (err) => {
-          this.submitDisabled = true;
-          this.loading = false;
         }
-      );
+      ).catch(() => {
+        this.submitDisabled = true;
+        this.loadError = true;
+        // 网络抖动或部署窗口（后端短暂 503）很常见：自动重试一次，
+        // 仍失败才显示「重新加载」让用户手动点。
+        if (!this.loadRetried) {
+          this.loadRetried = true;
+          setTimeout(() => {
+            if (this.loadError) this.init();
+          }, 2000);
+        }
+      }).finally(() => {
+        this.loading = false;
+        // 成功、请求失败或响应处理异常都要结束加载。
+        this.$nextTick(() => {
+          this.$store.commit('setContentReady', true);
+        });
+      });
       
       if(this.activeName == "mySubmission"){
         this.getMySubmission();
@@ -1451,7 +1583,7 @@ export default {
       this.theme = newTheme;
     },
     onResetToTemplate() {
-      this.$confirm(
+      this.$msgbox.confirm(
         this.$i18n.t("m.Are_you_sure_you_want_to_reset_your_code"),
         "Tips",
         {
@@ -1482,7 +1614,7 @@ export default {
         });
         return;
       }
-      this.$confirm(
+      this.$msgbox.confirm(
         this.$i18n.t(
           "m.Are_you_sure_you_want_to_get_your_recent_accepted_code"
         ),
@@ -1509,6 +1641,32 @@ export default {
         })
         .catch(() => {});
     },
+    submissionRoute() {
+      if (!this.submissionId) {
+        return;
+      }
+      if (this.contestID) {
+        // 比赛提交详情
+        this.$router.push({
+          name: "ContestSubmissionDetails",
+          params: {
+            contestID: this.contestID,
+            problemID: this.problemID,
+            submitID: this.submissionId,
+          },
+        });
+      } else if (this.groupID) {
+        this.$router.push({
+          name: "GroupSubmissionDetails",
+          params: { submitID: this.submissionId, gid: this.groupID },
+        });
+      } else {
+        this.$router.push({
+          name: "SubmissionDetails",
+          params: { submitID: this.submissionId },
+        });
+      }
+    },
     checkSubmissionStatus() {
       // 使用setTimeout避免一些问题
       if (this.refreshStatus) {
@@ -1520,6 +1678,10 @@ export default {
         api.getSubmission(submitId).then(
           (res) => {
             this.result.status = res.data.data.submission.status;
+            // 新手引导第 7 步：首次 AC 放烟花并结束；没过传回第 3 步改代码
+            onGuideSubmitResult(
+              res.data.data.submission.status === JUDGE_STATUS_RESERVE["ac"]
+            );
             if (Object.keys(res.data.data.submission).length !== 0) {
               // status不为判题和排队中才表示此次判题结束
               if (
@@ -1571,12 +1733,15 @@ export default {
     },
 
     submitCode() {
-      if (this.code.trim() === "") {
+      // 以编辑器实例内容为准，并回写 code，避免初次进入时 code 尚未同步
+      const code = this.$refs.codeMirror ? this.$refs.codeMirror.getCode() : this.code;
+      this.code = code;
+      if (code.trim() === "") {
         myMessage.error(this.$i18n.t("m.Code_can_not_be_empty"));
         return;
       }
 
-      if (this.code.length > 65535) {
+      if (code.length > 65535) {
         myMessage.error(this.$i18n.t("m.Code_Length_can_not_exceed_65535"));
         return;
       }
@@ -1593,10 +1758,11 @@ export default {
       let data = {
         pid: this.problemID, // 如果是比赛题目就为display_id
         language: this.language,
-        code: this.code,
+        code: code,
         cid: this.contestID,
         tid: this.trainingID,
         gid: this.groupID,
+        aid: this.aid,
         isRemote: this.isRemote,
       };
       if (this.captchaRequired) {
@@ -1642,7 +1808,7 @@ export default {
         !this.ContestRealTimePermission
       ) {
         if (this.submissionExists) {
-          this.$confirm(
+          this.$msgbox.confirm(
             this.$i18n.t(
               "m.You_have_submission_in_this_problem_sure_to_cover_it"
             ),
@@ -1719,6 +1885,12 @@ export default {
     onCopyError(e) {
       myMessage.success(this.$i18n.t("m.Copied_failed"));
     },
+    doCopy(text) {
+      this.$copyText(text).then(
+        () => this.onCopy(),
+        () => this.onCopyError()
+      );
+    },
     openTestJudgeDrawer() {
       this.openTestCaseDrawer = !this.openTestCaseDrawer;
     },
@@ -1753,7 +1925,38 @@ export default {
         fontSize: this.fontSize,
         tabSize: this.tabSize,
       });
-    }
+    },
+
+    // PK对战相关方法
+    openPkDialog() {
+      if (!this.isAuthenticated) {
+        this.$store.dispatch('changeModalStatus', { visible: true });
+        return;
+      }
+      if (!this.problemID) {
+        return;
+      }
+      this.pkDialogVisible = true;
+    },
+    openPushDialog() {
+      this.pushDialogVisible = true;
+      this.pushDate = this.formatDate(new Date());
+      this.loadPushUsers();
+    },
+    formatDate(date) { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0'); return `${y}-${m}-${d}`; },
+    setPushTomorrow() { const d = new Date(); d.setDate(d.getDate() + 1); this.pushDate = this.formatDate(d); },
+    disablePushDate(date) { return date < new Date(new Date().setHours(0, 0, 0, 0)); },
+    loadPushUsers() {
+      if (!this.problemData.problem.id) return;
+      this.pushUsersLoading = true;
+      api.getProblemPushUsers(this.problemData.problem.id, this.pushKeyword).then(res => { this.pushUsers = res.data.data || []; }).finally(() => { this.pushUsersLoading = false; });
+    },
+    submitProblemPush() {
+      if (!this.selectedPushUsers.length || !this.pushDate) return myMessage.warning('请选择用户和截止日期');
+      this.pushing = true;
+      const deadline = `${this.pushDate}T20:00:00+08:00`;
+      api.pushProblem({ pid: this.problemData.problem.id, uids: this.selectedPushUsers.map(x => x.uid || x.uuid || x.username), deadline }).then(() => { myMessage.success('推送成功'); this.pushDialogVisible = false; this.loadPushUsers(); }).finally(() => { this.pushing = false; });
+    },
   },
   computed: {
     ...mapGetters([
@@ -1765,6 +1968,10 @@ export default {
       "canSubmit",
       "websiteConfig"
     ]),
+    canPushProblem() { return this.isAuthenticated && (this.$store.getters.isAdmin || this.$store.getters.isRoot || this.$store.getters.isProblemAdmin); },
+    isAssignmentPreview() {
+      return !!this.aid && this.assignmentAccess && this.assignmentAccess.mode === 'PREVIEW';
+    },
     contest() {
       return this.$store.state.contest.contest;
     },
@@ -1776,29 +1983,6 @@ export default {
         text: JUDGE_STATUS[this.result.status]["name"],
         color: JUDGE_STATUS[this.result.status]["rgb"],
       };
-    },
-    submissionRoute() {
-      if (this.contestID) {
-        // 比赛提交详情
-        this.$router.push({
-          name: "ContestSubmissionDetails",
-          params: {
-            contestID: this.contestID,
-            problemID: this.problemID,
-            submitID: this.submissionId,
-          },
-        });
-      } else if (this.groupID) {
-        this.$router.push({
-          name: "GroupSubmissionDetails",
-          params: { submitID: this.submissionId, gid: this.groupID },
-        });
-      } else {
-        this.$router.push({
-          name: "SubmissionDetails",
-          params: { submitID: this.submissionId },
-        });
-      }
     },
     isCFProblem() {
       if (
@@ -1918,7 +2102,7 @@ a {
   height: 100%;
 }
 
-/deep/.el-tabs--border-card > .el-tabs__content {
+:deep(.el-tabs--border-card > .el-tabs__content){
   padding-top: 0px;
   padding-right: 0px;
   padding-bottom: 0px;
@@ -2046,11 +2230,11 @@ a {
     height: 100%;
   }
 }
-/deep/ .el-card__header {
+:deep(.el-card__header){
   border-bottom: 0px;
   padding-bottom: 0px;
 }
-/deep/ .el-card__body{
+:deep(.el-card__body){
   padding-bottom: 5px !important;
 }
 #right-column {
@@ -2138,7 +2322,7 @@ a {
 .fl-right {
   float: right;
 }
-/deep/.el-dialog__body {
+:deep(.el-dialog__body){
   padding: 10px 10px !important;
 }
 #pieChart .echarts {
@@ -2150,7 +2334,7 @@ a {
   right: 10px;
   top: 10px;
 }
-/deep/.echarts {
+:deep(.echarts){
   width: 350px;
   height: 350px;
 }

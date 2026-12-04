@@ -1,9 +1,9 @@
 <template>
   <div>
-    <el-card shadow class="training-header">
-      <div slot="header">
+    <el-card shadow="always" class="training-header">
+      <template #header><div >
         <span class="panel-title">{{ training.title }}</span>
-      </div>
+      </div></template>
       <template v-if="isAuthenticated">
         <div>
           <el-tooltip
@@ -27,24 +27,24 @@
     <div class="card-top">
       <el-tabs @tab-click="tabClick" v-model="route_name">
         <el-tab-pane :name="groupID?'GroupTrainingDetails':'TrainingDetails'" lazy>
-          <span slot="label"
-            ><i class="el-icon-s-home"></i>&nbsp;{{
+          <template #label><span 
+            ><el-icon ><HomeFilled /></el-icon>&nbsp;{{
               $t('m.Training_Introduction')
             }}</span
-          >
+          ></template>
           <el-row :gutter="30">
             <el-col :sm="24" :md="7">
               <el-card
                 v-if="trainingPasswordFormVisible"
                 class="password-form-card"
               >
-                <div slot="header">
+                <template #header><div >
                   <span class="panel-title" style="color: #e6a23c;"
-                    ><i class="el-icon-warning">
-                      {{ $t('m.Password_Required') }}</i
-                    ></span
+                    ><el-icon ><WarningFilled /></el-icon>
+                      {{ $t('m.Password_Required') }}
+                    </span
                   >
-                </div>
+                </div></template>
                 <h3>
                   {{ $t('m.To_Enter_Training_Need_Password') }}
                 </h3>
@@ -53,7 +53,7 @@
                     v-model="trainingPassword"
                     type="password"
                     :placeholder="$t('m.Enter_the_training_password')"
-                    @keydown.enter.native="checkPassword"
+                    @keydown.enter="checkPassword"
                     style="width:70%"
                   />
                   <el-button
@@ -95,7 +95,7 @@
                     <span>
                       <span
                         ><el-tag
-                          size="medium"
+                         
                           class="category-item"
                           :style="
                             'color: #fff;background-color: ' +
@@ -136,7 +136,7 @@
                       <span>{{ $t('m.Recent_Update') }}</span>
                     </span>
                     <span>
-                      <span>{{ training.gmtModified | localtime }}</span>
+                      <span>{{ $localtime(training.gmtModified) }}</span>
                     </span>
                   </div>
                 </div>
@@ -144,11 +144,11 @@
             </el-col>
             <el-col :sm="24" :md="17">
               <el-card>
-                <div slot="header">
+                <template #header><div >
                   <span class="panel-title">{{
                     $t('m.Training_Introduction')
                   }}</span>
-                </div>
+                </div></template>
                 <Markdown 
                   :isAvoidXss="groupID" 
                   :content="training.description">
@@ -163,11 +163,11 @@
           lazy
           :disabled="trainingMenuDisabled"
         >
-          <span slot="label"
+          <template #label><span 
             ><i class="fa fa-list" aria-hidden="true"></i>&nbsp;{{
               $t('m.Problem_List')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'TrainingProblemList' || route_name === 'GroupTrainingProblemList'"
@@ -181,11 +181,11 @@
           :disabled="trainingMenuDisabled"
           v-if="isPrivateTraining"
         >
-          <span slot="label"
+          <template #label><span 
             ><i class="fa fa-bar-chart" aria-hidden="true"></i>&nbsp;{{
               $t('m.Record_List')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view v-if="route_name === 'TrainingRank' || route_name === 'GroupTrainingRank' "></router-view>
           </transition>
@@ -242,7 +242,7 @@ export default {
   methods: {
     ...mapActions(['changeDomTitle']),
     tabClick(tab) {
-      let name = tab.name;
+      let name = tab.paneName;
       if (name !== this.$route.name) {
         this.$router.push({ name: name });
       }
@@ -309,7 +309,7 @@ export default {
       this.changeDomTitle({ title: this.training.title });
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$store.commit('clearTraining');
   },
 };
@@ -347,15 +347,15 @@ export default {
 .info-rows > :last-child {
   margin-bottom: 0;
 }
-/deep/ .el-card__header {
+:deep(.el-card__header){
   border-bottom: 0px;
   padding-bottom: 0px;
 }
-/deep/.el-tabs__nav-wrap {
+:deep(.el-tabs__nav-wrap){
   background: #fff;
   border-radius: 3px;
 }
-/deep/.el-tabs--top .el-tabs__item.is-top:nth-child(2) {
+:deep(.el-tabs--top .el-tabs__item.is-top:nth-child(2)){
   padding-left: 20px;
 }
 </style>

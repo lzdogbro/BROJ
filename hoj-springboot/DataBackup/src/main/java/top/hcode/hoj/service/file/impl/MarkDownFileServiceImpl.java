@@ -10,7 +10,7 @@ import top.hcode.hoj.common.result.ResultStatus;
 import top.hcode.hoj.manager.file.MarkDownFileManager;
 import top.hcode.hoj.service.file.MarkDownFileService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Map;
 
 /**

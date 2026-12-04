@@ -1,6 +1,6 @@
 <template>
   <el-card shadow="never" style="border: 0">
-    <div slot="header" style="text-align: left">
+    <template #header><div  style="text-align: left">
       <span class="home-title panel-title" >{{ title }}</span>
       <span style="float: right">
         <el-button
@@ -8,20 +8,20 @@
           type="primary"
           @click="init"
           size="small"
-          icon="el-icon-refresh"
+          :icon="$icons.Refresh"
           :loading="loading"
           >{{ $t('m.Refresh') }}</el-button
         >
         <el-button
           v-show="!listVisible"
           type="primary"
-          icon="el-icon-back"
+          :icon="$icons.Back"
           @click="goBack"
           size="small"
           >{{ $t('m.Back') }}</el-button
         >
       </span>
-    </div>
+    </div></template>
     <transition-group name="el-fade-in-linear">
       <div
         class="no-announcement"
@@ -42,11 +42,11 @@
 
               <div class="info">
                 <span class="date">
-                  <i class="el-icon-edit"></i>
-                  {{ announcement.gmtCreate | localtime }}
+                  <el-icon ><Edit /></el-icon>
+                  {{ $localtime(announcement.gmtCreate) }}
                 </span>
                 <span class="creator">
-                  <i class="el-icon-user"></i>
+                  <el-icon ><User /></el-icon>
                   {{ announcement.username }}
                 </span>
               </div>
@@ -119,8 +119,15 @@ export default {
       );
     },
     goAnnouncement(announcement) {
-      this.announcement = announcement;
-      this.announcement.content = this.$markDown.render(announcement.content);
+      // 不要就地修改列表项：那样返回后再点同一篇，会对已经渲染好的 HTML 再跑一次
+      // markdown-it（默认 html:false 会把标签转义），页面就会显示成一堆 <p> 标签。
+      // 同时兼容富文本编辑器直接存 HTML 的公告。
+      const raw = announcement.content || '';
+      const looksHtml = /<[a-z][\s\S]*>/i.test(raw);
+      this.announcement = {
+        ...announcement,
+        content: looksHtml ? raw : this.$markDown.render(raw),
+      };
       this.listVisible = false;
       this.$nextTick((_) => {
         addCodeBtn();

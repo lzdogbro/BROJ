@@ -3,7 +3,7 @@
 <mapper namespace="top.hcode.hoj.mapper.ReplyMapper">
 
     <select id="getAllReplyByCommentId" resultType="top.hcode.hoj.pojo.vo.ReplyVO">
-        select r.*,u.title_name as from_title_name,u.title_color as from_title_color
+        select r.*,u.title_name as from_title_name,u.title_color as from_title_color,u.gender as from_gender
         from reply r,user_info u
         <where>
             r.comment_id = #{commentId}

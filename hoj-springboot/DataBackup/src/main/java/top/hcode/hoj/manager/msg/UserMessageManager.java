@@ -24,7 +24,7 @@ import top.hcode.hoj.pojo.vo.UserMsgVO;
 import top.hcode.hoj.pojo.vo.UserUnreadMsgCountVO;
 import top.hcode.hoj.shiro.AccountProfile;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -64,7 +64,7 @@ public class UserMessageManager {
         AccountProfile userRolesVo = (AccountProfile) SecurityUtils.getSubject().getPrincipal();
         UserUnreadMsgCountVO userUnreadMsgCount = msgRemindEntityService.getUserUnreadMsgCount(userRolesVo.getUid());
         if (userUnreadMsgCount == null) {
-            userUnreadMsgCount = new UserUnreadMsgCountVO(0, 0, 0, 0, 0);
+            userUnreadMsgCount = new UserUnreadMsgCountVO(0, 0, 0, 0, 0, 0);
         }
         return userUnreadMsgCount;
     }

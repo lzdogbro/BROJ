@@ -21,7 +21,7 @@
 
     <el-dialog
       :width="dialogWith"
-      :visible.sync="upsertFileDialogVisible"
+      v-model="upsertFileDialogVisible"
       :close-on-click-modal="false"
     >
       <el-form>
@@ -84,7 +84,7 @@ export default {
   },
   methods: {
     deleteFile(fileName) {
-      this.$confirm(this.$i18n.t('m.Delete_Extra_File_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Extra_File_Tips'), 'Tips', {
         type: 'warning',
       }).then(
         () => {
@@ -140,7 +140,7 @@ export default {
   padding-bottom: 0;
   margin: 10px;
 }
-/deep/.CodeMirror-scroll {
+:deep(.CodeMirror-scroll){
   max-height: 300px;
 }
 </style>

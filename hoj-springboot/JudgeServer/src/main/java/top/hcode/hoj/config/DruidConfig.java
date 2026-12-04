@@ -4,7 +4,6 @@ import com.alibaba.druid.pool.DruidDataSource;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -17,7 +16,9 @@ import java.util.Objects;
  */
 @Configuration
 @Slf4j(topic = "hoj")
-@RefreshScope
+// 注意：本类与 dataSource() 都不能加 @RefreshScope。
+// Nacos 一刷新配置（哪怕只是 hoj.jwt.secret），Spring 就会 close() 掉 Druid 连接池，
+// 而依赖它的 MyBatis 不会自动重建 → 判题机写库失败、提交永久卡 PENDING。
 @Data
 public class DruidConfig {
 
@@ -94,7 +95,6 @@ public class DruidConfig {
     private Integer maxWait;
 
     @Bean(name = "datasource")
-    @RefreshScope
     public DruidDataSource dataSource() {
 
         String mysqlHost = publicHost;

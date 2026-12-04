@@ -15,7 +15,7 @@ import top.hcode.hoj.pojo.entity.problem.Category;
 import top.hcode.hoj.pojo.vo.DiscussionVO;
 import top.hcode.hoj.service.oj.DiscussionService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

@@ -23,6 +23,9 @@ public class RankController {
     @Autowired
     private RankService rankService;
 
+    @Autowired
+    private top.hcode.hoj.manager.rating.RankingService ranking;
+
     /**
      * @MethodName get-rank-list
      * @Params * @param null
@@ -36,5 +39,11 @@ public class RankController {
                                            @RequestParam(value = "searchUser", required = false) String searchUser,
                                            @RequestParam(value = "type", required = true) Integer type) {
         return rankService.getRankList(limit, currentPage, searchUser, type);
+    }
+    @GetMapping("/get-dynamic-rating-rank")
+    public CommonResult<?> getDynamicRatingRank(@RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer currentPage) {
+        return CommonResult.successResponse(ranking.rankPage(false, currentPage == null ? 1 : currentPage,
+                limit == null ? 30 : limit, "").get("page"));
     }
 }

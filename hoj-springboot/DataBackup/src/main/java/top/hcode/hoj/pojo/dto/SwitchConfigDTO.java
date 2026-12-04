@@ -50,6 +50,11 @@ public class SwitchConfigDTO {
     private Boolean openContestJudge;
 
     /**
+     * 是否开启远程判题
+     */
+    private Boolean openRemoteJudge;
+
+    /**
      * 是否隐藏非比赛提交详情的代码(超管不受限制)
      */
     private Boolean hideNonContestSubmissionCode;

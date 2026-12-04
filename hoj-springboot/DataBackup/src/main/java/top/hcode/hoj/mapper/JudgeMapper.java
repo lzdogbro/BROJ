@@ -32,7 +32,8 @@ public interface JudgeMapper extends BaseMapper<Judge> {
                                       @Param("username") String username,
                                       @Param("uid") String uid,
                                       @Param("completeProblemID") Boolean completeProblemID,
-                                      @Param("gid") Long gid);
+                                      @Param("gid") Long gid,
+                                      @Param("aid") Long aid);
 
     IPage<JudgeVO> getContestJudgeList(Page<JudgeVO> page,
                                        @Param("displayId") String displayId,

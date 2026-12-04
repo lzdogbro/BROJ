@@ -1,42 +1,28 @@
-import Vue from 'vue'
+import { ElMessage } from 'element-plus'
 
-let messageInstance = null;
+let messageInstance = null
 
-const message=function(type,msg,duration=4000){
-    if(messageInstance !=null){
-        messageInstance.close()
-    }
-    messageInstance = Vue.prototype.$msg({ type: type, message: msg, zIndex: 3000 ,position:'top-center',duration:duration})
-    return messageInstance
+const message = function (type, msg, duration = 4000) {
+  if (messageInstance != null) {
+    messageInstance.close()
+  }
+  messageInstance = ElMessage({
+    type: type,
+    message: msg,
+    duration: duration,
+    offset: 50,
+    showClose: true,
+    grouping: true,
+  })
+  return messageInstance
 }
 
+const error = (msg) => message('error', msg)
+const success = (msg) => message('success', msg)
+const info = (msg) => message('info', msg)
+const warning = (msg) => message('warning', msg)
+const loading = (msg) => message('loading', msg)
 
-const error = function (msg) {
-    return message('error',msg)
-}
+const mMessage = { error, success, info, warning, loading, message }
 
-const success = function (msg) {
-    return message('success',msg)
-}
-
-const info = function (msg) {
-    return message('info',msg)
-}
-
-const warning = function (msg) {
-    return message('warning',msg)
-}
-const loading = function(msg){
-    return message('loading',msg)
-}
-
-const mMessage = {
-    error,
-    success,
-    info,
-    warning,
-    loading,
-    message
-}
-
-export default mMessage;
+export default mMessage

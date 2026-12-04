@@ -79,7 +79,7 @@ public class ProblemEntityServiceImpl extends ServiceImpl<ProblemMapper, Problem
 
     @Override
     public Page<ProblemVO> getProblemList(int limit, int currentPage, Long pid, String title, Integer difficulty,
-                                          List<Long> tid, String oj) {
+                                          String source, List<Long> tid, String oj, String sort) {
 
         //新建分页
         Page<ProblemVO> page = new Page<>(currentPage, limit);
@@ -89,7 +89,7 @@ public class ProblemEntityServiceImpl extends ServiceImpl<ProblemMapper, Problem
             tagListSize = tid.size();
         }
 
-        List<ProblemVO> problemList = problemMapper.getProblemList(page, pid, title, difficulty, tid, tagListSize, oj);
+        List<ProblemVO> problemList = problemMapper.getProblemList(page, pid, title, difficulty, source, tid, tagListSize, oj, sort);
 
         if (problemList.size() > 0) {
             List<Long> pidList = problemList.stream().map(ProblemVO::getPid).collect(Collectors.toList());
@@ -421,7 +421,7 @@ public class ProblemEntityServiceImpl extends ServiceImpl<ProblemMapper, Problem
             String problemId = problem.getProblemId().toUpperCase();
             QueryWrapper<Problem> problemQueryWrapper = new QueryWrapper<>();
             problemQueryWrapper.eq("problem_id", problemId);
-            int existedProblem = problemMapper.selectCount(problemQueryWrapper);
+            long existedProblem = problemMapper.selectCount(problemQueryWrapper);
             if (existedProblem > 0) {
                 throw new ProblemIDRepeatException("The problem_id [" + problemId + "] already exists. Do not reuse it!");
             }

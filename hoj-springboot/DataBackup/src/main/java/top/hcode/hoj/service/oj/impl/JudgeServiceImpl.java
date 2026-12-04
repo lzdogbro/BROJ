@@ -17,7 +17,7 @@ import top.hcode.hoj.pojo.vo.SubmissionInfoVO;
 import top.hcode.hoj.pojo.vo.TestJudgeVO;
 import top.hcode.hoj.service.oj.JudgeService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 
 /**
@@ -67,6 +67,8 @@ public class JudgeServiceImpl implements JudgeService {
             return CommonResult.errorResponse(e.getMessage(), ResultStatus.NOT_FOUND);
         } catch (StatusForbiddenException e) {
             return CommonResult.errorResponse(e.getMessage(), ResultStatus.FORBIDDEN);
+        } catch (StatusFailException e) {
+            return CommonResult.errorResponse(e.getMessage());
         }
     }
 
@@ -98,7 +100,8 @@ public class JudgeServiceImpl implements JudgeService {
                                                      Integer searchStatus,
                                                      String searchUsername,
                                                      Boolean completeProblemID,
-                                                     Long gid) {
+                                                     Long gid,
+                                                     Long aid) {
         try {
             return CommonResult.successResponse(judgeManager.getJudgeList(limit,
                     currentPage,
@@ -107,7 +110,8 @@ public class JudgeServiceImpl implements JudgeService {
                     searchStatus,
                     searchUsername,
                     completeProblemID,
-                    gid));
+                    gid,
+                    aid));
         } catch (StatusAccessDeniedException e) {
             return CommonResult.errorResponse(e.getMessage(), ResultStatus.ACCESS_DENIED);
         }

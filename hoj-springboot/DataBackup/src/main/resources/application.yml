@@ -1,3 +1,37 @@
+# ===== 原 bootstrap.yml 内容迁移至此 =====
+# SCA 2025.x 移除了 bootstrap 上下文，Nacos 配置改由 spring.config.import 加载
+nacos-url: ${NACOS_URL:127.0.0.1:8848}
+nacos-username: ${NACOS_USERNAME:root}
+nacos-password: ${NACOS_PASSWORD:hoj123456}
+nacos-switch-config: hoj-switch.yml
+nacos-web-config: hoj-web.yml
+
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:test}
+  application:
+    name: hoj-data-backup
+  config:
+    import:
+      - optional:nacos:${NACOS_DATA_ID:hoj-test.yml}?group=DEFAULT_GROUP&refreshEnabled=true
+      # StartupRunner rewrites the main config; authentication settings live separately.
+      - optional:nacos:${CASDOOR_NACOS_DATA_ID:hoj-casdoor.yml}?group=DEFAULT_GROUP&refreshEnabled=true
+  cloud:
+    nacos:
+      discovery:
+        username: ${nacos-username}
+        password: ${nacos-password}
+        server-addr: ${nacos-url} # Nacos 作为服务注册中心 nacos的地址
+      config:
+        username: ${nacos-username}
+        password: ${nacos-password}
+        server-addr: ${nacos-url}  #Nacos 作为配置中心地址 nacos的地址
+        file-extension: yml #指定yaml格式的配置
+        group: DEFAULT_GROUP  # 指定分组
+        #namespace:命名空间ID  默认为public
+        prefix: hoj
+      url: http://${nacos-url}
+
 mybatis-plus:
   mapper-locations: classpath*:top/hcode/hoj/mapper/xml/**Mapper.xml
   type-aliases-package: top.hcode.hoj.pojo.entity
@@ -26,3 +60,17 @@ check-language-config:
       name: PHP
       isSpj: false
       description: PHP 7.2.24
+
+# Enable only after the Casdoor identity mappings have been imported.
+hoj.casdoor.enabled: ${CASDOOR_ENABLED:false}
+hoj.casdoor.endpoint: ${CASDOOR_ENDPOINT:http://localhost:8000}
+hoj.casdoor.issuer: ${CASDOOR_ISSUER:http://localhost:8000}
+hoj.casdoor.client-id: ${CASDOOR_CLIENT_ID:}
+hoj.casdoor.client-secret: ${CASDOOR_CLIENT_SECRET:}
+hoj.casdoor.organization: ${CASDOOR_ORGANIZATION:broj}
+hoj.casdoor.application: ${CASDOOR_APPLICATION:broj}
+hoj.casdoor.redirect-uri: ${CASDOOR_REDIRECT_URI:http://localhost:8066/auth/callback}
+hoj.casdoor.auto-provision: ${CASDOOR_AUTO_PROVISION:false}
+hoj.casdoor.allow-insecure-endpoint: ${CASDOOR_ALLOW_INSECURE_ENDPOINT:false}
+
+hoj.casdoor.dogti-redirect-uri: ${CASDOOR_DOGTI_REDIRECT_URI:http://localhost:8070/auth/callback}

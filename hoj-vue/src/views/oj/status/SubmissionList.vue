@@ -1,8 +1,8 @@
 <template>
   <el-row class="flex-container">
     <div id="main">
-      <el-card shadow>
-        <div slot="header">
+      <el-card shadow="always">
+        <template #header><div >
           <el-row :gutter="18">
             <el-col
               :md="4"
@@ -44,9 +44,9 @@
               >
                 <span class="el-dropdown-link">
                   {{ status }}
-                  <i class="el-icon-caret-bottom"></i>
+                  <el-icon ><CaretBottom /></el-icon>
                 </span>
-                <el-dropdown-menu slot="dropdown">
+                <template #dropdown><el-dropdown-menu >
                   <el-dropdown-item command="All">{{
                     $t('m.All')
                   }}</el-dropdown-item>
@@ -57,7 +57,7 @@
                   >
                     {{ JUDGE_STATUS_LIST[result].name }}
                   </el-dropdown-item>
-                </el-dropdown-menu>
+                </el-dropdown-menu></template>
               </el-dropdown>
             </el-col>
 
@@ -70,7 +70,7 @@
               <el-button
                 type="primary"
                 size="small"
-                icon="el-icon-refresh"
+                :icon="$icons.Refresh"
                 round
                 @click="getSubmissions"
               >{{ $t('m.Refresh') }}</el-button>
@@ -82,7 +82,7 @@
               <el-button
                 type="primary"
                 size="small"
-                icon="el-icon-refresh"
+                :icon="$icons.Refresh"
                 circle
                 @click="getSubmissions"
               ></el-button>
@@ -99,8 +99,8 @@
                 v-model="formFilter.problemID"
                 :placeholder="$t('m.Enter_Problem_ID')"
                 type="search"
-                size="medium"
-                @keyup.enter.native="handleQueryChange('probemID')"
+               
+                @keyup.enter="handleQueryChange('probemID')"
                 @search-click="handleQueryChange('probemID')"
               ></vxe-input>
             </el-col>
@@ -116,13 +116,13 @@
                 :disabled="formFilter.onlyMine"
                 :placeholder="$t('m.Enter_Author')"
                 type="search"
-                size="medium"
-                @keyup.enter.native="handleQueryChange('username')"
+               
+                @keyup.enter="handleQueryChange('username')"
                 @search-click="handleQueryChange('username')"
               ></vxe-input>
             </el-col>
           </el-row>
-        </div>
+        </div></template>
         <vxe-table
           border="inner"
           stripe
@@ -188,40 +188,40 @@
                   <div>
                     <span>
                       <el-button
-                        size="mini"
+                        size="small"
                         type="warning"
-                        icon="el-icon-edit"
+                        :icon="$icons.Edit"
                         @click="openChangeJudgeStatusDialog(row)"
                         :disabled="row.status == JUDGE_STATUS_RESERVE['Pending']"
                       >{{ $t('m.Modify_Evaluation') }}</el-button>
                       <el-button
-                        size="mini"
+                        size="small"
                         type="danger"
-                        icon="el-icon-close"
+                        :icon="$icons.Close"
                         :disabled="row.status == JUDGE_STATUS_RESERVE['ca']"
                         @click="cancelJudge(row)"
                       >{{ $t('m.Cancel_Evaluation') }}</el-button>
                     </span>
                   </div>
-                  <span
+                  <template #reference><span
                     :class="getStatusColor(row.status)"
-                    slot="reference"
+                    
                   >
-                    <i
-                      class="el-icon-loading"
+                    <el-icon
+                      
                       v-if="
                     row.status == JUDGE_STATUS_RESERVE['Pending'] ||
                       row.status == JUDGE_STATUS_RESERVE['Compiling'] ||
                       row.status == JUDGE_STATUS_RESERVE['Judging']
                   "
-                    ></i>
-                    <i
-                      class="el-icon-refresh"
+                    ><Loading /></el-icon>
+                    <el-icon
+                      
                       v-if="row.status == JUDGE_STATUS_RESERVE['sf'] && row.uid == userInfo.uid"
                       @click="reSubmit(row)"
-                    ></i>
+                    ><Refresh /></el-icon>
                     {{ JUDGE_STATUS[row.status].name }}
-                  </span>
+                  </span></template>
                 </el-popover>
               </el-tooltip>
               <el-tooltip
@@ -276,13 +276,13 @@
               <template v-if="contestID && row.score != null">
                 <el-tag
                   effect="plain"
-                  size="medium"
+                 
                   :type="JUDGE_STATUS[row.status]['type']"
                 >{{ row.score }}</el-tag>
               </template>
               <template v-else-if="row.score != null">
                 <el-tooltip placement="top">
-                  <div slot="content">
+                  <template #content><div >
                     {{ $t('m.Problem_Score') }}：{{
                       row.score != null ? row.score : $t('m.Unknown')
                     }}<br />{{ $t('m.OI_Rank_Score') }}：{{
@@ -293,10 +293,10 @@
                     {{
                       $t('m.OI_Rank_Calculation_Rule')
                     }}：(score*0.1+difficulty*2)
-                  </div>
+                  </div></template>
                   <el-tag
                     effect="plain"
-                    size="medium"
+                   
                     :type="JUDGE_STATUS[row.status]['type']"
                   >{{ row.score }}</el-tag>
                 </el-tooltip>
@@ -308,16 +308,16 @@
                 ">
                 <el-tag
                   effect="plain"
-                  size="medium"
+                 
                   :type="JUDGE_STATUS[row.status]['type']"
                 >
-                  <i class="el-icon-loading"></i>
+                  <el-icon ><Loading /></el-icon>
                 </el-tag>
               </template>
               <template v-else>
                 <el-tag
                   effect="plain"
-                  size="medium"
+                 
                   :type="JUDGE_STATUS[row.status]['type']"
                 >--</el-tag>
               </template>
@@ -405,10 +405,10 @@
             <template v-slot="{ row }">
               <span>
                 <el-tooltip
-                  :content="row.submitTime | localtime"
+                  :content="$localtime(row.submitTime)"
                   placement="top"
                 >
-                  <span>{{ row.submitTime | fromNow }}</span>
+                  <span>{{ $fromNow(row.submitTime) }}</span>
                 </el-tooltip>
               </span>
             </template>
@@ -423,7 +423,7 @@
               <vxe-button
                 status="primary"
                 @click="handleRejudge(row)"
-                size="mini"
+                size="small"
                 :loading="row.loading"
               >{{ $t('m.Rejudge') }}</vxe-button>
             </template>
@@ -434,7 +434,7 @@
         :total="total"
         :page-size="limit"
         @on-change="changeRoute"
-        :current.sync="currentPage"
+        v-model:current="currentPage"
         @on-page-size-change="onPageSizeChange"
         :layout="'prev, pager, next, sizes'"
       ></Pagination>
@@ -442,7 +442,7 @@
     <el-dialog
       :title="$t('m.Manually_Jugde')+'(Run ID：'+changeJudgeStatus.submitId+')'"
       width="350px"
-      :visible.sync="changeJudgeStatusDialogVisible"
+      v-model="changeJudgeStatusDialogVisible"
       :close-on-click-modal="false"
       center
     >
@@ -479,7 +479,7 @@
           ></el-input-number>
         </el-form-item>
       </el-form>
-      <span slot="footer">
+      <template #footer><span >
         <el-button
           type="primary"
           @click="manualJudge"
@@ -487,7 +487,7 @@
           :loading="changeJudgeStatusLoading"
         >{{ $t('m.To_Update') }}
         </el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </el-row>
 </template>
@@ -504,7 +504,6 @@ import {
 import utils from "@/common/utils";
 import Pagination from "@/components/oj/common/Pagination";
 import myMessage from "@/common/message";
-import "element-ui/lib/theme-chalk/display.css";
 export default {
   name: "submissionList",
   components: {
@@ -526,6 +525,7 @@ export default {
       currentPage: 1,
       contestID: null,
       groupID: null,
+      aid: null,
       routeName: "",
       checkStatusNum: 0,
       JUDGE_STATUS: "",
@@ -574,6 +574,7 @@ export default {
       this.contestID = this.$route.params.contestID;
       this.groupID = this.$route.params.groupID;
       let query = this.$route.query;
+      this.aid = query.aid;
       this.formFilter.problemID = query.problemID;
       this.formFilter.username = query.username || "";
       this.formFilter.onlyMine = query.onlyMine + "" == "true" ? true : false; // 统一换成字符串判断
@@ -604,6 +605,7 @@ export default {
         currentPage: this.currentPage,
         limit: this.limit,
         completeProblemID: this.formFilter.completeProblemID,
+        aid: this.aid,
       };
     },
 
@@ -957,7 +959,7 @@ export default {
       this.changeJudgeStatusDialogVisible = true;
     },
     cancelJudge(row) {
-      this.$confirm(this.$i18n.t("m.Cancel_Judge_Tips"), "Run ID："+row.submitId, {
+      this.$msgbox.confirm(this.$i18n.t("m.Cancel_Judge_Tips"), "Run ID："+row.submitId, {
         type: "warning",
       }).then(
         () => {
@@ -1095,17 +1097,17 @@ export default {
   flex: none;
   width: 210px;
 }
-/deep/ .el-card__header {
+:deep(.el-card__header){
   border-bottom: 0px;
   padding-bottom: 0px;
   text-align: center;
 }
 
-/deep/ .el-dialog {
+:deep(.el-dialog){
   border-radius: 6px !important;
   text-align: center;
 }
-/deep/ .el-switch {
+:deep(.el-switch){
   padding-top: 6px;
 }
 @media only screen and (min-width: 768px) and (max-width: 992px) {
@@ -1114,14 +1116,14 @@ export default {
   }
 }
 @media screen and (min-width: 1350px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }
-/deep/.vxe-table .vxe-cell{
+:deep(.vxe-table .vxe-cell){
   padding: 0 !important;
 }
-/deep/.el-dialog--center .el-dialog__body {
+:deep(.el-dialog--center .el-dialog__body){
   padding-bottom: 0px !important;
 }
 .manual-judge-title {

@@ -3,7 +3,7 @@
     <el-row :gutter="20">
       <el-col :xs="24" :md="10" :lg="8">
         <el-card class="admin-info">
-          <div slot="header">
+          <template #header><div >
             <el-row :gutter="10">
               <el-col :span="8">
               <avatar
@@ -12,6 +12,7 @@
                   :size="100"
                   color="#FFF"
                   :src="userInfo.avatar"
+                  :gender="userInfo.gender"
                 ></avatar>
               </el-col>
               <el-col :span="16">
@@ -31,12 +32,12 @@
                 </p>
               </el-col>
             </el-row>
-          </div>
+          </div></template>
           <div class="last-info">
             <p class="last-info-title home-title">{{ $t('m.Last_Login') }}</p>
             <el-form label-width="80px" class="last-info-body">
               <el-form-item label="Time:">
-                <span>{{ session.gmtCreate | localtime }}</span>
+                <span>{{ $localtime(session.gmtCreate) }}</span>
               </el-form-item>
               <el-form-item label="IP:">
                 <span>{{ session.ip }}</span>
@@ -80,16 +81,16 @@
         </div>
         <!-- <el-card title="System_Overview" v-if="isSuperAdmin"> -->
         <el-card>
-          <div slot="header">
+          <template #header><div >
             <span class="panel-title home-title">{{
               $t('m.Backend_System')
             }}</span>
-          </div>
+          </div></template>
           <el-row>
             <el-col :xs="24" :md="8">
               <span
                 >{{ $t('m.Server_Number') }}：
-                <el-tag effect="dark" color="#2d8cf0" size="mini">{{
+                <el-tag effect="dark" color="#2d8cf0" size="small">{{
                   generalInfo.backupService.length
                 }}</el-tag>
               </span>
@@ -100,11 +101,11 @@
                 <el-tag
                   effect="dark"
                   color="#19be6b"
-                  size="mini"
+                  size="small"
                   v-if="generalInfo.nacos.status == 'UP'"
                   >{{ generalInfo.nacos.status }}</el-tag
                 >
-                <el-tag effect="dark" color="#f90" size="mini" v-else>{{
+                <el-tag effect="dark" color="#f90" size="small" v-else>{{
                   generalInfo.nacos.status
                 }}</el-tag>
               </span>
@@ -197,12 +198,12 @@
     </el-row>
 
     <el-card style="margin-top:10px">
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Judge_Server') }}</span>
-      </div>
+      </div></template>
       <div style="margin-bottom: 10px;font-size: 15px;">
       {{ $t('m.Server_Number') }}：
-          <el-tag effect="dark" color="rgb(25, 190, 107)" size="mini">
+          <el-tag effect="dark" color="rgb(25, 190, 107)" size="small">
             {{ judgeInfo.length }}
           </el-tag>
       </div>
@@ -276,9 +277,9 @@
 <script>
 import { mapGetters } from 'vuex';
 import browserDetector from 'browser-detect';
-const InfoCard = () => import('@/components/admin/infoCard.vue');
 import api from '@/common/api';
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
+import InfoCard from '@/components/admin/infoCard.vue';
 export default {
   name: 'dashboard',
   components: {
@@ -408,14 +409,14 @@ export default {
   min-width: 200px;
   margin-bottom: 10px;
 }
-/deep/ .el-tag--dark {
+:deep(.el-tag--dark){
   border-color: #fff;
 }
-/deep/.el-card__header {
+:deep(.el-card__header){
   padding-bottom: 0;
 }
 @media screen and (min-width: 1150px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }

@@ -17,8 +17,8 @@ import top.hcode.hoj.config.NacosSwitchConfig;
 import top.hcode.hoj.config.WebConfig;
 import top.hcode.hoj.utils.Constants;
 
-import javax.mail.MessagingException;
-import javax.mail.internet.MimeMessage;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import java.util.Date;
 import java.util.Properties;
 
@@ -118,6 +118,37 @@ public class EmailManager {
             mailSender.send(mimeMessage);
         } catch (MessagingException e) {
             log.error("用户注册的邮件任务发生异常------------>{}", e.getMessage());
+        }
+    }
+
+    /**
+     * 通用安全验证码邮件（找回密码 / 绑定邮箱），复用注册验证码模板，仅替换邮件标题。
+     */
+    @Async
+    public void sendSecurityCode(String email, String code, String purpose) {
+        DateTime expireTime = DateUtil.offsetMinute(new Date(), 10);
+        JavaMailSenderImpl mailSender = getMailSender();
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        try {
+            MimeMessageHelper mimeMessageHelper = new MimeMessageHelper(mimeMessage, true);
+            Context context = new Context();
+            WebConfig webConfig = nacosSwitchConfig.getWebConfig();
+            context.setVariable(Constants.Email.OJ_NAME.name(), UnicodeUtil.toString(webConfig.getName()));
+            context.setVariable(Constants.Email.OJ_SHORT_NAME.name(), UnicodeUtil.toString(webConfig.getShortName()));
+            context.setVariable(Constants.Email.OJ_URL.name(), webConfig.getBaseUrl());
+            context.setVariable(Constants.Email.EMAIL_BACKGROUND_IMG.name(), webConfig.getEmailBGImg());
+            context.setVariable("CODE", code);
+            context.setVariable("EXPIRE_TIME", expireTime.toString());
+
+            String emailContent = templateEngine.process("emailTemplate_registerCode", context);
+            mimeMessageHelper.setSubject(UnicodeUtil.toString(webConfig.getShortName()) + "的" + purpose + "验证码");
+            mimeMessageHelper.setText(emailContent, true);
+            mimeMessageHelper.setTo(email);
+            mimeMessageHelper.setFrom(webConfig.getEmailUsername());
+
+            mailSender.send(mimeMessage);
+        } catch (MessagingException e) {
+            log.error("发送{}验证码邮件发生异常------------>{}", purpose, e.getMessage());
         }
     }
 

@@ -2,7 +2,9 @@ package top.hcode.hoj.judge;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+import org.springframework.jdbc.core.JdbcTemplate;
 import top.hcode.hoj.common.exception.SystemError;
+import top.hcode.hoj.dao.AssignmentStudentEntityService;
 import top.hcode.hoj.dao.ContestRecordEntityService;
 import top.hcode.hoj.dao.UserAcproblemEntityService;
 import top.hcode.hoj.judge.entity.LanguageConfig;
@@ -13,7 +15,7 @@ import top.hcode.hoj.pojo.entity.problem.Problem;
 import top.hcode.hoj.pojo.entity.user.UserAcproblem;
 import top.hcode.hoj.util.Constants;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 
 /**
@@ -32,6 +34,12 @@ public class JudgeContext {
 
     @Autowired
     private ContestRecordEntityService contestRecordEntityService;
+
+    @Autowired
+    private AssignmentStudentEntityService assignmentStudentEntityService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Resource
     private LanguageConfigLoader languageConfigLoader;
@@ -99,11 +107,21 @@ public class JudgeContext {
     public void updateOtherTable(Long submitId,
                                  Integer status,
                                  Long cid,
+                                 Long aid,
                                  String uid,
                                  Long pid,
                                  Long gid,
                                  Integer score,
                                  Integer useTime) {
+
+        if (status.intValue() == Constants.Judge.STATUS_ACCEPTED.getStatus()) {
+            jdbcTemplate.update("update problem_push set status=1,gmt_finish=now() where pid=? and uid=? and status=0", pid, uid);
+        }
+
+        // 作业提交：重算该学生在此作业的完成情况（影响范围 = 单个 (aid, uid)，AC 制）
+        if (aid != null && aid != 0) {
+            assignmentStudentEntityService.updateCompletion(aid, uid, Constants.Judge.STATUS_ACCEPTED.getStatus());
+        }
 
         if (cid == 0) { // 非比赛提交
             // 如果是AC,就更新user_acproblem表,

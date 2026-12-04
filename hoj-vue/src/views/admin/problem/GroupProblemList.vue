@@ -1,14 +1,14 @@
 <template>
 <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Admin_Group_Apply_Problem')}}</span>
         <el-row :gutter="30">
           <el-col :xs="24" :md="6" style="margin-top:15px">
               <el-input v-model="query.keyword" 
               :placeholder="$t('m.Enter_keyword')" 
               size="small"
-              @keyup.enter.native="pushRouter">
+              @keyup.enter="pushRouter">
               </el-input>
           </el-col>
           <el-col :xs="24" :md="6" style="margin-top:15px">
@@ -16,7 +16,7 @@
               :placeholder="$t('m.Enter_Group_ID')" 
               type="number"
               size="small"
-              @keyup.enter.native="pushRouter">
+              @keyup.enter="pushRouter">
               </el-input>
            </el-col>
           <el-col :xs="24" :md="6" style="margin-top:15px">
@@ -24,12 +24,12 @@
               type="primary"
               size="small"
               @click="pushRouter"
-              icon="el-icon-search"
+              :icon="$icons.Search"
               >{{ $t('m.Search') }}
             </el-button>
            </el-col>
         </el-row>
-      </div>
+      </div></template>
       <vxe-table
         stripe
         auto-resize
@@ -83,7 +83,7 @@
           show-overflow
         >
         <template v-slot="{ row }">
-            <el-tag type="gray">{{ row.type | parseContestType }}</el-tag>
+            <el-tag type="info">{{ $parseContestType(row.type) }}</el-tag>
         </template>
         </vxe-table-column>
         <vxe-table-column
@@ -145,7 +145,7 @@
           @current-change="currentChange"
           :page-size="query.limit"
           :total="total"
-          :current-page.sync="query.currentPage"
+          v-model:current-page="query.currentPage"
           @size-change="onPageSizeChange"
           :page-sizes="[10, 30, 50, 100]"
         >

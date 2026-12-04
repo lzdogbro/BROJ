@@ -5,7 +5,7 @@
         type="textarea"
         v-model="input"
         @change="changeInput"
-        @keyup.enter.native="changeInput"
+        @keyup.enter="changeInput"
       ></el-input>
     </el-form-item>
 

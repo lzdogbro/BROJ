@@ -23,7 +23,7 @@ import top.hcode.hoj.pojo.entity.training.TrainingProblem;
 import top.hcode.hoj.shiro.AccountProfile;
 import top.hcode.hoj.utils.Constants;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.File;
 import java.util.*;
 import java.util.stream.Collectors;

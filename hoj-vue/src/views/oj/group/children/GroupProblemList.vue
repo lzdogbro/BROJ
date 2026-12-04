@@ -11,7 +11,7 @@
             :type="createPage ? 'primary' : 'primary'"
             size="small"
             @click="handleCreatePage"
-            :icon="createPage ? 'el-icon-back' : 'el-icon-plus'"
+            :icon="createPage ? $icons.Back : $icons.Plus"
             >{{ createPage ? $t('m.Back_To_Problem_List') : $t('m.Create') }}</el-button
           >
           <el-button
@@ -19,14 +19,14 @@
             type="primary"
             size="small"
             @click="handleEditPage"
-            icon="el-icon-back"
+            :icon="$icons.Back"
             >{{ $t('m.Back_To_Admin_Problem_List') }}</el-button
           >`
           <el-button
             :type="adminPage ? 'danger' : 'success'"
             size="small"
             @click="handleAdminPage"
-            :icon="adminPage ? 'el-icon-circle-close' : 'el-icon-s-opportunity'"
+            :icon="adminPage ? $icons.CircleClose : $icons.Opportunity"
             >{{ adminPage ? $t('m.Cancel_Admin') : $t('m.Problem_Admin') }}</el-button
           >
         </el-col>
@@ -56,17 +56,17 @@
                 placement="top"
               >
                 <template v-if="row.myStatus == 0">
-                  <i
-                    class="el-icon-check"
+                  <el-icon
+                    
                     :style="getIconColor(row.myStatus)"
-                  ></i>
+                  ><Check /></el-icon>
                 </template>
 
                 <template v-else-if="row.myStatus != -10">
-                  <i
-                    class="el-icon-minus"
+                  <el-icon
+                    
                     :style="getIconColor(row.myStatus)"
-                  ></i>
+                  ><Minus /></el-icon>
                 </template>
               </el-tooltip>
             </template>
@@ -153,7 +153,7 @@
         :total="total"
         :page-size="limit"
         @on-change="currentChange"
-        :current.sync="currentPage"
+        v-model:current="currentPage"
         @on-page-size-change="onPageSizeChange"
         :layout="'prev, pager, next, sizes'"
       ></Pagination>

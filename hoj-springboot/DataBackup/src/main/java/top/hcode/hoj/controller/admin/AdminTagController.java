@@ -9,7 +9,7 @@ import top.hcode.hoj.pojo.entity.problem.Tag;
 import top.hcode.hoj.pojo.entity.problem.TagClassification;
 import top.hcode.hoj.service.admin.tag.AdminTagService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

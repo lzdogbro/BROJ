@@ -1,6 +1,6 @@
 <template>
   <el-card shadow="always">
-    <div slot="header">
+    <template #header><div >
       <span class="panel-title">{{ $t('m.Admin_Print') }}</span>
       <div class="filter-row">
         <span>
@@ -15,13 +15,13 @@
             type="primary"
             @click="getContestPrint(1)"
             size="small"
-            icon="el-icon-refresh"
+            :icon="$icons.Refresh"
             :loading="btnLoading"
             >{{ $t('m.Refresh') }}</el-button
           >
         </span>
       </div>
-    </div>
+    </div></template>
 
     <vxe-table
       border="inner"
@@ -56,7 +56,7 @@
         :title="$t('m.Submit_Time')"
       >
         <template v-slot="{ row }">
-          <span>{{ row.gmtCreate | localtime }}</span>
+          <span>{{ $localtime(row.gmtCreate) }}</span>
         </template>
       </vxe-table-column>
       <vxe-table-column field="status" :title="$t('m.Status')" min-width="150">
@@ -74,7 +74,7 @@
           <el-button
             type="primary"
             size="small"
-            icon="el-icon-download"
+            :icon="$icons.Download"
             @click="downloadSubmissions(row.id)"
             round
             >{{ $t('m.Download') }}</el-button
@@ -82,7 +82,7 @@
           <el-button
             type="success"
             size="small"
-            icon="el-icon-circle-check"
+            :icon="$icons.CircleCheck"
             @click="updateStatus(row.id)"
             round
             >{{ $t('m.OK') }}</el-button
@@ -92,8 +92,8 @@
     </vxe-table>
     <Pagination
       :total="total"
-      :page-size.sync="limit"
-      :current.sync="page"
+      v-model:page-size="limit"
+      v-model:current="page"
       @on-change="getContestPrint"
     ></Pagination>
   </el-card>
@@ -103,7 +103,7 @@
 import api from '@/common/api';
 import myMessage from '@/common/message';
 import utils from '@/common/utils';
-const Pagination = () => import('@/components/oj/common/Pagination');
+import Pagination from '@/components/oj/common/Pagination';
 
 export default {
   name: 'Contest-Print-Admin',
@@ -169,7 +169,7 @@ export default {
       }
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     clearInterval(this.refreshFunc);
   },
 };
@@ -189,7 +189,7 @@ export default {
     margin-right: 20px;
   }
 }
-/deep/ .el-tag--dark {
+:deep(.el-tag--dark){
   border-color: #fff;
 }
 </style>

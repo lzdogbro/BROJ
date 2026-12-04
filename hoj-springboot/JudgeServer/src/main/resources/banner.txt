@@ -14,7 +14,7 @@ ${AnsiColor.BRIGHT_YELLOW}
 ;   : ;--'  |   :    /    \   \ .'   ;   :  .'    |   :   .'
 |   ,/       \   \ .'      `---`     |   ,.'      |   | ,'
 '---'         `---`                  '---'        `----'
-            Hcode Online Judge(HOJ) - JudgeServer
+            BROJ · 菠萝 OJ - JudgeServer
                     @Author Himit_ZH
                     @Last Update 20241013
           ->Github<- https://www.github.com/HimitZH/HOJ

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.hcode.hoj.mapper.PrivateChatMapper">
+
+    <resultMap id="map_ChatContact" type="top.hcode.hoj.pojo.vo.ChatContactVO">
+        <result column="uid" property="uid"></result>
+        <result column="username" property="username"></result>
+        <result column="avatar" property="avatar"></result>
+        <result column="gender" property="gender"></result>
+        <result column="nickname" property="nickname"></result>
+        <result column="last_content" property="lastContent"></result>
+        <result column="last_time" property="lastTime"></result>
+        <result column="unread_count" property="unreadCount"></result>
+    </resultMap>
+
+    <select id="getChatContacts" resultMap="map_ChatContact">
+        SELECT
+            u.uuid AS uid,
+            u.username,
+            u.avatar,
+            u.gender,
+            u.nickname,
+            pc.content AS last_content,
+            pc.gmt_create AS last_time,
+            COALESCE(un.unread_count, 0) AS unread_count
+        FROM (
+            SELECT
+                CASE WHEN sender_id = #{uid} THEN recipient_id ELSE sender_id END AS contact_uid,
+                MAX(id) AS max_id
+            FROM private_chat
+            WHERE sender_id = #{uid} OR recipient_id = #{uid}
+            GROUP BY contact_uid
+        ) latest
+        INNER JOIN private_chat pc ON pc.id = latest.max_id
+        INNER JOIN user_info u ON u.uuid = latest.contact_uid
+        LEFT JOIN (
+            SELECT sender_id, COUNT(1) AS unread_count
+            FROM private_chat
+            WHERE recipient_id = #{uid} AND state = 0
+            GROUP BY sender_id
+        ) un ON un.sender_id = latest.contact_uid
+        ORDER BY pc.gmt_create DESC
+    </select>
+
+    <resultMap id="map_ChatMessage" type="top.hcode.hoj.pojo.vo.PrivateChatVO">
+        <id column="id" property="id"></id>
+        <result column="sender_id" property="senderId"></result>
+        <result column="content" property="content"></result>
+        <result column="state" property="state"></result>
+        <result column="gmt_create" property="gmtCreate"></result>
+        <result column="username" property="senderUsername"></result>
+        <result column="avatar" property="senderAvatar"></result>
+        <result column="sender_gender" property="senderGender"></result>
+        <result column="nickname" property="senderNickname"></result>
+    </resultMap>
+
+    <select id="getChatMessages" resultMap="map_ChatMessage">
+        SELECT
+            pc.id,
+            pc.sender_id,
+            pc.content,
+            pc.state,
+            pc.gmt_create,
+            u.username,
+            u.avatar,
+            u.gender AS sender_gender,
+            u.nickname
+        FROM private_chat pc
+        INNER JOIN user_info u ON u.uuid = pc.sender_id
+        WHERE (pc.sender_id = #{uid} AND pc.recipient_id = #{contactUid})
+           OR (pc.sender_id = #{contactUid} AND pc.recipient_id = #{uid})
+        ORDER BY pc.id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,108 @@
+# ========== macOS ==========
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# ========== Windows ==========
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ========== IDE & Editor ==========
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-*
+
+# ========== AI / 本地工具配置（含内网地址、本机路径，不入库）==========
+.claude/
+.dsh/
+.codex/
+.cursor/
+AGENTS.md
+
+# ========== Java / Maven ==========
+target/
+out/
+*.class
+*.jar
+*.war
+*.ear
+*.hprof
+hs_err_pid*
+.gradle/
+build/
+
+# ========== Logs ==========
+*.log
+logs/
+*.log.gz
+
+# ========== Node.js ==========
+node_modules/
+dist/
+dist.bak.root-owned/
+.npm/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.eslintcache
+
+# ========== Vue / Vuepress ==========
+docs/.vuepress/dist/
+
+# ========== Environment & Config ==========
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ========== Coverage & Test ==========
+coverage/
+.nyc_output/
+
+# ========== Python ==========
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ========== Temporary Files ==========
+*.tmp
+*.temp
+*.bak
+*.cache
+*.pid
+*.seed
+*.pid.lock
+
+# ========== Docker ==========
+docker-compose.override.yml
+
+# ========== 数据库备份（含用户数据/密码，禁止入库）==========
+sqlAndsetting/hoj[0-9][0-9]*.sql
+# 部署/还原过程生成的本地备份目录（.sql / .sql.zip / .tar.gz），含真实数据，禁止提交
+backup/
+# 上线项目备份 tarball（如 file_*.tar.gz / judge_*.tar.gz / testcase_*.tar.gz），禁止入库
+*.tar.gz
+
+# ========== 开源仓库：内部设计/过程文档不入库 ==========
+docs/对战大厅实现.md
+docs/用户在线状态实现.md
+docs/作业功能设计.md
+docs/微信后端接口-更新设计.md
+docs/判题机Go重构-*.md
+docs/现代化重构迁移方案.md

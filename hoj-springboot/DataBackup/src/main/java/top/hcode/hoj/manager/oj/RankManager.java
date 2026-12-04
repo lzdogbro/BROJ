@@ -10,6 +10,7 @@ import top.hcode.hoj.common.exception.StatusFailException;
 import top.hcode.hoj.pojo.entity.user.UserInfo;
 import top.hcode.hoj.pojo.vo.ACMRankVO;
 import top.hcode.hoj.pojo.vo.OIRankVO;
+import top.hcode.hoj.pojo.vo.DynamicRatingRankVO;
 import top.hcode.hoj.dao.user.UserInfoEntityService;
 import top.hcode.hoj.dao.user.UserRecordEntityService;
 import top.hcode.hoj.utils.Constants;
@@ -106,6 +107,9 @@ public class RankManager {
         }
 
         return data;
+    }
+    public IPage<DynamicRatingRankVO> getDynamicRatingRankList(Integer limit, Integer currentPage) {
+        return userRecordEntityService.getDynamicRatingRankList(new Page<>(currentPage == null || currentPage < 1 ? 1 : currentPage, limit == null || limit < 1 ? 30 : limit));
     }
 
 

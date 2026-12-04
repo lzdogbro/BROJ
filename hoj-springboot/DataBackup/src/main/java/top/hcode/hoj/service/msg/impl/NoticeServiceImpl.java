@@ -7,7 +7,7 @@ import top.hcode.hoj.manager.msg.NoticeManager;
 import top.hcode.hoj.pojo.vo.SysMsgVO;
 import top.hcode.hoj.service.msg.NoticeService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

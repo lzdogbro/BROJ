@@ -9,7 +9,7 @@ import top.hcode.hoj.dao.training.TrainingCategoryEntityService;
 import top.hcode.hoj.pojo.entity.training.TrainingCategory;
 import top.hcode.hoj.shiro.AccountProfile;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

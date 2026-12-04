@@ -14,7 +14,7 @@ import top.hcode.hoj.pojo.entity.training.TrainingProblem;
 import top.hcode.hoj.service.admin.training.AdminTrainingProblemService;
 import top.hcode.hoj.service.admin.training.AdminTrainingService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 
 /**

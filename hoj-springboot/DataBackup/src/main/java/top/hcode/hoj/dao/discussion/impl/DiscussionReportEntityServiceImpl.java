@@ -9,7 +9,7 @@ import top.hcode.hoj.mapper.DiscussionReportMapper;
 import top.hcode.hoj.pojo.entity.discussion.DiscussionReport;
 import top.hcode.hoj.pojo.vo.DiscussionReportVO;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

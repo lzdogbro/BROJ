@@ -6,4 +6,5 @@ import top.hcode.hoj.common.result.CommonResult;
 public interface RankService {
 
     public CommonResult<IPage> getRankList(Integer limit, Integer currentPage, String searchUser, Integer type);
+    IPage getDynamicRatingRankList(Integer limit, Integer currentPage);
 }

@@ -1,7 +1,7 @@
 package top.hcode.hoj.manager.admin.account;
 
 import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.crypto.SecureUtil;
+import top.hcode.hoj.utils.PasswordUtils;
 import org.apache.shiro.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -22,9 +22,9 @@ import top.hcode.hoj.utils.IpUtils;
 import top.hcode.hoj.utils.JwtUtils;
 import top.hcode.hoj.utils.RedisUtils;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,6 +36,12 @@ import java.util.stream.Collectors;
  */
 @Component
 public class AdminAccountManager {
+    @Resource
+    private top.hcode.hoj.manager.oj.CasdoorPasswordManager casdoorPasswordManager;
+
+    @jakarta.annotation.Resource
+    private top.hcode.hoj.config.CasdoorProperties casdoor;
+
 
     @Autowired
     private SessionEntityService sessionEntityService;
@@ -54,6 +60,7 @@ public class AdminAccountManager {
         ServletRequestAttributes servletRequestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = servletRequestAttributes.getRequest();
         HttpServletResponse response = servletRequestAttributes.getResponse();
+        if (casdoor.isEnabled()) return casdoorPasswordManager.login(loginDto, request, response, true);
 
         String userIpAddr = IpUtils.getUserIpAddr(request);
         String key = Constants.Account.TRY_LOGIN_NUM.getCode() + loginDto.getUsername() + "_" + userIpAddr;
@@ -69,7 +76,7 @@ public class AdminAccountManager {
             throw new StatusFailException("用户名或密码错误");
         }
 
-        if (!userRolesVo.getPassword().equals(SecureUtil.md5(loginDto.getPassword()))) {
+        if (!PasswordUtils.matches(loginDto.getPassword(), userRolesVo.getPassword())) {
             if (tryLoginCount == null) {
                 redisUtils.set(key, 1, 60 * 30); // 三十分钟不尝试，该限制会自动清空消失
             } else {

@@ -1,16 +1,32 @@
 import axios from 'axios'
-import Vue from 'vue'
+import { ElNotification } from 'element-plus'
 import mMessage from '@/common/message'
-import router from '@/router'
-import store from "@/store"
 import utils from '@/common/utils'
 import i18n from '@/i18n'
+
+// 不静态 import router/store:store→api→router→路由组件→api 会形成循环依赖,
+// Vite/Rollup 的 ESM 语义下会静默导致路由组件为 undefined(页面空白)。
+// 改为由 main.js 启动时注入,拦截器内的使用点保持同名变量零改动。
+let router = null
+let store = null
+export const injectRouterStore = (r, s) => { router = r; store = s }
+
+// 登录态失效的公共处理：区分管理端/前台，跳转或弹登录框并清空用户信息与token。
+// 后端有两种方式告知「登录态失效」：HTTP 401(过滤器) 与 HTTP 200 + body.status=401(业务层
+// 返回 ACCESS_DENIED)。两处都必须走这段逻辑，否则只弹提示而 navbar 会残留原账号信息。
+function handleLoginExpired(urlType) {
+  if (urlType === 'admin') {
+    router.push("/admin/login")
+  } else {
+    store.commit('changeModalStatus', { mode: 'Login', visible: true });
+  }
+  store.commit('clearUserInfoAndToken');
+}
 // import NProgress from 'nprogress' // nprogress插件
 // import 'nprogress/nprogress.css' // nprogress样式
 
 // // 配置NProgress进度条选项  —— 动画效果
 // NProgress.configure({ ease: 'ease', speed: 1000,showSpinner: false})
-Vue.prototype.$http = axios
 
 const isMobile = /ipad|iphone|midp|rv:1.2.3.4|ucweb|android|windows ce|windows mobile/.test(navigator.userAgent.toLowerCase());
 
@@ -27,7 +43,17 @@ axios.interceptors.request.use(
     // 如果存在，则统一在http请求的header都加上token，这样后台根据token判断你的登录情况
     // 即使本地存在token，也有可能token是过期的，所以在响应拦截器中要对返回状态进行判断
     const token = localStorage.getItem('token')
-    if(config.url != '/api/login' && config.url != '/api/admin/login'){
+    // 统一认证接口里只有下面这些是匿名可访问的；/api/auth/casdoor/email/* 需要携带登录态。
+    const casdoorPublic = [
+      '/api/auth/casdoor/config',
+      '/api/auth/casdoor/start',
+      '/api/auth/casdoor/dogti/start',
+      '/api/auth/casdoor/callback',
+      '/api/auth/casdoor/register',
+      '/api/auth/casdoor/forgot/request',
+      '/api/auth/casdoor/forgot/confirm',
+    ]
+    if(config.url != '/api/login' && config.url != '/api/admin/login' && !casdoorPublic.includes(config.url)){
       token && (config.headers.Authorization = token);
     }
     let type = config.url.split("/")[2];
@@ -43,8 +69,8 @@ axios.interceptors.request.use(
     // NProgress.done();
     mMessage.error(error.response.data.msg);
     if (!isMobile) {
-      Vue.prototype.$notify.error({
-        title: i18n.t('m.Error'),
+      ElNotification.error({
+        title: i18n.global.t('m.Error'),
         message: error.response.data.msg,
         duration: 5000,
         offset: 50
@@ -63,14 +89,23 @@ axios.interceptors.response.use(
     if (response.data.status === 200 || response.data.status == undefined) {
       return Promise.resolve(response);
     } else {
+      if (response.config.presenceSilent) {
+        if (response.data.status === 401) handleLoginExpired(response.config.headers['Url-Type']);
+        return Promise.reject(response);
+      }
       mMessage.error(response.data.msg);
       if (!isMobile) {
-        Vue.prototype.$notify.error({
-          title: i18n.t('m.Error'),
+        ElNotification.error({
+          title: i18n.global.t('m.Error'),
           message: response.data.msg,
           duration: 5000,
           offset: 50
         });
+      }
+      // 业务层返回 401(登录态失效/ACCESS_DENIED) 但 HTTP 仍为 200 时，
+      // 必须与 HTTP 401 一样登出并弹登录框，否则 navbar 会残留原账号信息。
+      if (response.data.status === 401) {
+        handleLoginExpired(response.config.headers['Url-Type']);
       }
       return Promise.reject(response);
     }
@@ -78,6 +113,11 @@ axios.interceptors.response.use(
   },
   // 服务器状态码不是200的情况
   error => {
+    // Presence polling reports failure inline instead of producing repeated notifications.
+    if (error.config?.presenceSilent) {
+      if (error.response?.status === 401) handleLoginExpired(error.config.headers['Url-Type']);
+      return Promise.reject(error);
+    }
     // NProgress.done();
     if (error.response) {
       if (error.response.headers['refresh-token']) { // token续约！！
@@ -85,6 +125,11 @@ axios.interceptors.response.use(
       }
       if (error.response.data instanceof Blob) { // 如果是文件操作的返回，由后续进行处理
         return Promise.resolve(error.response);
+      }
+      // 502/503/504 视为「后端正在切换」，不弹错误提示，交由 ajax() 静默重试
+      const UPGRADE_STATUSES = [502, 503, 504];
+      if (UPGRADE_STATUSES.includes(error.response.status)) {
+        return Promise.reject(error);
       }
       switch (error.response.status) {
         // 401: 未登录 token过期
@@ -94,20 +139,15 @@ axios.interceptors.response.use(
           if (error.response.data.msg) {
             mMessage.error(error.response.data.msg);
             if (!isMobile) {
-              Vue.prototype.$notify.error({
-                title: i18n.t('m.Error'),
+              ElNotification.error({
+                title: i18n.global.t('m.Error'),
                 message: error.response.data.msg,
                 duration: 5000,
                 offset: 50
               });
             }
           }
-          if (error.response.config.headers['Url-Type'] === 'admin') {
-            router.push("/admin/login")
-          } else {
-            store.commit('changeModalStatus', { mode: 'Login', visible: true });
-          }
-          store.commit('clearUserInfoAndToken');
+          handleLoginExpired(error.response.config.headers['Url-Type']);
           break;
         // 403
         // 无权限访问或操作的请求
@@ -115,8 +155,8 @@ axios.interceptors.response.use(
           if (error.response.data.msg) {
             mMessage.error(error.response.data.msg);
             if (!isMobile) {
-              Vue.prototype.$notify.error({
-                title: i18n.t('m.Error'),
+              ElNotification.error({
+                title: i18n.global.t('m.Error'),
                 message: error.response.data.msg,
                 duration: 5000,
                 offset: 50
@@ -132,7 +172,7 @@ axios.interceptors.response.use(
           break;
         // 404请求不存在
         case 404:
-          mMessage.error(i18n.t('m.Query_error_unable_to_find_the_resource_to_request'));
+          mMessage.error(i18n.global.t('m.Query_error_unable_to_find_the_resource_to_request'));
           break;
         // 其他错误，直接抛出错误提示
         default:
@@ -140,15 +180,15 @@ axios.interceptors.response.use(
             if (error.response.data.msg) {
               mMessage.error(error.response.data.msg);
               if (!isMobile) {
-                Vue.prototype.$notify.error({
-                  title: i18n.t('m.Error'),
+                ElNotification.error({
+                  title: i18n.global.t('m.Error'),
                   message: error.response.data.msg,
                   duration: 5000,
                   offset: 50
                 });
               }
             } else {
-              mMessage.error(i18n.t('m.Server_error_please_refresh_again'));
+              mMessage.error(i18n.global.t('m.Server_error_please_refresh_again'));
             }
           }
           break;
@@ -156,9 +196,9 @@ axios.interceptors.response.use(
       return Promise.reject(error);
     } else { //处理断网或请求超时，请求没响应
       if (error.code == 'ECONNABORTED' || error.message.includes('timeout')) {
-        mMessage.error(i18n.t('m.Request_timed_out_please_try_again_later'));
+        mMessage.error(i18n.global.t('m.Request_timed_out_please_try_again_later'));
       } else {
-        mMessage.error(i18n.t('m.Network_error_abnormal_link_with_server_please_try_again_later'));
+        mMessage.error(i18n.global.t('m.Network_error_abnormal_link_with_server_please_try_again_later'));
       }
       return Promise.reject(error);
     }
@@ -168,6 +208,15 @@ axios.interceptors.response.use(
 
 // 处理oj前台的请求
 const ojApi = {
+  presenceHeartbeat(connectionId) {
+    return axios.post('/api/user/presence/heartbeat', { connectionId }, { presenceSilent: true, timeout: 10000 })
+  },
+  getPresenceBatch(uids) {
+    return axios.post('/api/user/presence/batch', { uids }, { presenceSilent: true, timeout: 10000 })
+  },
+  setPresencePreference(preference) {
+    return axios.put('/api/user/presence/preference', { preference })
+  },
   // Home页的请求
   getWebsiteConfig() {
     return ajax('/api/get-website-config', 'get', {
@@ -227,6 +276,44 @@ const ojApi = {
       data
     })
   },
+  registerCasdoor(data) {
+    return ajax('/api/auth/casdoor/register', 'post', {
+      data
+    })
+  },
+  casdoorForgotRequest(data) {
+    return ajax('/api/auth/casdoor/forgot/request', 'post', {
+      data
+    })
+  },
+  casdoorForgotConfirm(data) {
+    return ajax('/api/auth/casdoor/forgot/confirm', 'post', {
+      data
+    })
+  },
+  casdoorBindEmailRequest(data) {
+    return ajax('/api/auth/casdoor/email/request', 'post', {
+      data
+    })
+  },
+  casdoorBindEmailConfirm(data) {
+    return ajax('/api/auth/casdoor/email/confirm', 'post', {
+      data
+    })
+  },
+  casdoorGetPhone() {
+    return ajax('/api/auth/casdoor/phone', 'get', {})
+  },
+  casdoorBindPhoneRequest(data) {
+    return ajax('/api/auth/casdoor/phone/request', 'post', {
+      data
+    })
+  },
+  casdoorBindPhoneConfirm(data) {
+    return ajax('/api/auth/casdoor/phone/confirm', 'post', {
+      data
+    })
+  },
   checkUsernameOrEmail(username, email) {
     return ajax('/api/check-username-or-email', 'post', {
       data: {
@@ -280,6 +367,14 @@ const ojApi = {
         oj
       }
     })
+  },
+
+  getGuideState() {
+    return ajax('/api/guide/state', 'get')
+  },
+
+  skipGuide() {
+    return ajax('/api/guide/skip', 'post')
   },
 
   getProblemList(searchParams) {
@@ -371,8 +466,8 @@ const ojApi = {
     })
   },
   // 获取题目专注模式底部题目列表
-  getFullScreenProblemList(tid, cid){
-    let params = {tid, cid}
+  getFullScreenProblemList(tid, cid, aid){
+    let params = {tid, cid, aid}
     return ajax('/api/get-full-screen-problem-list', 'get', {
       params: params
     })
@@ -509,6 +604,47 @@ const ojApi = {
   },
 
 
+
+  // ------------------------------------------------------------------------------------------------
+
+
+  // ------------------------------------作业模块的请求---------------------------------------------
+
+  // 获取布置给我的作业列表（分页）
+  getAssignmentList(currentPage, limit) {
+    return ajax('/api/get-assignment-list', 'get', {
+      params: { currentPage, limit }
+    })
+  },
+
+  // 获取单份作业 + 我的完成进度
+  getAssignmentDetail(aid) {
+    return ajax('/api/get-assignment-detail', 'get', {
+      params: { aid }
+    })
+  },
+
+  // 获取作业题目列表
+  getAssignmentProblemList(aid) {
+    return ajax('/api/get-assignment-problem-list', 'get', {
+      params: { aid }
+    })
+  },
+
+  // 获取作业题目详情
+  getAssignmentProblemDetail(aid, problemId) {
+    return ajax('/api/get-assignment-problem-detail', 'get', {
+      params: { aid, problemId }
+    })
+  },
+
+  // 获取必做未完成作业数量（navbar 闪烁用）
+  getAssignmentUnfinishedCount() {
+    return ajax('/api/get-assignment-unfinished-count', 'get')
+  },
+  getProblemPushTodos() {
+    return ajax('/api/problem-push/my', 'get')
+  },
 
   // ------------------------------------------------------------------------------------------------
 
@@ -662,6 +798,21 @@ const ojApi = {
       }
     })
   },
+  getDynamicRatingRank(currentPage, limit) {
+    return ajax('/api/get-dynamic-rating-rank', 'get', { params: { currentPage, limit } })
+  },
+  getUnifiedRank(kind, currentPage, limit, searchUser) {
+    return ajax(`/api/rating/${kind}`, 'get', { params: { currentPage, limit, searchUser } })
+  },
+  getLadderHistory() {
+    return ajax('/api/rating/ladder-history', 'get')
+  },
+  getUserRating(uid) {
+    return ajax('/api/rating/user', 'get', { params: { uid } })
+  },
+  getProblemValues(pids) {
+    return ajax('/api/rating/problem-values', 'get', { params: { pids: pids.join(',') } })
+  },
 
   // about页部分请求
   getAllLanguages(all) {
@@ -704,6 +855,10 @@ const ojApi = {
     return ajax("/api/change-userInfo", 'post', {
       data
     })
+  },
+  // 生成家长绑定码（平台学生登录态）
+  generateBindCode() {
+    return ajax("/api/wechat/bind-code", 'post')
   },
 
   // 讨论页相关请求
@@ -1324,7 +1479,72 @@ const ojApi = {
     return ajax("/api/msg/clean", 'delete', {
       params
     });
-  }
+  },
+
+  // 私聊模块
+  getChatContacts() {
+    return ajax('/api/get-chat-contacts', 'get')
+  },
+  getChatMessages(uid, limit, currentPage) {
+    return ajax('/api/get-chat-messages', 'get', {
+      params: { uid, limit, currentPage }
+    })
+  },
+  sendChatMessage(data) {
+    return ajax('/api/send-chat-message', 'post', {
+      data
+    })
+  },
+  getChatUnreadCount() {
+    return ajax('/api/chat-unread-count', 'get')
+  },
+
+  // PK对战模块
+  sendPkInvite(data) {
+    return ajax('/api/pk/invite', 'post', { data })
+  },
+  respondPkInvite(data) {
+    return ajax('/api/pk/respond', 'post', { data })
+  },
+  cancelPkInvite(data) {
+    return ajax('/api/pk/cancel', 'post', { data })
+  },
+  surrenderPk(data) {
+    return ajax('/api/pk/surrender', 'post', { data })
+  },
+  getPkMatchStatus(matchId) {
+    return ajax('/api/pk/status', 'get', { params: { matchId } })
+  },
+  getMyActivePkMatch() {
+    return ajax('/api/pk/my-active', 'get')
+  },
+  getMyPkInvites() {
+    return ajax('/api/pk/my-invites', 'get')
+  },
+  getMyAllPkInvites() {
+    return ajax('/api/pk/my-all-invites', 'get')
+  },
+  getPkScore(uid) {
+    return ajax('/api/pk/score', 'get', { params: { uid } })
+  },
+  getPkLobbyUsers(params) {
+    return ajax("/api/pk/lobby/users", "get", { params })
+  },
+  getPkProblems(keyword) {
+    return ajax("/api/pk/problems", "get", { params: { keyword } })
+  },
+  getPkHistory(limit, currentPage) {
+    return ajax('/api/pk/history', 'get', { params: { limit, currentPage } })
+  },
+  getProblemPushUsers(pid, keyword) {
+    return ajax('/api/problem-push/users', 'get', { params: { pid, keyword } })
+  },
+  pushProblem(data) {
+    return ajax('/api/problem-push/push', 'post', { data })
+  },
+  searchPkUsers(keyword, limit) {
+    return ajax('/api/pk/search-users', 'get', { params: { keyword, limit } })
+  },
 
 }
 
@@ -1928,6 +2148,115 @@ const adminApi = {
     return ajax("/api/admin/discussion-report", 'put', {
       data
     })
+  },
+
+  // 获取作业列表
+  admin_getAssignmentList(currentPage, limit, keyword) {
+    let params = { currentPage, limit }
+    if (keyword) {
+      params.keyword = keyword
+    }
+    return ajax('/api/admin/assignment/get-assignment-list', 'get', {
+      params: params
+    })
+  },
+  // 获取单个作业详情（含题目与学生完成情况）
+  admin_getAssignment(aid) {
+    return ajax('/api/admin/assignment/get-assignment', 'get', {
+      params: {
+        aid
+      }
+    })
+  },
+  // 获取作业「题目 × 学生」完成矩阵
+  admin_getAssignmentCompletionMatrix(aid) {
+    return ajax('/api/admin/assignment/get-completion-matrix', 'get', {
+      params: {
+        aid
+      }
+    })
+  },
+  // 创建作业
+  admin_createAssignment(data) {
+    return ajax('/api/admin/assignment', 'post', {
+      data
+    })
+  },
+  // 修改作业
+  admin_updateAssignment(data) {
+    return ajax('/api/admin/assignment', 'put', {
+      data
+    })
+  },
+  // 删除作业
+  admin_deleteAssignment(aid) {
+    return ajax('/api/admin/assignment', 'delete', {
+      params: {
+        aid
+      }
+    })
+  },
+  // 发布作业
+  admin_publishAssignment(data) {
+    return ajax('/api/admin/assignment/publish', 'post', {
+      data
+    })
+  },
+  // 延长作业截止时间
+  admin_extendAssignment(data) {
+    return ajax('/api/admin/assignment/extend', 'post', {
+      data
+    })
+  },
+  // 获取学生组列表
+  admin_getStudentGroupList() {
+    return ajax('/api/admin/assignment/group/get-group-list', 'get')
+  },
+  // 获取学生组成员列表
+  admin_getStudentGroupUserList(gid) {
+    return ajax('/api/admin/assignment/group/get-group-user-list', 'get', {
+      params: {
+        gid
+      }
+    })
+  },
+  // 创建学生组
+  admin_createStudentGroup(data) {
+    return ajax('/api/admin/assignment/group', 'post', {
+      data
+    })
+  },
+  // 修改学生组
+  admin_updateStudentGroup(data) {
+    return ajax('/api/admin/assignment/group', 'put', {
+      data
+    })
+  },
+  // 删除学生组
+  admin_deleteStudentGroup(gid) {
+    return ajax('/api/admin/assignment/group', 'delete', {
+      params: {
+        gid
+      }
+    })
+  },
+  // 添加学生组成员
+  admin_addStudentGroupUser(gid, uidList) {
+    return ajax('/api/admin/assignment/group/add-user', 'post', {
+      params: {
+        gid
+      },
+      data: uidList
+    })
+  },
+  // 移除学生组成员
+  admin_removeStudentGroupUser(gid, uid) {
+    return ajax('/api/admin/assignment/group/remove-user', 'delete', {
+      params: {
+        gid,
+        uid
+      }
+    })
   }
 }
 
@@ -1947,7 +2276,9 @@ function ajax(url, method, options) {
   } else {
     params = data = {}
   }
-  return new Promise((resolve, reject) => {
+  const isGet = String(method || 'get').toLowerCase() === 'get'
+  const MAX_ATTEMPT = 3
+  const attempt = (n) => new Promise((resolve, reject) => {
     axios({
       url,
       method,
@@ -1956,8 +2287,18 @@ function ajax(url, method, options) {
     }).then((res) => {
       resolve(res)
     }).catch(error => {
+      const status = error && error.response && error.response.status
+      const switching = status === 502 || status === 503 || status === 504 || !error.response
+      // 只重试 GET：POST/PUT/DELETE 重试有重复提交风险
+      if (isGet && switching && n < MAX_ATTEMPT - 1) {
+        setTimeout(() => attempt(n + 1).then(resolve).catch(reject), 800 * (n + 1))
+        return
+      }
+      if (isGet && (status === 502 || status === 503 || status === 504)) {
+        mMessage.error('系统更新中，请稍后重试')
+      }
       reject(error)
     })
   })
+  return attempt(0)
 }
-

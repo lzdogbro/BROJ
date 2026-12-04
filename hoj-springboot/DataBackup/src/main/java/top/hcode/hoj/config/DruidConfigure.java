@@ -5,7 +5,6 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -18,7 +17,9 @@ import java.util.Optional;
  */
 @Configuration
 @Slf4j(topic = "hoj")
-@RefreshScope
+// 注意：本类与 dataSource() 都不能加 @RefreshScope。
+// Nacos 一刷新配置，Spring 就会 close() 掉 Druid 连接池，MyBatis 不会自动重建。
+// 后端平时有 cron 频繁读写 DB，lazy 重建掩盖了该问题；但静默时同样会连接池永久关闭。
 @Data
 public class DruidConfigure {
 
@@ -92,7 +93,6 @@ public class DruidConfigure {
     private DataSourceConfigure dataSourceConfigure;
 
     @Bean(name = "datasource")
-    @RefreshScope
     public DruidDataSource dataSource() {
 
         String mysqlHost = Optional.ofNullable(dataSourceConfigure.getHost()).orElseGet(() -> host);

@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Admin_Tag') }}</span>
         <div class="filter">
           <span>
@@ -9,7 +9,7 @@
               type="primary"
               size="small"
               @click="openTagDialog('add', null)"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               >{{ $t('m.Add_Tag') }}
             </el-button>
           </span>
@@ -18,7 +18,7 @@
               type="warning"
               size="small"
               @click="openTagClassificationDialog('add', null)"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               >{{ $t('m.Add_Tag_Classification') }}
             </el-button>
           </span>
@@ -39,7 +39,7 @@
             </el-select>
           </span>
         </div>
-      </div>
+      </div></template>
       <h3 style="margin: -5px;">{{ $t('m.Tag_Tips') }}</h3>
     </el-card>
     <div v-loading = "getTagListLoading">
@@ -49,7 +49,7 @@
             <el-card style="margin-top:15px">
               <el-collapse v-model="activeTagClassificationIdList">
                   <el-collapse-item :name="tagsAndClassification.classification == null?-1:tagsAndClassification.classification.id">
-                      <template slot="title">
+                      <template #title>
                         <span>{{ tagsAndClassification.classification!=null? 
                           tagsAndClassification.classification.name:$t('m.Unclassified')
                         }}
@@ -57,18 +57,18 @@
                         <span style="margin-left:10px;"
                           v-if="tagsAndClassification.classification!=null">
                           <el-button type="primary" 
-                            icon="el-icon-edit" 
+                            :icon="$icons.Edit" 
                             circle
-                            size="mini"
+                            size="small"
                             @click.stop="openTagClassificationDialog('update',tagsAndClassification.classification)"
                           ></el-button>
                         </span>
                         <span style="margin-left:10px;"
                           v-if="tagsAndClassification.classification!=null">
                           <el-button type="danger" 
-                            icon="el-icon-delete" 
+                            :icon="$icons.Delete" 
                             circle
-                            size="mini"
+                            size="small"
                             @click.stop="deleteTagClassification(tagsAndClassification.classification)"
                           ></el-button>
                         </span>
@@ -102,7 +102,7 @@
     <el-dialog
       :title="$t('m.' + upsertTagTitle)"
       width="350px"
-      :visible.sync="addTagDialogVisible"
+      v-model="addTagDialogVisible"
       :close-on-click-modal="false"
     >
       <el-form>
@@ -151,7 +151,7 @@
      <el-dialog
       :title="$t('m.' + upsertTagClassificationTitle)"
       width="350px"
-      :visible.sync="addTagClassificationDialogVisible"
+      v-model="addTagClassificationDialogVisible"
       :close-on-click-modal="false"
     >
       <el-form>
@@ -249,7 +249,7 @@ export default {
     },
 
     deleteTag(tag) {
-      this.$confirm(this.$i18n.t('m.Delete_Tag_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Tag_Tips'), 'Tips', {
         type: 'warning',
       }).then(
         () => {
@@ -356,7 +356,7 @@ export default {
     },
 
     deleteTagClassification(tagClassification) {
-      this.$confirm(this.$i18n.t('m.Delete_Tag_Classification_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Tag_Classification_Tips'), 'Tips', {
         type: 'warning',
       }).then(
         () => {
@@ -422,13 +422,13 @@ export default {
   margin-top: 10px;
 }
 
-/deep/.el-collapse-item__header{
+:deep(.el-collapse-item__header){
   font-weight: bolder !important;
   height:40px !important;
   line-height: 40px !important;
   font-size: 15px !important;
 }
-/deep/.el-collapse-item__content {
+:deep(.el-collapse-item__content){
   padding-bottom: 10px !important;
 }
 </style>

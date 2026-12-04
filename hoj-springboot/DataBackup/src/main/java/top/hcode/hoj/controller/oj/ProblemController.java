@@ -32,6 +32,7 @@ public class ProblemController {
      * @param keyword
      * @param tagId
      * @param difficulty
+     * @param source 题目来源文本（problem.source 精确匹配）
      * @param oj
      * @MethodName getProblemList
      * @Description 获取题目列表分页
@@ -45,9 +46,12 @@ public class ProblemController {
                                                         @RequestParam(value = "keyword", required = false) String keyword,
                                                         @RequestParam(value = "tagId", required = false) List<Long> tagId,
                                                         @RequestParam(value = "difficulty", required = false) Integer difficulty,
-                                                        @RequestParam(value = "oj", required = false) String oj) {
+                                                        @RequestParam(value = "source", required = false) String source,
+                                                        @RequestParam(value = "oj", required = false) String oj,
+                                                        // 排序：id_asc / id_desc / ac_asc / ac_desc，空表示默认顺序
+                                                        @RequestParam(value = "sort", required = false) String sort) {
 
-        return problemService.getProblemList(limit, currentPage, keyword, tagId, difficulty, oj);
+        return problemService.getProblemList(limit, currentPage, keyword, tagId, difficulty, source, oj, sort);
     }
 
     /**
@@ -113,8 +117,9 @@ public class ProblemController {
     @RequiresAuthentication
     @GetMapping("/get-full-screen-problem-list")
     public CommonResult<List<ProblemFullScreenListVO>> getFullScreenProblemList(@RequestParam(value = "tid", required = false) Long tid,
-                                                                                @RequestParam(value = "cid", required = false) Long cid) {
-        return problemService.getFullScreenProblemList(tid, cid);
+                                                                                @RequestParam(value = "cid", required = false) Long cid,
+                                                                                @RequestParam(value = "aid", required = false) Long aid) {
+        return problemService.getFullScreenProblemList(tid, cid, aid);
     }
 
 }

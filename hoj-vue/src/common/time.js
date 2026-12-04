@@ -1,7 +1,7 @@
 import moment from 'moment'
 import i18n from '@/i18n'
 // 全局设定语言
-moment.locale(i18n.locale);
+moment.locale(i18n.global.locale);
 
 
 // convert utc time to localtime
@@ -31,7 +31,7 @@ function formatSpecificDuration(startTime, endTime){
 
   let res = '';
 
-  if(i18n.locale=='en-US'){
+  if(i18n.global.locale=='en-US'){
     for(let i=0;i<arr.length;i++){
       let tmp = parseFloat((ms / arr[i]).toFixed(1));
       if(tmp>=1){
@@ -46,13 +46,13 @@ function formatSpecificDuration(startTime, endTime){
     for(let i=0;i<arr.length;i++){
       let tmp = parseFloat((ms / arr[i]).toFixed(1));
       if(tmp>=1){
-        if(i18n.locale=='zh-CN'){
+        if(i18n.global.locale=='zh-CN'){
           return tmp+zh_time[i];
-        } else if(i18n.locale=='zh-TW'){
+        } else if(i18n.global.locale=='zh-TW'){
           return tmp+zh_tw_time[i];
-        }else if(i18n.locale=='ja-JP'){
+        }else if(i18n.global.locale=='ja-JP'){
           return tmp+ja_time[i];
-        }else if(i18n.locale=='ko-KR'){
+        }else if(i18n.global.locale=='ko-KR'){
           return tmp+ko_time[i];
         }
       }

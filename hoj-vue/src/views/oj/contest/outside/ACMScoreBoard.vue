@@ -5,7 +5,7 @@
       v-loading="loading.info"
     >
       <div class="contest-title">
-        <div slot="header">
+        <div>
           <span class="panel-title">{{ contest.title }}</span>
         </div>
       </div>
@@ -20,11 +20,11 @@
             placement="top"
           >
             <el-tag
-              :type.sync="CONTEST_TYPE_REVERSE[contest.auth]['color']"
+              :type="CONTEST_TYPE_REVERSE[contest.auth]['color']"
               effect="plain"
               style="font-size:13px"
             >
-              <i class="el-icon-collection-tag"></i>
+              <el-icon ><CollectionTag /></el-icon>
               {{ $t('m.' + CONTEST_TYPE_REVERSE[contest.auth]['name']) }}
             </el-tag>
           </el-tooltip>
@@ -53,10 +53,10 @@
             plain
             v-if="contest.count != null"
           >
-            <i
-              class="el-icon-user-solid"
+            <el-icon
+              
               style="color:rgb(48, 145, 242);"
-            ></i>x{{ contest.count }}
+            ><UserFilled /></el-icon>x{{ contest.count }}
           </el-button>
           <el-button
             size="small"
@@ -64,7 +64,7 @@
             :type="contest.type == 0 ? 'primary' : 'warning'"
           >
             <i class="fa fa-trophy"></i>
-            {{ contest.type | parseContestType }}
+            {{ $parseContestType(contest.type) }}
           </el-button>
         </el-col>
       </el-row>
@@ -80,7 +80,7 @@
                 class="fa fa-hourglass-start"
                 aria-hidden="true"
               ></i>
-              {{ $t('m.StartAt') }}：{{ contest.startTime | localtime }}
+              {{ $t('m.StartAt') }}：{{ $localtime(contest.startTime) }}
             </p>
           </el-col>
           <el-col
@@ -93,7 +93,7 @@
                 class="fa fa-hourglass-end"
                 aria-hidden="true"
               ></i>
-              {{ $t('m.EndAt') }}：{{ contest.endTime | localtime }}
+              {{ $t('m.EndAt') }}：{{ $localtime(contest.endTime) }}
             </p>
           </el-col>
         </el-row>
@@ -112,7 +112,7 @@
         >
           <el-tag
             effect="dark"
-            size="medium"
+           
             :style="countdownColor"
           >
             <i
@@ -138,14 +138,14 @@
             <el-input
               :placeholder="$t('m.Contest_Rank_Search_Placeholder')"
               v-model="keyword"
-              @keyup.enter.native="getContestOutsideScoreboard"
+              @keyup.enter="getContestOutsideScoreboard"
             >
-              <el-button
-                slot="append"
-                icon="el-icon-search"
+              <template #append><el-button
+                
+                :icon="$icons.Search"
                 class="search-btn"
                 @click="getContestOutsideScoreboard"
-              ></el-button>
+              ></el-button></template>
             </el-input>
           </div>
         </el-col>
@@ -191,7 +191,7 @@
         round
         border
         auto-resize
-        size="medium"
+       
         align="center"
         :data="dataRank"
         :cell-class-name="cellClassName"
@@ -240,15 +240,16 @@
                   :size="37"
                   color="#FFF"
                   :src="row.avatar"
+                  :gender="row.gender"
                   :title="row.rankShowName"
                 ></avatar>
               </span>
               <el-tooltip placement="top">
-                <div slot="content">
+                <template #content><div >
                   {{
                     row.isConcerned ? $t('m.Unfollow') : $t('m.Top_And_Follow')
                   }}
-                </div>
+                </div></template>
                 <span
                   class="contest-rank-concerned"
                   @click="updateConcernedList(row.uid, !row.isConcerned)"
@@ -258,10 +259,10 @@
                     v-if="row.isConcerned"
                     style="color: red;"
                   ></i>
-                  <i
-                    class="el-icon-star-off"
+                  <el-icon
+                    
                     v-else
-                  ></i>
+                  ><Star /></el-icon>
                 </span>
               </el-tooltip>
               <span class="contest-rank-user-info">
@@ -307,15 +308,16 @@
                   :size="37"
                   color="#FFF"
                   :src="row.avatar"
+                  :gender="row.gender"
                   :title="row.rankShowName"
                 ></avatar>
               </span>
               <el-tooltip placement="top">
-                <div slot="content">
+                <template #content><div >
                   {{
                     row.isConcerned ? $t('m.Unfollow') : $t('m.Top_And_Follow')
                   }}
-                </div>
+                </div></template>
                 <span
                   class="contest-rank-concerned"
                   @click="updateConcernedList(row.uid, !row.isConcerned)"
@@ -325,10 +327,10 @@
                     v-if="row.isConcerned"
                     style="color: red;"
                   ></i>
-                  <i
-                    class="el-icon-star-off"
+                  <el-icon
+                    
                     v-else
-                  ></i>
+                  ><Star /></el-icon>
                 </span>
               </el-tooltip>
               <span class="contest-rank-user-info">
@@ -377,9 +379,9 @@
               effect="dark"
               placement="top"
             >
-              <div slot="content">
+              <template #content><div >
                 {{ parseTimeToSpecific(row.totalTime) }}
-              </div>
+              </div></template>
               <span>{{ parseInt(row.totalTime / 60) }}</span>
             </el-tooltip>
           </template>
@@ -425,13 +427,13 @@
                 effect="dark"
                 placement="top"
               >
-                <div slot="content">
+                <template #content><div >
                   {{ problem.displayId + '. ' + problem.displayTitle }}
                   <br />
                   {{ 'Accepted: ' + problem.ac }}
                   <br />
                   {{ 'Rejected: ' + (problem.total - problem.ac) }}
-                </div>
+                </div></template>
                 <span>({{ problem.ac }}/{{ problem.total }}) </span>
               </el-tooltip>
             </span>
@@ -442,9 +444,9 @@
                 effect="dark"
                 placement="top"
               >
-                <div slot="content">
+                <template #content><div >
                   {{ row.submissionInfo[problem.displayId].specificTime }}
-                </div>
+                </div></template>
                 <span
                   v-if="row.submissionInfo[problem.displayId].isAC"
                   class="submission-time"
@@ -483,9 +485,9 @@
       </vxe-table>
       <Pagination
         :total="total"
-        :page-size.sync="limit"
+        v-model:page-size="limit"
         :page-sizes="[10, 30, 50, 100, 300]"
-        :current.sync="page"
+        v-model:current="page"
         @on-change="getContestOutsideScoreboard"
         @on-page-size-change="getContestOutsideScoreboard"
         :layout="'prev, pager, next, sizes'"
@@ -494,11 +496,11 @@
   </div>
 </template>
 <script>
-import Avatar from "vue-avatar";
+import Avatar from '@/components/common/Avatar.vue';
 import time from "@/common/time";
 import ScoreBoardMixin from "./scoreBoardMixin";
-const RankBox = () => import("@/components/oj/common/RankBox");
-const Pagination = () => import("@/components/oj/common/Pagination");
+import RankBox from "@/components/oj/common/RankBox";
+import Pagination from "@/components/oj/common/Pagination";
 export default {
   name: "ACMScoreBoard",
   mixins: [ScoreBoardMixin],
@@ -644,15 +646,15 @@ export default {
   }
 }
 
-/deep/.el-slider__button {
+:deep(.el-slider__button){
   width: 20px !important;
   height: 20px !important;
   background-color: #409eff !important;
 }
-/deep/.el-slider__button-wrapper {
+:deep(.el-slider__button-wrapper){
   z-index: 500;
 }
-/deep/.el-slider__bar {
+:deep(.el-slider__bar){
   height: 10px !important;
   background-color: #09be24 !important;
 }
@@ -666,18 +668,18 @@ export default {
   border: 1px solid #e9eaec;
   font-size: 18px;
 }
-/deep/.vxe-table .vxe-header--column:not(.col--ellipsis) {
+:deep(.vxe-table .vxe-header--column:not(.col--ellipsis)){
   padding: 4px 0 !important;
 }
-/deep/.vxe-table .vxe-body--column {
+:deep(.vxe-table .vxe-body--column){
   padding: 4px 0 !important;
   line-height: 20px !important;
 }
-/deep/.vxe-table .vxe-body--column:not(.col--ellipsis) {
+:deep(.vxe-table .vxe-body--column:not(.col--ellipsis)){
   line-height: 20px !important;
   padding: 0 !important;
 }
-/deep/.el-card__body {
+:deep(.el-card__body){
   padding: 15px !important;
   padding-top: 20px !important;
 }
@@ -687,7 +689,7 @@ export default {
   margin: 0;
   padding: 0;
 }
-/deep/.vxe-body--column {
+:deep(.vxe-body--column){
   min-width: 0;
   height: 48px;
   box-sizing: border-box;
@@ -695,7 +697,7 @@ export default {
   text-overflow: ellipsis;
   vertical-align: middle;
 }
-/deep/.vxe-table .vxe-cell {
+:deep(.vxe-table .vxe-cell){
   padding-left: 5px !important;
   padding-right: 5px !important;
 }

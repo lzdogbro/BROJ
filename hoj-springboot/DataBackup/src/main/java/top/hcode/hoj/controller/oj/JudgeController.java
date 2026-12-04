@@ -55,9 +55,10 @@ public class JudgeController {
                                                      @RequestParam(value = "status", required = false) Integer searchStatus,
                                                      @RequestParam(value = "username", required = false) String searchUsername,
                                                      @RequestParam(value = "completeProblemID", defaultValue = "false") Boolean completeProblemID,
-                                                     @RequestParam(value = "gid", required = false) Long gid) {
+                                                     @RequestParam(value = "gid", required = false) Long gid,
+                                                     @RequestParam(value = "aid", required = false) Long aid) {
 
-        return judgeService.getJudgeList(limit, currentPage, onlyMine, searchPid, searchStatus, searchUsername, completeProblemID, gid);
+        return judgeService.getJudgeList(limit, currentPage, onlyMine, searchPid, searchStatus, searchUsername, completeProblemID, gid, aid);
     }
 
     /**

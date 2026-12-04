@@ -33,11 +33,11 @@
               placement="top"
               v-else
             >
-              <i
-                class="el-icon-minus"
+              <el-icon
+                
                 :style="getIconColor(row.myStatus)"
                 v-if="row.myStatus != -10"
-              ></i>
+              ><Minus /></el-icon>
             </el-tooltip>
           </template>
         </template>
@@ -56,16 +56,16 @@
               :content="JUDGE_STATUS[row.myStatus]['name']"
               placement="top"
             >
-              <i
-                class="el-icon-check"
+              <el-icon
+                
                 :style="getIconColor(row.myStatus)"
                 v-if="row.myStatus == 0"
-              ></i>
-              <i
-                class="el-icon-minus"
+              ><Check /></el-icon>
+              <el-icon
+                
                 :style="getIconColor(row.myStatus)"
                 v-else-if="row.myStatus != -10"
-              ></i>
+              ><Minus /></el-icon>
             </el-tooltip>
           </template>
         </template>
@@ -251,7 +251,7 @@ export default {
 
 <style scoped>
 @media screen and (min-width: 1050px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }

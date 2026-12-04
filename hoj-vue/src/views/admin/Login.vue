@@ -1,4 +1,5 @@
 <template>
+  <AuthGateway admin inline-login>
   <div>
     <vue-particles
       color="#dedede"
@@ -34,7 +35,7 @@
             v-model="ruleForm2.username"
             auto-complete="off"
             :placeholder="$t('m.Please_enter_username')"
-            @keyup.enter.native="handleLogin"
+            @keyup.enter="handleLogin"
           ></el-input>
         </el-form-item>
         <el-form-item prop="password">
@@ -43,14 +44,14 @@
             v-model="ruleForm2.password"
             auto-complete="off"
             :placeholder="$t('m.Please_enter_password')"
-            @keyup.enter.native="handleLogin"
+            @keyup.enter="handleLogin"
           ></el-input>
         </el-form-item>
         <el-form-item style="width: 100%">
           <el-button
             type="primary"
             style="width: 100%"
-            @click.native.prevent="handleLogin"
+            @click.prevent="handleLogin"
             :loading="logining"
             >{{ $t('m.Login') }}
           </el-button>
@@ -58,12 +59,15 @@
       </el-form>
     </div>
   </div>
+  </AuthGateway>
 </template>
 
 <script>
+import AuthGateway from '@/components/oj/common/AuthGateway.vue';
 import api from '@/common/api';
 import mMessage from '@/common/message';
 export default {
+  components: { AuthGateway },
   data() {
     return {
       logining: false,

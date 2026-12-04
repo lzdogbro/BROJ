@@ -28,11 +28,13 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOrigins("*")
+                .allowedOriginPatterns("*")
                 .allowedMethods("GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowCredentials(true)
                 .maxAge(3600)
-                .allowedHeaders("*");
+                .allowedHeaders("*")
+                .exposedHeaders("Refresh-Token", "Authorization", "Url-Type",
+                        "Content-disposition", "Content-Type");
     }
 
     // 前端直接通过/public/img/图片名称即可拿到

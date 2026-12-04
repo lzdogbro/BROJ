@@ -10,7 +10,7 @@ import top.hcode.hoj.common.result.CommonResult;
 import top.hcode.hoj.pojo.entity.training.TrainingCategory;
 import top.hcode.hoj.service.admin.training.AdminTrainingCategoryService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

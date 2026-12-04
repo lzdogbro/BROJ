@@ -14,7 +14,7 @@ import top.hcode.hoj.remoteJudge.task.RemoteJudgeFactory;
 import top.hcode.hoj.remoteJudge.task.RemoteJudgeStrategy;
 import top.hcode.hoj.util.Constants;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH
@@ -45,6 +45,7 @@ public class RemoteJudgeContext {
                 .judgeId(toJudgeDTO.getJudge().getSubmitId())
                 .uid(toJudgeDTO.getJudge().getUid())
                 .cid(toJudgeDTO.getJudge().getCid())
+                .aid(toJudgeDTO.getJudge().getAid())
                 .pid(toJudgeDTO.getJudge().getPid())
                 .gid(toJudgeDTO.getJudge().getGid())
                 .username(toJudgeDTO.getUsername())

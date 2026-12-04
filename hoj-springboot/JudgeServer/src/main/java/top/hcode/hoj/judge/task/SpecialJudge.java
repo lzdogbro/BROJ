@@ -170,11 +170,23 @@ public class SpecialJudge extends AbstractJudge {
 
         JSONObject result = new JSONObject();
 
+        // 沙箱可能调用失败（返回空列表或缺少 files 字段）。这里必须转成 SystemError 抛出：
+        // 未捕获的 NPE 会让判题任务既不落库也不结束，评测机会一直重试同一题，
+        // 表现为 5 个用户进程反复吃满 CPU、日志里刷 SpecialJudge 的 NullPointerException。
+        if (spjJudgeResultList == null || spjJudgeResultList.isEmpty()) {
+            throw new SystemError("SPJ 运行没有返回结果，可能是沙箱调用失败", null, null);
+        }
+
         JSONObject spjJudgeResult = (JSONObject) spjJudgeResultList.get(0);
+        Object spjFilesObj = spjJudgeResult.get("files");
+        if (!(spjFilesObj instanceof JSONObject)) {
+            throw new SystemError("SPJ 运行结果缺少 files 字段", null, String.valueOf(spjJudgeResult));
+        }
+        JSONObject spjFiles = (JSONObject) spjFilesObj;
 
         // 获取跑题用户输出或错误输出
-        String spjErrOut = ((JSONObject) spjJudgeResult.get("files")).getStr("stderr");
-        String spjStdOut = ((JSONObject) spjJudgeResult.get("files")).getStr("stdout");
+        String spjErrOut = spjFiles.getStr("stderr");
+        String spjStdOut = spjFiles.getStr("stdout");
 
         if (!StringUtils.isEmpty(spjErrOut)) {
             result.set("errMsg", spjErrOut);

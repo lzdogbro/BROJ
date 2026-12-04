@@ -2,6 +2,7 @@ package top.hcode.hoj.dao.user.impl;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import top.hcode.hoj.mapper.JudgeMapper;
 import top.hcode.hoj.pojo.entity.judge.Judge;
@@ -9,6 +10,7 @@ import top.hcode.hoj.pojo.vo.ACMRankVO;
 import top.hcode.hoj.pojo.entity.user.UserRecord;
 import top.hcode.hoj.mapper.UserRecordMapper;
 import top.hcode.hoj.pojo.vo.OIRankVO;
+import top.hcode.hoj.pojo.vo.DynamicRatingRankVO;
 import top.hcode.hoj.pojo.vo.UserHomeVO;
 import top.hcode.hoj.dao.user.UserRecordEntityService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -65,6 +67,7 @@ public class UserRecordEntityServiceImpl extends ServiceImpl<UserRecordMapper, U
     public IPage<ACMRankVO> getACMRankList(Page<ACMRankVO> page, List<String> uidList) {
         return userRecordMapper.getACMRankList(page, uidList);
     }
+    @Override public IPage<DynamicRatingRankVO> getDynamicRatingRankList(Page<DynamicRatingRankVO> page) { return userRecordMapper.getDynamicRatingRankList(page); }
 
     @Override
     public IPage<OIRankVO> getGroupRankList(Page<OIRankVO> page, Long gid, List<String> uidList, String rankType, Boolean useCache) {
@@ -80,5 +83,14 @@ public class UserRecordEntityServiceImpl extends ServiceImpl<UserRecordMapper, U
         } else {
             return userRecordMapper.getGroupRankList(page, gid, uidList, rankType);
         }
+    }
+
+    @Override
+    public void updatePkScore(String uid, int delta) {
+        UpdateWrapper<UserRecord> updateWrapper = new UpdateWrapper<>();
+        updateWrapper
+                .eq("uid", uid)
+                .setSql("pk_score = GREATEST(0, pk_score + " + delta + ")");
+        this.update(null, updateWrapper);
     }
 }

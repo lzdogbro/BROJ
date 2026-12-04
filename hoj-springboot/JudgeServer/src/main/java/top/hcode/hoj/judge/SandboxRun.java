@@ -5,7 +5,7 @@ import cn.hutool.json.JSONObject;
 
 import cn.hutool.json.JSONUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang.BooleanUtils;
+import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -154,7 +154,7 @@ public class SandboxRun {
             postForEntity = restTemplate.postForEntity(SANDBOX_BASE_URL + uri, request, String.class);
             return JSONUtil.parseArray(postForEntity.getBody());
         } catch (RestClientResponseException ex) {
-            if (ex.getRawStatusCode() != 200) {
+            if (ex.getStatusCode().value() != 200) {
                 throw new SystemError("Cannot connect to sandbox service.", null, ex.getResponseBodyAsString());
             }
         } catch (Exception e) {
@@ -168,7 +168,7 @@ public class SandboxRun {
         try {
             restTemplate.delete(SANDBOX_BASE_URL + "/file/{0}", fileId);
         } catch (RestClientResponseException ex) {
-            if (ex.getRawStatusCode() != 200) {
+            if (ex.getStatusCode().value() != 200) {
                 log.error("安全沙箱判题的删除内存中的文件缓存操作异常----------------->{}", ex.getResponseBodyAsString());
             }
         }

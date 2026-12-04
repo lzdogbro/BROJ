@@ -6,7 +6,7 @@
           <span>{{ discussion.title }}</span>
           <el-button
             type="primary"
-            size="mini"
+            size="small"
             style="margin-left:5px;vertical-align:middle;"
             v-if="discussion.pid"
             @click="toProblem(discussion.pid)"
@@ -27,6 +27,7 @@
                 color="#FFF"
                 class="user-avatar"
                 :src="discussion.avatar"
+                :gender="discussion.gender"
               ></avatar>
               <span class="user-name">{{ discussion.author }}</span>
             </a>
@@ -49,8 +50,8 @@
             >ADM</span
           >
           <span class="c999" style="padding:0 6px;"
-            ><i class="el-icon-folder-opened"> {{ $t('m.Category') }}：</i
-            ><a
+            ><el-icon ><FolderOpened /></el-icon> {{ $t('m.Category') }}：
+            <a
               class="c999"
               @click="toAllDiscussionByCid(discussion.categoryId)"
               >{{ discussion.categoryName }}</a
@@ -93,17 +94,17 @@
             <i class="fa fa-clock-o"> {{ $t('m.Release_Time') }}：</i>
             <span>
               <el-tooltip
-                :content="discussion.gmtCreate | localtime"
+                :content="$localtime(discussion.gmtCreate)"
                 placement="top"
               >
-                <span>{{ discussion.gmtCreate | fromNow }}</span>
+                <span>{{ $fromNow(discussion.gmtCreate) }}</span>
               </el-tooltip>
             </span>
           </span>
 
           <span style="padding:0 6px;" v-show="userInfo.uid == discussion.uid"
             ><a style="color:#8fb0c9" @click="showEditDiscussionDialog = true"
-              ><i class="el-icon-edit-outline"> {{ $t('m.Edit') }}</i></a
+              ><el-icon ><EditPen /></el-icon> {{ $t('m.Edit') }}</a
             ></span
           >
         </div>
@@ -117,7 +118,7 @@
     </div>
     <el-dialog
       :title="$t('m.Report')"
-      :visible.sync="showReportDialog"
+      v-model="showReportDialog"
       width="350px"
     >
       <el-form label-position="top" :model="report">
@@ -143,20 +144,20 @@
           </el-input>
         </el-form-item>
       </el-form>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="danger" @click.native="showReportDialog = false">{{
+      <template #footer><span  class="dialog-footer">
+        <el-button type="danger" @click="showReportDialog = false">{{
           $t('m.Cancel')
         }}</el-button>
-        <el-button type="primary" @click.native="submitReport">{{
+        <el-button type="primary" @click="submitReport">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
 
     <!--编辑讨论对话框-->
     <el-dialog
       :title="discussionDialogTitle"
-      :visible.sync="showEditDiscussionDialog"
+      v-model="showEditDiscussionDialog"
       :fullscreen="true"
       @open="onOpenEditDialog"
     >
@@ -194,19 +195,19 @@
           <el-switch v-model="discussion.topPriority"> </el-switch>
         </el-form-item>
         <el-form-item :label="$t('m.Discussion_content')" required>
-          <Editor :value.sync="discussion.content"></Editor>
+          <Editor v-model:value="discussion.content"></Editor>
         </el-form-item>
       </el-form>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span  class="dialog-footer">
         <el-button
           type="danger"
-          @click.native="showEditDiscussionDialog = false"
+          @click="showEditDiscussionDialog = false"
           >{{ $t('m.Cancel') }}</el-button
         >
-        <el-button type="primary" @click.native="submitDiscussion">{{
+        <el-button type="primary" @click="submitDiscussion">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
     <comment :did="$route.params.discussionID"></comment>
   </div>
@@ -216,11 +217,11 @@
 import api from '@/common/api';
 import myMessage from '@/common/message';
 import { addCodeBtn } from '@/common/codeblock';
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
 import { mapGetters, mapActions } from 'vuex';
-const Editor = () => import('@/components/admin/Editor.vue');
-const comment = () => import('@/components/oj/comment/comment');
 import Markdown from '@/components/oj/common/Markdown';
+import Editor from '@/components/admin/Editor.vue';
+import comment from '@/components/oj/comment/comment';
 export default {
   components: {
     comment,
@@ -343,7 +344,7 @@ export default {
         return;
       }
       var reportMsg = '';
-      for (let i = 0; i < this.report.tagList.length; i++) {
+      for (let i = 0; i <this.report.tagList.length; i++) {
         reportMsg += '#' + this.report.tagList[i] + '# ';
       }
       reportMsg += this.report.content;
@@ -372,7 +373,7 @@ export default {
 </script>
 
 <style scoped>
-/deep/ .el-dialog__body {
+:deep(.el-dialog__body){
   padding: 0px 20px;
 }
 .container {

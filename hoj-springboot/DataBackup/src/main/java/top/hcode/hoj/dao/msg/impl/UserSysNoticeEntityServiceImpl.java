@@ -9,7 +9,7 @@ import top.hcode.hoj.pojo.entity.msg.UserSysNotice;
 import top.hcode.hoj.pojo.vo.SysMsgVO;
 import top.hcode.hoj.dao.msg.UserSysNoticeEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 /**
  * @Author: Himit_ZH
  * @Date: 2021/10/1 20:35

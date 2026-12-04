@@ -1,4 +1,5 @@
 <template>
+  <AuthGateway inline-login>
   <div>
     <el-form
       :model="formLogin"
@@ -9,19 +10,19 @@
       <el-form-item prop="username">
         <el-input
           v-model="formLogin.username"
-          prefix-icon="el-icon-user-solid"
+          :prefix-icon="$icons.UserFilled"
           :placeholder="$t('m.Login_Username')"
           width="100%"
-          @keyup.enter.native="enterHandleLogin"
+          @keyup.enter="enterHandleLogin"
         ></el-input>
       </el-form-item>
       <el-form-item prop="password">
         <el-input
           v-model="formLogin.password"
-          prefix-icon="el-icon-lock"
+          :prefix-icon="$icons.Lock"
           :placeholder="$t('m.Login_Password')"
           type="password"
-          @keyup.enter.native="enterHandleLogin"
+          @keyup.enter="enterHandleLogin"
         ></el-input>
       </el-form-item>
     </el-form>
@@ -40,9 +41,9 @@
         trigger="click"
         v-else
       >
-        <el-button type="primary" :loading="btnLoginLoading" slot="reference">{{
+        <template #reference><el-button type="primary" :loading="btnLoginLoading" >{{
           $t('m.Login_Btn')
-        }}</el-button>
+        }}</el-button></template>
         <slide-verify
           :l="42"
           :r="10"
@@ -81,12 +82,16 @@
       >
     </div>
   </div>
+  </AuthGateway>
 </template>
 <script>
+import AuthGateway from '@/components/oj/common/AuthGateway.vue';
 import { mapGetters, mapActions } from 'vuex';
 import api from '@/common/api';
 import mMessage from '@/common/message';
+import SlideVerify from '@/components/common/SlideVerify.vue';
 export default {
+  components: { AuthGateway, SlideVerify },
   data() {
     return {
       btnLoginLoading: false,
@@ -218,12 +223,12 @@ export default {
   margin-bottom: -15px;
   text-align: left;
 }
-/deep/.el-button {
+:deep(.el-button){
   margin: 0 0 15px 0;
   width: 100%;
 }
 
-/deep/ .el-form-item__content {
+:deep(.el-form-item__content){
   margin-left: 0px !important;
 }
 </style>

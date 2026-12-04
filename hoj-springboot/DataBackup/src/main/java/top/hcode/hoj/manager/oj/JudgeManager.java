@@ -44,7 +44,7 @@ import top.hcode.hoj.validator.ContestValidator;
 import top.hcode.hoj.validator.GroupValidator;
 import top.hcode.hoj.validator.JudgeValidator;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -114,6 +114,7 @@ public class JudgeManager {
 
         boolean isContestSubmission = judgeDto.getCid() != null && judgeDto.getCid() != 0;
         boolean isTrainingSubmission = judgeDto.getTid() != null && judgeDto.getTid() != 0;
+        boolean isAssignmentSubmission = judgeDto.getAid() != null && judgeDto.getAid() != 0;
 
         SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
         if (!isContestSubmission && switchConfig.getDefaultSubmitInterval() > 0) { // 非比赛提交有限制限制
@@ -130,6 +131,7 @@ public class JudgeManager {
                 .setCode(judgeDto.getCode())
                 .setCid(judgeDto.getCid())
                 .setGid(judgeDto.getGid())
+                .setAid(judgeDto.getAid() == null ? 0L : judgeDto.getAid())
                 .setLanguage(judgeDto.getLanguage())
                 .setLength(judgeDto.getCode().length())
                 .setUid(userRolesVo.getUid())
@@ -139,8 +141,10 @@ public class JudgeManager {
                 .setVersion(0)
                 .setIp(IpUtils.getUserIpAddr(request));
 
-        // 如果比赛id不等于0，则说明为比赛提交
-        if (isContestSubmission) {
+        // 提交分派：作业 > 比赛 > 训练 > 普通
+        if (isAssignmentSubmission) {
+            beforeDispatchInitManager.initAssignmentSubmission(judgeDto.getAid(), judgeDto.getPid(), userRolesVo, judge);
+        } else if (isContestSubmission) {
             beforeDispatchInitManager.initContestSubmission(judgeDto.getCid(), judgeDto.getPid(), userRolesVo, judge);
         } else if (isTrainingSubmission) {
             beforeDispatchInitManager.initTrainingSubmission(judgeDto.getTid(), judgeDto.getPid(), userRolesVo, judge);
@@ -149,8 +153,13 @@ public class JudgeManager {
 
         }
 
+        // 远程判题以服务端题目的 is_remote 为准，避免前端传参绕过总开关
+        Problem judgeProblem = problemEntityService.getById(judge.getPid());
+        boolean isRemoteJudge = judgeProblem != null && Boolean.TRUE.equals(judgeProblem.getIsRemote());
+
         // 将提交加入任务队列
-        if (judgeDto.getIsRemote()) { // 如果是远程oj判题
+        if (isRemoteJudge) { // 如果是远程oj判题
+            checkRemoteJudgeOpen();
             remoteJudgeDispatcher.sendTask(judge.getSubmitId(),
                     judge.getPid(),
                     judge.getDisplayPid(),
@@ -239,7 +248,7 @@ public class JudgeManager {
      * @Since 2021/2/12
      */
     @Transactional(rollbackFor = Exception.class)
-    public Judge resubmit(Long submitId) throws StatusNotFoundException, StatusForbiddenException {
+    public Judge resubmit(Long submitId) throws StatusNotFoundException, StatusForbiddenException, StatusFailException {
 
         Judge judge = judgeEntityService.getById(submitId);
         if (judge == null) {
@@ -300,6 +309,7 @@ public class JudgeManager {
 
         // 将提交加入任务队列
         if (problem.getIsRemote()) { // 如果是远程oj判题
+            checkRemoteJudgeOpen();
             remoteJudgeDispatcher.sendTask(judge.getSubmitId(),
                     judge.getPid(),
                     problem.getProblemId(),
@@ -473,7 +483,8 @@ public class JudgeManager {
                                        Integer searchStatus,
                                        String searchUsername,
                                        Boolean completeProblemID,
-                                       Long gid) throws StatusAccessDeniedException {
+                                       Long gid,
+                                       Long aid) throws StatusAccessDeniedException {
         // 页数，每页题数若为空，设置默认值
         if (currentPage == null || currentPage < 1) currentPage = 1;
         if (limit == null || limit < 1) limit = 30;
@@ -503,7 +514,8 @@ public class JudgeManager {
                 searchUsername,
                 uid,
                 completeProblemID,
-                gid);
+                gid,
+                aid);
     }
 
 
@@ -677,6 +689,17 @@ public class JudgeManager {
             judgeCaseVo.setJudgeCaseMode(Constants.JudgeCaseMode.DEFAULT.getMode());
         }
         return judgeCaseVo;
+    }
+
+    /**
+     * 远程判题总开关（后台 → 系统开关 → 远程判题）。
+     * 关闭后不再向远程 OJ 派发任务，但远程账号配置与历史判题记录保留。
+     */
+    private void checkRemoteJudgeOpen() throws StatusFailException {
+        SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
+        if (switchConfig == null || !Boolean.TRUE.equals(switchConfig.getOpenRemoteJudge())) {
+            throw new StatusFailException("管理员已关闭远程判题功能，暂时无法提交或重判远程 OJ 题目");
+        }
     }
 
     private List<SubTaskJudgeCaseVO> buildSubTaskDetail(List<JudgeCase> judgeCaseList, Constants.JudgeCaseMode judgeCaseMode) {

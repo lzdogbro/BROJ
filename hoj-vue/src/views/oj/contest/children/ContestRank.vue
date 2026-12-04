@@ -7,8 +7,8 @@
 <script>
 import { mapGetters } from 'vuex';
 import { RULE_TYPE } from '@/common/constants';
-const ACMContestRank = () => import('./ACMContestRank.vue');
-const OIContestRank = () => import('./OIContestRank.vue');
+import ACMContestRank from './ACMContestRank.vue';
+import OIContestRank from './OIContestRank.vue';
 const NullComponent = {
   name: 'null-component',
   template: '<div></div>',

@@ -32,7 +32,8 @@ public interface JudgeService {
                                                      Integer searchStatus,
                                                      String searchUsername,
                                                      Boolean completeProblemID,
-                                                     Long gid);
+                                                     Long gid,
+                                                     Long aid);
 
     public CommonResult<Void> updateSubmission(Judge judge);
 

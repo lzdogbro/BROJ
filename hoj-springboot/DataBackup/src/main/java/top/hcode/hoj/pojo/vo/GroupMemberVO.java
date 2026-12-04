@@ -1,7 +1,6 @@
 package top.hcode.hoj.pojo.vo;
 
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.util.Date;
@@ -11,31 +10,31 @@ import java.util.Date;
  * @Date: 2022/3/11 13:36
  * @Description:
  */
-@ApiModel(value="GroupMemberVO", description="")
+@Schema(name = "GroupMemberVO", description="")
 @Data
 public class GroupMemberVO {
 
-    @ApiModelProperty(value = "id")
+    @Schema(description = "id")
     private Long id;
 
-    @ApiModelProperty(value = "团队id")
+    @Schema(description = "团队id")
     private Long gid;
 
-    @ApiModelProperty(value = "用户id")
+    @Schema(description = "用户id")
     private String uid;
 
-    @ApiModelProperty(value = "用户名")
+    @Schema(description = "用户名")
     private String username;
 
-    @ApiModelProperty(value = "当前状态")
+    @Schema(description = "当前状态")
     private Integer auth;
 
-    @ApiModelProperty(value = "申请理由")
+    @Schema(description = "申请理由")
     private String reason;
 
-    @ApiModelProperty(value = "创建时间")
+    @Schema(description = "创建时间")
     private Date gmtCreate;
 
-    @ApiModelProperty(value = "修改时间")
+    @Schema(description = "修改时间")
     private Date gmtModify;
 }

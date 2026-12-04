@@ -11,6 +11,8 @@ import top.hcode.hoj.common.exception.StatusAccessDeniedException;
 import top.hcode.hoj.common.exception.StatusFailException;
 import top.hcode.hoj.common.exception.StatusForbiddenException;
 import top.hcode.hoj.common.exception.StatusNotFoundException;
+import top.hcode.hoj.dao.assignment.AssignmentEntityService;
+import top.hcode.hoj.dao.assignment.AssignmentProblemEntityService;
 import top.hcode.hoj.dao.contest.ContestEntityService;
 import top.hcode.hoj.dao.contest.ContestProblemEntityService;
 import top.hcode.hoj.dao.contest.ContestRecordEntityService;
@@ -19,6 +21,9 @@ import top.hcode.hoj.dao.problem.ProblemEntityService;
 import top.hcode.hoj.dao.training.TrainingEntityService;
 import top.hcode.hoj.dao.training.TrainingProblemEntityService;
 import top.hcode.hoj.dao.training.TrainingRecordEntityService;
+import top.hcode.hoj.manager.assignment.AssignmentAccessService;
+import top.hcode.hoj.pojo.entity.assignment.Assignment;
+import top.hcode.hoj.pojo.entity.assignment.AssignmentProblem;
 import top.hcode.hoj.pojo.entity.contest.Contest;
 import top.hcode.hoj.pojo.entity.contest.ContestProblem;
 import top.hcode.hoj.pojo.entity.contest.ContestRecord;
@@ -33,7 +38,7 @@ import top.hcode.hoj.validator.ContestValidator;
 import top.hcode.hoj.validator.GroupValidator;
 import top.hcode.hoj.validator.TrainingValidator;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Objects;
 
 /**
@@ -46,6 +51,12 @@ public class BeforeDispatchInitManager {
 
     @Resource
     private ContestEntityService contestEntityService;
+
+    @Resource
+    private AssignmentEntityService assignmentEntityService;
+
+    @Resource
+    private AssignmentProblemEntityService assignmentProblemEntityService;
 
     @Resource
     private ContestRecordEntityService contestRecordEntityService;
@@ -79,6 +90,9 @@ public class BeforeDispatchInitManager {
 
     @Autowired
     private GroupValidator groupValidator;
+
+    @Resource
+    private AssignmentAccessService assignmentAccessService;
 
     public void initCommonSubmission(String problemId, Long gid, Judge judge) throws StatusForbiddenException {
         AccountProfile userRolesVo = (AccountProfile) SecurityUtils.getSubject().getPrincipal();
@@ -246,6 +260,46 @@ public class BeforeDispatchInitManager {
                 .setSubmitId(judge.getSubmitId())
                 .setUid(userRolesVo.getUid());
         trainingRecordEntityService.save(trainingRecord);
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public void initAssignmentSubmission(Long aid, String problemId, AccountProfile userRolesVo, Judge judge)
+            throws StatusNotFoundException, StatusForbiddenException {
+
+        Assignment assignment = assignmentEntityService.getById(aid);
+        if (assignment == null || assignment.getIsDeleted() == 1) {
+            throw new StatusNotFoundException("对不起，该作业不存在！");
+        }
+        // 统一提交权限校验：已发布 + 已被下发 + 时间窗内
+        assignmentAccessService.requireSubmit(assignment, userRolesVo.getUid());
+
+        // 按原题号解析题目，并单独验证其属于当前作业。
+        Problem problem = problemEntityService.getOne(new QueryWrapper<Problem>().eq("problem_id", problemId));
+        if (problem == null) {
+            throw new StatusForbiddenException("错误！当前题目已不存在，不可提交！");
+        }
+        QueryWrapper<AssignmentProblem> assignmentProblemQueryWrapper = new QueryWrapper<>();
+        assignmentProblemQueryWrapper.eq("aid", aid).eq("pid", problem.getId());
+        AssignmentProblem assignmentProblem = assignmentProblemEntityService.getOne(assignmentProblemQueryWrapper, false);
+        if (assignmentProblem == null) {
+            throw new StatusForbiddenException("错误！当前题目不属于该作业，不可提交！");
+        }
+
+        if (problem == null) {
+            throw new StatusForbiddenException("错误！当前题目已不存在，不可提交！");
+        }
+        if (problem.getAuth() == 2) {
+            throw new StatusForbiddenException("错误！当前题目已被隐藏，不可提交！");
+        }
+
+        judge.setAid(aid)
+                .setCpid(0L)
+                .setPid(problem.getId())
+                .setDisplayPid(problem.getProblemId());
+
+        // 将新提交数据插入数据库
+        judgeEntityService.save(judge);
     }
 
 

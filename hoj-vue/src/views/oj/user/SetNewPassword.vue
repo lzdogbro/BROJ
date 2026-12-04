@@ -13,14 +13,14 @@
           <el-form-item prop="username">
             <el-input
               v-model="formResetPassword.username"
-              prefix-icon="el-icon-user-solid"
+              :prefix-icon="$icons.UserFilled"
               :disabled="true"
             ></el-input>
           </el-form-item>
           <el-form-item prop="password">
             <el-input
               v-model="formResetPassword.password"
-              prefix-icon="el-icon-lock"
+              :prefix-icon="$icons.Lock"
               type="password"
               :placeholder="$t('m.Set_New_Password_Msg')"
             ></el-input>
@@ -28,7 +28,7 @@
           <el-form-item prop="passwordAgain">
             <el-input
               v-model="formResetPassword.passwordAgain"
-              prefix-icon="el-icon-lock"
+              :prefix-icon="$icons.Lock"
               type="password"
               :placeholder="$t('m.Set_New_Password_Again_Msg')"
             ></el-input>
@@ -166,7 +166,7 @@ export default {
   width: 450px;
   margin: 0 auto;
 }
-/deep/ .el-card {
+:deep(.el-card){
   border: 1px solid skyblue;
   border-radius: 8px;
 }

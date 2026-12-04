@@ -27,6 +27,9 @@ public class AdminUserController {
     @Autowired
     private AdminUserService adminUserService;
 
+    @Autowired
+    private top.hcode.hoj.manager.oj.CasdoorAccountReconciler casdoorAccountReconciler;
+
 
     @GetMapping("/get-user-list")
     @RequiresAuthentication
@@ -50,6 +53,18 @@ public class AdminUserController {
     @RequiresAuthentication
     public CommonResult<Void> deleteUser(@RequestBody Map<String, Object> params) {
         return adminUserService.deleteUser((List<String>) params.get("ids"));
+    }
+
+    /**
+     * 手动触发一次 Casdoor 对账（清理认证中心已注销账号的 OJ 副本）。
+     * 定期任务每小时跑一次；这个端点给运维在处置账号后立即对齐用。
+     */
+    @PostMapping("/casdoor-reconcile")
+    @RequiresPermissions("user_admin")
+    @RequiresAuthentication
+    public CommonResult<Void> casdoorReconcile() {
+        casdoorAccountReconciler.reconcile();
+        return CommonResult.successResponse();
     }
 
     @PostMapping("/insert-batch-user")

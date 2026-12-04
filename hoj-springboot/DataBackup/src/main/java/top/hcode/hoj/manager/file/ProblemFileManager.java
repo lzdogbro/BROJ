@@ -29,11 +29,13 @@ import top.hcode.hoj.pojo.vo.ImportProblemVO;
 import top.hcode.hoj.shiro.AccountProfile;
 import top.hcode.hoj.utils.Constants;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.*;
 import java.net.URLEncoder;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * @Author: Himit_ZH
@@ -81,7 +83,12 @@ public class ProblemFileManager {
             throw new StatusSystemErrorException("服务器异常：评测数据上传失败！");
         }
 
-        // 将压缩包压缩到指定文件夹
+        // 解压前校验 zip 条目路径，防止 zip slip 路径穿越漏洞
+        if (!isZipSafe(filePath, fileDir)) {
+            FileUtil.del(fileDir);
+            throw new StatusFailException("压缩包内存在非法路径，已拒绝导入！");
+        }
+        // 将压缩包解压到指定文件夹
         ZipUtil.unzip(filePath, fileDir);
 
         // 删除zip文件
@@ -263,6 +270,28 @@ public class ProblemFileManager {
         }
     }
 
+    /**
+     * 校验 zip 内每个条目解压后的目标路径是否仍位于目标目录内，防止 zip slip 路径穿越
+     */
+    private boolean isZipSafe(String zipPath, String destDir) {
+        try (ZipFile zipFile = new ZipFile(zipPath)) {
+            String destCanonicalPath = new File(destDir).getCanonicalPath();
+            Enumeration<? extends ZipEntry> entries = zipFile.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                String targetCanonicalPath = new File(destDir, entry.getName()).getCanonicalPath();
+                if (!targetCanonicalPath.equals(destCanonicalPath)
+                        && !targetCanonicalPath.startsWith(destCanonicalPath + File.separator)) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (IOException e) {
+            log.error("读取压缩包失败", e);
+            return false;
+        }
+    }
+
 
     /**
      * @param pidList
@@ -300,7 +329,7 @@ public class ProblemFileManager {
                 TimeUnit.SECONDS,// 结束线程时间单位
                 new LinkedBlockingDeque<>(200), //阻塞队列，限制等候线程数
                 Executors.defaultThreadFactory(),
-                new ThreadPoolExecutor.DiscardOldestPolicy());//队列满了，尝试去和最早的竞争，也不会抛出异常！
+                new ThreadPoolExecutor.CallerRunsPolicy());//队列满时由调用线程执行，避免任务被静默丢弃
 
         List<FutureTask<Void>> futureTasks = new ArrayList<>();
 
@@ -378,15 +407,18 @@ public class ProblemFileManager {
         for (FutureTask<Void> futureTask : futureTasks) {
             threadPool.submit(futureTask);
         }
-        // 所有任务执行完成且等待队列中也无任务关闭线程池
-        if (!threadPool.isShutdown()) {
-            threadPool.shutdown();
-        }
-        // 阻塞主线程, 直至线程池关闭
-        try {
-            threadPool.awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
-        } catch (InterruptedException e) {
-            log.error("线程池异常--------------->", e);
+        // 不再接收新任务，已提交的任务继续执行完毕
+        threadPool.shutdown();
+        // 阻塞主线程直至所有任务执行完毕，并逐一收集结果，避免子任务异常被静默吞掉
+        for (int i = 0; i < futureTasks.size(); i++) {
+            try {
+                futureTasks.get(i).get();
+            } catch (ExecutionException e) {
+                log.error("导出题目数据子任务执行失败，pid = {}", pidList.get(i), e.getCause());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.error("导出题目数据子任务被中断，pid = {}", pidList.get(i), e);
+            }
         }
 
         String fileName = "problem_export_" + System.currentTimeMillis() + ".zip";

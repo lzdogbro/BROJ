@@ -10,7 +10,7 @@ import top.hcode.hoj.common.result.CommonResult;
 import top.hcode.hoj.pojo.vo.SysMsgVO;
 import top.hcode.hoj.service.msg.NoticeService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

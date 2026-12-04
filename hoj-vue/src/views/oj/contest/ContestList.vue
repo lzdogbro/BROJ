@@ -3,8 +3,8 @@
       <!-- <ContestListAttention></ContestListAttention> -->
       <el-row type="flex" justify="space-around">
         <el-col :span="24">
-          <el-card shadow>
-            <div slot="header">
+          <el-card shadow="always">
+            <template #header><div >
               <span class="panel-title"
                 >{{
                   query.type === '' ? $t('m.All') : parseContestType(query.type)
@@ -25,15 +25,15 @@
                           ? $t('m.Contest_Rule')
                           : parseContestType(query.type)
                       }}
-                      <i class="el-icon-caret-bottom"></i>
+                      <el-icon ><CaretBottom /></el-icon>
                     </span>
-                    <el-dropdown-menu slot="dropdown">
+                    <template #dropdown><el-dropdown-menu >
                       <el-dropdown-item command="">{{
                         $t('m.All')
                       }}</el-dropdown-item>
                       <el-dropdown-item command="0">ACM</el-dropdown-item>
                       <el-dropdown-item command="1">OI</el-dropdown-item>
-                    </el-dropdown-menu>
+                    </el-dropdown-menu></template>
                   </el-dropdown>
                 </span>
 
@@ -50,9 +50,9 @@
                           ? $t('m.Status')
                           : $t('m.' + CONTEST_STATUS_REVERSE[query.status]['name'])
                       }}
-                      <i class="el-icon-caret-bottom"></i>
+                      <el-icon ><CaretBottom /></el-icon>
                     </span>
-                    <el-dropdown-menu slot="dropdown">
+                    <template #dropdown><el-dropdown-menu >
                       <el-dropdown-item command="">{{
                         $t('m.All')
                       }}</el-dropdown-item>
@@ -65,7 +65,7 @@
                       <el-dropdown-item command="1">{{
                         $t('m.Ended')
                       }}</el-dropdown-item>
-                    </el-dropdown-menu>
+                    </el-dropdown-menu></template>
                   </el-dropdown>
                 </span>
 
@@ -74,13 +74,13 @@
                     v-model="query.keyword"
                     :placeholder="$t('m.Enter_keyword')"
                     type="search"
-                    size="medium"
-                    @keyup.enter.native="onKeywordChange"
+                   
+                    @keyup.enter="onKeywordChange"
                     @search-click="onKeywordChange"
                   ></vxe-input>
                 </span>
               </div>
-            </div>
+            </div></template>
             <div v-loading="loading">
               <p id="no-contest" v-show="contests.length == 0">
                 <el-empty :description="$t('m.No_contest')"></el-empty>
@@ -122,18 +122,18 @@
                           {{ contest.title }}
                         </a>
                         <template v-if="contest.auth == 1">
-                          <i
-                            class="el-icon-lock"
+                          <el-icon
+                            
                             size="20"
                             style="color:#d9534f"
-                          ></i>
+                          ><Lock /></el-icon>
                         </template>
                         <template v-if="contest.auth == 2">
-                          <i
-                            class="el-icon-lock"
+                          <el-icon
+                            
                             size="20"
                             style="color:#f0ad4e"
-                          ></i>
+                          ><Lock /></el-icon>
                         </template>
                       </p>
                       <ul class="detail">
@@ -143,7 +143,7 @@
                             aria-hidden="true"
                             style="color: #3091f2"
                           ></i>
-                          {{ contest.startTime | localtime }}
+                          {{ $localtime(contest.startTime) }}
                         </li>
                         <li>
                           <i
@@ -156,12 +156,12 @@
                         <li>
                           <template v-if="contest.type == 0">
                             <el-button
-                              size="mini"
+                              size="small"
                               round
                               :type="'primary'"
                               @click="onRuleChange(contest.type)"
                               ><i class="fa fa-trophy"></i>
-                              {{ contest.type | parseContestType }}
+                              {{ $parseContestType(contest.type) }}
                             </el-button>
                           </template>
                           <template v-else>
@@ -180,12 +180,12 @@
                               placement="top"
                             >
                               <el-button
-                                size="mini"
+                                size="small"
                                 round
                                 :type="'warning'"
                                 @click="onRuleChange(contest.type)"
                                 ><i class="fa fa-trophy"></i>
-                                {{ contest.type | parseContestType }}
+                                {{ $parseContestType(contest.type) }}
                               </el-button>
                             </el-tooltip>
                           </template>
@@ -211,11 +211,11 @@
                           </el-tooltip>
                         </li>
                         <li v-if="contest.count != null">
-                          <i
-                            class="el-icon-user-solid"
+                          <el-icon
+                            
                             style="color:rgb(48, 145, 242);"
-                          ></i
-                          >x{{ contest.count }}
+                          ><UserFilled /></el-icon>
+                          x{{ contest.count }}
                         </li>
                         <li v-if="contest.openRank">
                           <el-tooltip
@@ -228,7 +228,7 @@
                               size="small"
                               type="primary"
                               :disabled="contest.status == CONTEST_STATUS.SCHEDULED"
-                              icon="el-icon-data-analysis"
+                              :icon="$icons.DataAnalysis"
                               @click="
                                 toContestOutsideScoreBoard(contest.id, contest.type)
                               "
@@ -247,7 +247,7 @@
                       <el-tag
                         effect="dark"
                         :color="CONTEST_STATUS_REVERSE[contest.status]['color']"
-                        size="medium"
+                       
                       >
                         <i class="fa fa-circle" aria-hidden="true"></i>
                         {{
@@ -264,7 +264,7 @@
             :total="total"
             :pageSize="limit"
             @on-change="onCurrentPageChange"
-            :current.sync="currentPage"
+            v-model:current="currentPage"
           ></Pagination>
         </el-col>
       </el-row>
@@ -282,7 +282,9 @@ import {
   CONTEST_STATUS,
 } from '@/common/constants';
 import myMessage from '@/common/message';
-const Pagination = () => import('@/components/oj/common/Pagination');
+import acm from '@/assets/acm.jpg'
+import oi from '@/assets/oi.jpg'
+import Pagination from '@/components/oj/common/Pagination';
 // const ContestListAttention = () => import('@/components/oj/contest/ContestListAttention');
 const limit = 10;
 
@@ -307,8 +309,8 @@ export default {
       CONTEST_STATUS_REVERSE: {},
       CONTEST_STATUS: {},
       CONTEST_TYPE_REVERSE: {},
-      acmSrc: require('@/assets/acm.jpg'),
-      oiSrc: require('@/assets/oi.jpg'),
+      acmSrc: acm,
+      oiSrc: oi,
       loading: true,
     };
   },
@@ -317,6 +319,7 @@ export default {
     this.currentPage = parseInt(route.currentPage) || 1;
   },
   mounted() {
+    this.$store.dispatch('changeDomTitle', { title: this.$t('m.Contests') });
     this.CONTEST_STATUS_REVERSE = Object.assign({}, CONTEST_STATUS_REVERSE);
     this.CONTEST_TYPE_REVERSE = Object.assign({}, CONTEST_TYPE_REVERSE);
     this.CONTEST_STATUS = Object.assign({}, CONTEST_STATUS);
@@ -448,7 +451,7 @@ export default {
   ol {
     padding-inline-start: 5px;
   }
-  /deep/ .el-card__header {
+  :deep(.el-card__header){
     margin-bottom: 5px;
   }
 }
@@ -457,7 +460,7 @@ export default {
     margin-right: 20px;
   }
 }
-/deep/ .el-card__header {
+:deep(.el-card__header){
   border-bottom: 0px;
 }
 

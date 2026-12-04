@@ -1,14 +1,14 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import { createStore } from 'vuex'
 import user from '@/store/user'
 import contest from "@/store/contest"
 import training from "@/store/training"
 import group from "@/store/group"
+import assignment from "@/store/assignment"
 import api from '@/common/api'
 import i18n from '@/i18n'
 import storage from '@/common/storage'
 import moment from 'moment'
-Vue.use(Vuex)
+
 const rootState = {
   modalStatus: {
     mode: 'Login', // or 'register',
@@ -89,7 +89,7 @@ const rootMutations = {
   changeWebLanguage (state, {language}) {
     if (language) {
       state.language = language
-      i18n.locale = language
+      i18n.global.locale = language
       moment.locale(language);
     }
     storage.set('Web_Language', language)
@@ -108,12 +108,12 @@ const rootActions = {
   startTimeOut({ commit }, payload) {
     commit('startTimeOut', payload)
   },
-  changeDomTitle ({commit, state}, payload) {
+  changeDomTitle ({state}, payload) {
     let ojName = state.websiteConfig.shortName?state.websiteConfig.shortName:'OJ'
     if (payload && payload.title) {
       window.document.title = payload.title + ' - ' + ojName
-    } else {
-      window.document.title = state.route.meta.title + ' - '+ ojName
+    } else if (payload && payload.routeTitle) {
+      window.document.title = payload.routeTitle + ' - ' + ojName
     }
   },
   getWebsiteConfig ({commit}) {
@@ -125,12 +125,13 @@ const rootActions = {
   },
 }
 
-export default new Vuex.Store({
+export default createStore({
   modules: {
     user,
     contest,
     training,
-    group
+    group,
+    assignment
   },
   state: rootState,
   getters: rootGetters,

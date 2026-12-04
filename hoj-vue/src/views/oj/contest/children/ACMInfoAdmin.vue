@@ -1,6 +1,6 @@
 <template>
   <el-card shadow="always">
-    <div slot="header">
+    <template #header><div >
       <span class="panel-title">{{ $t('m.Admin_Helper') }}</span>
       <div class="filter-row">
         <span>
@@ -15,13 +15,13 @@
             type="primary"
             @click="getACInfo(1)"
             size="small"
-            icon="el-icon-refresh"
+            :icon="$icons.Refresh"
             :loading="btnLoading"
             >{{ $t('m.Refresh') }}</el-button
           >
         </span>
       </div>
-    </div>
+    </div></template>
     <vxe-table
       border="inner"
       stripe
@@ -35,7 +35,7 @@
         :title="$t('m.AC_Time')"
       >
         <template v-slot="{ row }">
-          <span>{{ row.submitTime | localtime }}</span>
+          <span>{{ $localtime(row.submitTime) }}</span>
         </template>
       </vxe-table-column>
       <vxe-table-column
@@ -117,7 +117,7 @@
           <el-button
             type="primary"
             size="small"
-            icon="el-icon-circle-check"
+            :icon="$icons.CircleCheck"
             @click="updateCheckedStatus(row)"
             round
             >{{ $t('m.Check_It') }}</el-button
@@ -127,8 +127,8 @@
     </vxe-table>
     <Pagination
       :total="total"
-      :page-size.sync="limit"
-      :current.sync="page"
+      v-model:page-size="limit"
+      v-model:current="page"
       @on-change="getACInfo"
     ></Pagination>
   </el-card>
@@ -137,7 +137,7 @@
 import api from '@/common/api';
 import myMessage from '@/common/message';
 import { mapState } from 'vuex';
-const Pagination = () => import('@/components/oj/common/Pagination');
+import Pagination from '@/components/oj/common/Pagination';
 export default {
   name: 'ACM-Info-Admin',
   components: {
@@ -216,7 +216,7 @@ export default {
       }
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     clearInterval(this.refreshFunc);
   },
 };
@@ -235,7 +235,7 @@ export default {
     margin-right: 20px;
   }
 }
-/deep/ .el-tag--dark {
+:deep(.el-tag--dark){
   border-color: #fff;
 }
 </style>

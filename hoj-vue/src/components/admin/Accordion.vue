@@ -10,18 +10,20 @@
       <slot></slot>
     </div>
     <footer @click="changeVisible">
-      <i
+      <el-icon
         :class="{ rotate: !isOpen }"
-        class="el-icon-caret-top"
         style="color:#2d8cf0"
-      ></i>
+      ><CaretTop /></el-icon>
     </footer>
   </div>
 </template>
 
 <script>
+import { CaretTop } from '@element-plus/icons-vue';
 export default {
   name: 'Accordion',
+  components: { CaretTop },
+  emits: ['changeVisible'],
   props: {
     title: {
       type: String,
@@ -39,8 +41,7 @@ export default {
   },
   methods: {
     changeVisible() {
-      this.isOpen = !this.isOpen;
-      this.$emit('changeVisible', this.index, this.isOpen);
+      this.$emit('changeVisible', this.index, !this.isOpen);
     },
   },
 };
@@ -48,6 +49,8 @@ export default {
 
 <style scoped>
 .accordion {
+  width: 100%;
+  min-width: 0;
   box-shadow: 0 1px 2px 0 rgb(34 36 38 / 15%), 0 0 0 1px rgb(34 36 38 / 15%);
 }
 .accordion header {

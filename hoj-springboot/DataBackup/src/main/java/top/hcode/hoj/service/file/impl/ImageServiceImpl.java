@@ -11,7 +11,7 @@ import top.hcode.hoj.manager.file.ImageManager;
 import top.hcode.hoj.pojo.entity.group.Group;
 import top.hcode.hoj.service.file.ImageService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Map;
 
 /**

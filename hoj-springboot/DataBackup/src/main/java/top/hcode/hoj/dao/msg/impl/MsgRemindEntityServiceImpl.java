@@ -11,7 +11,7 @@ import top.hcode.hoj.pojo.vo.UserMsgVO;
 import top.hcode.hoj.pojo.vo.UserUnreadMsgCountVO;
 import top.hcode.hoj.dao.msg.MsgRemindEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 
 /**

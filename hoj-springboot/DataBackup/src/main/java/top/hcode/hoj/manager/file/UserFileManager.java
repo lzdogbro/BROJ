@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 import top.hcode.hoj.pojo.vo.ExcelUserVO;
 import top.hcode.hoj.utils.RedisUtils;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.util.LinkedList;

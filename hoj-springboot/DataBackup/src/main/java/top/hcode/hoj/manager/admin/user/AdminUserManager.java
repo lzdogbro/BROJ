@@ -4,7 +4,7 @@ import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
+import top.hcode.hoj.utils.PasswordUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -18,8 +18,11 @@ import top.hcode.hoj.common.exception.StatusFailException;
 import top.hcode.hoj.dao.user.UserInfoEntityService;
 import top.hcode.hoj.dao.user.UserRecordEntityService;
 import top.hcode.hoj.dao.user.UserRoleEntityService;
+import top.hcode.hoj.dao.user.SessionEntityService;
 import top.hcode.hoj.manager.msg.AdminNoticeManager;
+import top.hcode.hoj.mapper.CasdoorIdentityMapper;
 import top.hcode.hoj.pojo.dto.AdminEditUserDTO;
+import top.hcode.hoj.pojo.entity.user.Session;
 import top.hcode.hoj.pojo.entity.user.UserInfo;
 import top.hcode.hoj.pojo.entity.user.UserRecord;
 import top.hcode.hoj.pojo.entity.user.UserRole;
@@ -40,6 +43,10 @@ import java.util.stream.Collectors;
 @Slf4j(topic = "hoj")
 public class AdminUserManager {
 
+    @jakarta.annotation.Resource
+    private top.hcode.hoj.config.CasdoorProperties casdoor;
+
+
     @Autowired
     private UserRoleEntityService userRoleEntityService;
 
@@ -51,6 +58,12 @@ public class AdminUserManager {
 
     @Autowired
     private UserRecordEntityService userRecordEntityService;
+
+    @Autowired
+    private SessionEntityService sessionEntityService;
+
+    @Autowired
+    private CasdoorIdentityMapper casdoorIdentities;
 
     @Autowired
     private RedisUtils redisUtils;
@@ -66,6 +79,13 @@ public class AdminUserManager {
 
     public void editUser(AdminEditUserDTO adminEditUserDto) throws StatusFailException {
 
+        if (casdoor.isEnabled()) {
+            UserInfo existing = userInfoEntityService.getById(adminEditUserDto.getUid());
+            if (existing == null || Boolean.TRUE.equals(adminEditUserDto.getSetNewPwd())
+                    || !Objects.equals(existing.getUsername(), adminEditUserDto.getUsername())
+                    || !Objects.equals(existing.getEmail(), StrUtil.blankToDefault(adminEditUserDto.getEmail(), null)))
+                throw new StatusFailException("用户名、邮箱和密码请在 Casdoor 管理；OJ 仅管理业务资料与权限");
+        }
         String username = adminEditUserDto.getUsername();
         String uid = adminEditUserDto.getUid();
         String realname = adminEditUserDto.getRealname();
@@ -111,7 +131,7 @@ public class AdminUserManager {
                 .set("username", username)
                 .set("realname", realname)
                 .set("email", email)
-                .set(setNewPwd, "password", SecureUtil.md5(password))
+                .set(setNewPwd, "password", (setNewPwd ? PasswordUtils.encode(password) : null))
                 .set("title_name", titleName)
                 .set("title_color", titleColor)
                 .set("status", status);
@@ -149,7 +169,25 @@ public class AdminUserManager {
 
     }
 
+    /**
+     * 删除 OJ 账号：同一事务内清理角色、战绩、会话与 Casdoor 身份映射。
+     * Casdoor 侧的账号刻意不删（它是 dogti 等业务共享的身份中心，本项目的应用凭据也不具备
+     * 管理 IdP 用户的权限），但映射必须清掉，否则该 subject 会永久卡在「OJ 账号不存在」。
+     */
+    @Transactional(rollbackFor = Exception.class)
     public void deleteUser(List<String> deleteUserIdList) throws StatusFailException {
+        if (deleteUserIdList == null || deleteUserIdList.isEmpty()) {
+            throw new StatusFailException("请选择要删除的用户");
+        }
+        for (String uid : deleteUserIdList) {
+            // 仅在统一认证模式下清理映射，避免纯本地部署也依赖 casdoor_identity 表
+            if (casdoor.isEnabled()) {
+                casdoorIdentities.deleteByUid(uid);
+            }
+            userRoleEntityService.remove(new QueryWrapper<UserRole>().eq("uid", uid));
+            userRecordEntityService.remove(new QueryWrapper<UserRecord>().eq("uid", uid));
+            sessionEntityService.remove(new QueryWrapper<Session>().eq("uid", uid));
+        }
         boolean isOk = userInfoEntityService.removeByIds(deleteUserIdList);
         if (!isOk) {
             throw new StatusFailException("删除失败！");
@@ -160,6 +198,7 @@ public class AdminUserManager {
     }
 
     public void insertBatchUser(List<List<String>> users) throws StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
         List<String> successUidList = new LinkedList<>();
         if (users != null) {
             HashSet<String> failedUserNameSet = new HashSet<>();
@@ -193,11 +232,12 @@ public class AdminUserManager {
 
     @Transactional(rollbackFor = Exception.class)
     public String addNewUser(List<String> user) throws StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
         String uuid = IdUtil.simpleUUID();
         UserInfo userInfo = new UserInfo()
                 .setUuid(uuid)
                 .setUsername(user.get(0))
-                .setPassword(SecureUtil.md5(user.get(1)))
+                .setPassword(PasswordUtils.encode(user.get(1)))
                 .setEmail(user.size() <= 2 || StringUtils.isEmpty(user.get(2)) ? null : user.get(2));
 
         if (user.size() >= 4) {
@@ -246,6 +286,7 @@ public class AdminUserManager {
 
     @Transactional(rollbackFor = Exception.class)
     public Map<Object, Object> generateUser(Map<String, Object> params) throws StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
 
         String prefix = (String) params.getOrDefault("prefix", "");
         String suffix = (String) params.getOrDefault("suffix", "");
@@ -265,7 +306,7 @@ public class AdminUserManager {
             userInfoList.add(new UserInfo()
                     .setUuid(uuid)
                     .setUsername(username)
-                    .setPassword(SecureUtil.md5(password)));
+                    .setPassword(PasswordUtils.encode(password)));
             userInfo.put(username, password);
             userRoleList.add(new UserRole()
                     .setRoleId(1002L)

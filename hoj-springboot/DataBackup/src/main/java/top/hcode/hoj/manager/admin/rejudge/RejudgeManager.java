@@ -6,7 +6,10 @@ import org.apache.shiro.SecurityUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
+import top.hcode.hoj.config.NacosSwitchConfig;
+import top.hcode.hoj.config.SwitchConfig;
 import top.hcode.hoj.common.exception.StatusFailException;
+import top.hcode.hoj.dao.assignment.AssignmentStudentEntityService;
 import top.hcode.hoj.dao.contest.ContestRecordEntityService;
 import top.hcode.hoj.dao.judge.JudgeCaseEntityService;
 import top.hcode.hoj.dao.judge.JudgeEntityService;
@@ -14,6 +17,7 @@ import top.hcode.hoj.dao.problem.ProblemEntityService;
 import top.hcode.hoj.dao.user.UserAcproblemEntityService;
 import top.hcode.hoj.judge.remote.RemoteJudgeDispatcher;
 import top.hcode.hoj.judge.self.JudgeDispatcher;
+import top.hcode.hoj.mapper.ProblemPushMapper;
 import top.hcode.hoj.pojo.entity.contest.ContestRecord;
 import top.hcode.hoj.pojo.entity.judge.Judge;
 import top.hcode.hoj.pojo.entity.judge.JudgeCase;
@@ -22,7 +26,7 @@ import top.hcode.hoj.pojo.entity.user.UserAcproblem;
 import top.hcode.hoj.shiro.AccountProfile;
 import top.hcode.hoj.utils.Constants;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.*;
 
 /**
@@ -40,6 +44,9 @@ public class RejudgeManager {
     private UserAcproblemEntityService userAcproblemEntityService;
 
     @Resource
+    private AssignmentStudentEntityService assignmentStudentEntityService;
+
+    @Resource
     private ContestRecordEntityService contestRecordEntityService;
 
     @Resource
@@ -53,6 +60,12 @@ public class RejudgeManager {
 
     @Resource
     private RemoteJudgeDispatcher remoteJudgeDispatcher;
+
+    @Resource
+    private NacosSwitchConfig nacosSwitchConfig;
+
+    @Resource
+    private ProblemPushMapper problemPushMapper;
 
     private static List<Integer> penaltyStatus = Arrays.asList(
             Constants.Judge.STATUS_PRESENTATION_ERROR.getStatus(),
@@ -74,6 +87,7 @@ public class RejudgeManager {
                 .eq("id", judge.getPid());
         Problem problem = problemEntityService.getOne(problemQueryWrapper);
         if (problem.getIsRemote()) { // 如果是远程oj判题
+            checkRemoteJudgeOpen();
             remoteJudgeDispatcher.sendTask(judge.getSubmitId(), judge.getPid(), problem.getProblemId(),
                     isContestSubmission, hasSubmitIdRemoteRejudge);
         } else {
@@ -100,6 +114,7 @@ public class RejudgeManager {
         Problem problem = problemEntityService.getOne(problemQueryWrapper);
         // 调用重判服务
         if (problem.getIsRemote()) { // 如果是远程oj判题
+            checkRemoteJudgeOpen();
             for (Judge judge : rejudgeList) {
                 // 进入重判队列，等待调用判题服务
                 remoteJudgeDispatcher.sendTask(judge.getSubmitId(),
@@ -210,7 +225,7 @@ public class RejudgeManager {
     public Judge manualJudge(Long submitId, Integer status, Integer score) throws StatusFailException {
         QueryWrapper<Judge> judgeQueryWrapper = new QueryWrapper<>();
         judgeQueryWrapper
-                .select("submit_id", "status", "judger", "cid", "pid", "uid")
+                .select("submit_id", "status", "judger", "cid", "pid", "uid", "aid")
                 .eq("submit_id", submitId);
         Judge judge = judgeEntityService.getOne(judgeQueryWrapper);
         if (judge == null) {
@@ -272,6 +287,14 @@ public class RejudgeManager {
                 );
             }
         }
+        if (Objects.equals(status, Constants.Judge.STATUS_ACCEPTED.getStatus())) {
+            problemPushMapper.completePending(judge.getPid(), judge.getUid());
+        }
+
+        if (judge.getAid() != null && judge.getAid() != 0) {
+            assignmentStudentEntityService.updateCompletion(judge.getAid(), judge.getUid(),
+                    Constants.Judge.STATUS_ACCEPTED.getStatus());
+        }
 
         if (judge.getCid() != 0) {
             UpdateWrapper<ContestRecord> contestRecordUpdateWrapper = new UpdateWrapper<>();
@@ -300,7 +323,7 @@ public class RejudgeManager {
     public Judge cancelJudge(Long submitId) throws StatusFailException {
         QueryWrapper<Judge> judgeQueryWrapper = new QueryWrapper<>();
         judgeQueryWrapper
-                .select("submit_id", "status", "judger", "cid")
+                .select("submit_id", "status", "judger", "cid", "uid", "aid")
                 .eq("submit_id", submitId)
                 .last("for update");
         Judge judge = judgeEntityService.getOne(judgeQueryWrapper);
@@ -331,6 +354,11 @@ public class RejudgeManager {
             userAcproblemEntityService.remove(userAcproblemQueryWrapper);
         }
 
+        if (judge.getAid() != null && judge.getAid() != 0) {
+            assignmentStudentEntityService.updateCompletion(judge.getAid(), judge.getUid(),
+                    Constants.Judge.STATUS_ACCEPTED.getStatus());
+        }
+
         if (judge.getCid() != 0) {
             UpdateWrapper<ContestRecord> contestRecordUpdateWrapper = new UpdateWrapper<>();
             contestRecordUpdateWrapper.eq("submit_id", submitId)
@@ -344,5 +372,15 @@ public class RejudgeManager {
                 .setJudger(userRolesVo.getUsername())
                 .setStatus(Constants.Judge.STATUS_CANCELLED.getStatus());
         return res;
+    }
+
+    /**
+     * 远程判题总开关（后台 → 系统开关 → 远程判题）。
+     */
+    private void checkRemoteJudgeOpen() throws StatusFailException {
+        SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
+        if (switchConfig == null || !Boolean.TRUE.equals(switchConfig.getOpenRemoteJudge())) {
+            throw new StatusFailException("管理员已关闭远程判题功能，暂时无法提交或重判远程 OJ 题目");
+        }
     }
 }

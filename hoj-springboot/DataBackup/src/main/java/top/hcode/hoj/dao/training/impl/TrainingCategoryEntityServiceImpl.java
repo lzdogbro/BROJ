@@ -6,7 +6,7 @@ import top.hcode.hoj.mapper.TrainingCategoryMapper;
 import top.hcode.hoj.pojo.entity.training.TrainingCategory;
 import top.hcode.hoj.dao.training.TrainingCategoryEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

@@ -1,8 +1,7 @@
 package top.hcode.hoj.pojo.entity.user;
 
 import com.baomidou.mybatisplus.annotation.*;
-import io.swagger.annotations.ApiModel;
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -21,7 +20,7 @@ import java.util.Date;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@ApiModel(value="UserRecord对象", description="")
+@Schema(name = "UserRecord对象", description="")
 public class UserRecord implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -29,12 +28,16 @@ public class UserRecord implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @ApiModelProperty(value = "用户id")
+    @Schema(description = "用户id")
     private String uid;
 
-    @ApiModelProperty(value = "cf得分")
+    @Schema(description = "cf得分")
     @TableField("rating")
     private Integer rating;
+
+    @Schema(description = "PK对战积分")
+    @TableField("pk_score")
+    private Integer pkScore;
 
     @TableField(fill = FieldFill.INSERT)
     private Date gmtCreate;

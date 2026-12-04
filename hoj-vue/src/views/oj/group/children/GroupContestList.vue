@@ -20,7 +20,7 @@
             :type="createPage ? 'warning' : 'primary'"
             size="small"
             @click="handleCreatePage"
-            :icon="createPage ? 'el-icon-back' : 'el-icon-plus'"
+            :icon="createPage ? $icons.Back : $icons.Plus"
             >{{ createPage ? $t('m.Back_To_Admin_Contest_List') : $t('m.Create') }}</el-button
           >
           <el-button
@@ -28,7 +28,7 @@
             type="warning"
             size="small"
             @click="handleEditPage"
-            icon="el-icon-back"
+            :icon="$icons.Back"
             >{{ $t('m.Back_To_Admin_Contest_List') }}</el-button
           >
           <el-button
@@ -36,7 +36,7 @@
             :type="adminPage ? 'danger' : 'success'"
             size="small"
             @click="handleAdminPage"
-            :icon="adminPage ? 'el-icon-back' : 'el-icon-s-opportunity'"
+            :icon="adminPage ? $icons.Back : $icons.Opportunity"
             >{{ adminPage ? $t('m.Back_To_Contest_List') : $t('m.Contest_Admin') }}</el-button
           >
         </el-col>
@@ -55,28 +55,28 @@
             type="primary"
             size="small"
             @click="handleCreateProblemPage"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             >{{ $t('m.Create') }}</el-button
           >
           <el-button
             type="primary"
             size="small"
             @click="publicPage = true"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             >{{ $t('m.Add_From_Public_Problem') }}</el-button
           >
           <el-button
             type="success"
             size="small"
             @click="handleGroupPage"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             >{{ $t('m.Add_From_Group_Problem') }}</el-button
           >
           <el-button
             type="warning"
             size="small"
             @click="handleProblemPage(null)"
-            icon="el-icon-back"
+            :icon="$icons.Back"
             >{{ $t('m.Back_To_Admin_Contest_List') }}</el-button
           >
         </el-col>
@@ -93,7 +93,7 @@
             type="primary"
             size="small"
             @click="handleEditProblemPage"
-            icon="el-icon-back"
+            :icon="$icons.Back"
             >{{ $t('m.Back_Admin_Contest_Problem_List') }}</el-button
           >`
           <el-button
@@ -101,7 +101,7 @@
             type="primary"
             size="small"
             @click="handleCreateProblemPage"
-            icon="el-icon-back"
+            :icon="$icons.Back"
             >{{ $t('m.Back_Admin_Contest_Problem_List') }}</el-button
           >`
         </el-col>
@@ -114,14 +114,14 @@
             type="primary"
             size="small"
             @click="handleCreateAnnouncementPage"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             >{{ $t('m.Create') }}</el-button
           >
           <el-button
             type="warning"
             size="small"
             @click="handleAnnouncementPage"
-            icon="el-icon-back"
+            :icon="$icons.Back"
             >{{ $t('m.Back_To_Admin_Contest_List') }}</el-button
           >
         </el-col>
@@ -158,10 +158,10 @@
                   {{ contest.title }}
                 </a>
                 <template v-if="contest.auth == 1">
-                  <i class="el-icon-lock" size="20" style="color:#d9534f"></i>
+                  <el-icon  size="20" style="color:#d9534f"><Lock /></el-icon>
                 </template>
                 <template v-if="contest.auth == 2">
-                  <i class="el-icon-lock" size="20" style="color:#f0ad4e"></i>
+                  <el-icon  size="20" style="color:#f0ad4e"><Lock /></el-icon>
                 </template>
               </p>
               <ul class="detail">
@@ -171,7 +171,7 @@
                     aria-hidden="true"
                     style="color: #3091f2"
                   ></i>
-                  {{ contest.startTime | localtime }}
+                  {{ $localtime(contest.startTime) }}
                 </li>
                 <li>
                   <i
@@ -184,12 +184,12 @@
                 <li>
                   <template v-if="contest.type == 0">
                     <el-button
-                      size="mini"
+                      size="small"
                       round
                       :type="'primary'"
                       @click="onRuleChange(contest.type)"
                       ><i class="fa fa-trophy"></i>
-                      {{ contest.type | parseContestType }}
+                      {{ $parseContestType(contest.type) }}
                     </el-button>
                   </template>
                   <template v-else>
@@ -208,12 +208,12 @@
                       placement="top"
                     >
                       <el-button
-                        size="mini"
+                        size="small"
                         round
                         :type="'warning'"
                         @click="onRuleChange(contest.type)"
                         ><i class="fa fa-trophy"></i>
-                        {{ contest.type | parseContestType }}
+                        {{ $parseContestType(contest.type) }}
                       </el-button>
                     </el-tooltip>
                   </template>
@@ -237,11 +237,11 @@
                   </el-tooltip>
                 </li>
                 <li v-if="contest.auth != CONTEST_TYPE.PUBLIC">
-                  <i
-                    class="el-icon-user-solid"
+                  <el-icon
+                    
                     style="color:rgb(48, 145, 242);"
-                  ></i
-                  >x{{ contest.count != null ? contest.count : 0 }}
+                  ><UserFilled /></el-icon>
+                  x{{ contest.count != null ? contest.count : 0 }}
                 </li>
                 <li v-if="contest.openRank">
                   <el-tooltip
@@ -254,7 +254,7 @@
                       size="small"
                       type="primary"
                       :disabled="contest.status == CONTEST_STATUS.SCHEDULED"
-                      icon="el-icon-data-analysis"
+                      :icon="$icons.DataAnalysis"
                       @click="
                         goContestOutsideScoreBoard(contest.id, contest.type)
                       "
@@ -267,7 +267,7 @@
               <el-tag
                 effect="dark"
                 :color="CONTEST_STATUS_REVERSE[contest.status]['color']"
-                size="medium"
+               
               >
                 <i class="fa fa-circle" aria-hidden="true"></i>
                 {{ $t('m.' + CONTEST_STATUS_REVERSE[contest.status]['name']) }}
@@ -280,7 +280,7 @@
         :total="total"
         :page-size="limit"
         @on-change="currentChange"
-        :current.sync="currentPage"
+        v-model:current="currentPage"
         @on-page-size-change="onPageSizeChange"
         :layout="'prev, pager, next, sizes'"
       ></Pagination>
@@ -327,7 +327,7 @@
     <el-dialog
       :title="$t('m.Add_Contest_Problem')"
       width="90%"
-      :visible.sync="publicPage"
+      v-model="publicPage"
       :close-on-click-modal="false"
     >
       <AddPublicProblem
@@ -341,7 +341,7 @@
     <el-dialog
       :title="$t('m.Add_Contest_Problem')"
       width="350px"
-      :visible.sync="groupPage"
+      v-model="groupPage"
       :close-on-click-modal="false"
     >
       <AddGroupProblem
@@ -371,6 +371,8 @@ import {
   CONTEST_TYPE_REVERSE,
   CONTEST_STATUS,
 } from '@/common/constants';
+import acm from '@/assets/acm.jpg'
+import oi from '@/assets/oi.jpg'
 export default {
   name: 'GroupContestList',
   components: {
@@ -400,8 +402,8 @@ export default {
       createProblemPage: false,
       announcementPage: false,
       contestId: null,
-      acmSrc: require('@/assets/acm.jpg'),
-      oiSrc: require('@/assets/oi.jpg'),
+      acmSrc: acm,
+      oiSrc: oi,
     };
   },
   mounted() {

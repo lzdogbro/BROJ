@@ -2,9 +2,9 @@
   <el-row>
     <el-col :span="24">
       <el-card shadow="never">
-        <div slot="header">
+        <template #header><div >
           <span class="panel-title home-title">{{ title }}</span>
-        </div>
+        </div></template>
         <el-form label-position="top" :model="training">
           <el-row :gutter="20">
             <el-col :span="24">
@@ -27,7 +27,7 @@
             </el-col>
             <el-col :span="24">
               <el-form-item :label="$t('m.Training_Description')" required>
-                <Editor :value.sync="training.description"></Editor>
+                <Editor v-model:value="training.description"></Editor>
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -70,7 +70,7 @@
             </el-col>
           </el-row>
         </el-form>
-        <el-button type="primary" @click.native="submit">{{
+        <el-button type="primary" @click="submit">{{
           $t('m.Save')
         }}</el-button>
       </el-card>
@@ -145,7 +145,7 @@ export default {
       api.getTrainingCategoryList().then((res) => {
         let data = res.data.data;
         if (!data || !data.length) {
-          this.$alert(
+          this.$msgbox.alert(
             this.$i18n.t('m.Redirect_To_Category'),
             this.$i18n.t('m.Redirect'),
             {
@@ -245,7 +245,7 @@ export default {
 </script>
 
 <style scoped>
-/deep/.el-form-item__label {
+:deep(.el-form-item__label){
   padding: 0 !important;
 }
 .el-form-item {

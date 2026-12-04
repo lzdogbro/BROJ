@@ -11,7 +11,7 @@ import top.hcode.hoj.pojo.vo.DiscussionVO;
 import top.hcode.hoj.dao.discussion.DiscussionEntityService;
 import top.hcode.hoj.dao.msg.MsgRemindEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

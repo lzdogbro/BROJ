@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="top.hcode.hoj.mapper.AssignmentStudentMapper">
+
+    <resultMap id="map_AssignmentStudentList" type="top.hcode.hoj.pojo.vo.AssignmentStudentVO">
+        <id column="uid" property="uid"></id>
+        <result column="username" property="username"></result>
+        <result column="realname" property="realname"></result>
+        <result column="accepted_count" property="acceptedCount"></result>
+        <result column="status" property="status"></result>
+        <result column="score" property="score"></result>
+        <result column="gmt_finish" property="gmtFinish"></result>
+    </resultMap>
+
+    <select id="getAssignmentStudentList" resultMap="map_AssignmentStudentList">
+        SELECT s.uid, u.username, u.realname, s.accepted_count, s.status, s.score, s.gmt_finish
+        FROM assignment_student s
+        LEFT JOIN user_info u ON s.uid = u.uuid
+        WHERE s.aid = #{aid}
+        ORDER BY s.gmt_create ASC
+    </select>
+
+    <select id="countAcceptedByAidUid" resultType="int">
+        SELECT COUNT(DISTINCT pid) FROM judge WHERE aid = #{aid} AND uid = #{uid} AND status = #{acceptedStatus}
+    </select>
+
+    <select id="countProblemByAid" resultType="int">
+        SELECT COUNT(*) FROM assignment_problem WHERE aid = #{aid}
+    </select>
+
+    <select id="getAcceptedPidsByAidUid" resultType="long">
+        SELECT DISTINCT pid FROM judge WHERE aid = #{aid} AND uid = #{uid} AND status = #{acceptedStatus}
+    </select>
+
+    <resultMap id="map_WechatSubmit" type="top.hcode.hoj.pojo.vo.WechatSubmitVO">
+        <result column="pid" property="pid"></result>
+        <result column="submit_time" property="submitTime"></result>
+    </resultMap>
+
+    <select id="getSubmittedPidsByAidUid" resultMap="map_WechatSubmit">
+        SELECT pid, MAX(submit_time) AS submit_time FROM judge WHERE aid = #{aid} AND uid = #{uid} GROUP BY pid
+    </select>
+
+    <resultMap id="map_AssignmentCompletion" type="top.hcode.hoj.pojo.vo.AssignmentCompletionVO">
+        <result column="pid" property="pid"></result>
+        <result column="uid" property="uid"></result>
+        <result column="accepted" property="accepted"></result>
+        <result column="submit_count" property="submitCount"></result>
+        <result column="last_submit_id" property="lastSubmitId"></result>
+        <result column="last_submit_time" property="lastSubmitTime"></result>
+    </resultMap>
+
+    <select id="getCompletionMatrix" resultMap="map_AssignmentCompletion">
+        SELECT ap.pid, s.uid,
+               IFNULL(MAX(j.status = #{acceptedStatus}), 0) AS accepted,
+               COUNT(j.submit_id) AS submit_count,
+               MAX(j.submit_id) AS last_submit_id,
+               MAX(j.submit_time) AS last_submit_time
+        FROM assignment_problem ap
+        JOIN assignment_student s ON s.aid = ap.aid
+        LEFT JOIN judge j ON j.aid = ap.aid AND j.pid = ap.pid AND j.uid = s.uid
+        WHERE ap.aid = #{aid}
+        GROUP BY ap.pid, s.uid
+        ORDER BY ap.sort ASC, ap.id ASC, s.gmt_create ASC
+    </select>
+</mapper>

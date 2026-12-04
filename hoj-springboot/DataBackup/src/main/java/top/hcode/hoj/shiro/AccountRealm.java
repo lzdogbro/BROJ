@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import top.hcode.hoj.dao.user.UserInfoEntityService;
 import top.hcode.hoj.dao.user.UserRoleEntityService;
 import top.hcode.hoj.mapper.RoleAuthMapper;
+import top.hcode.hoj.manager.oj.CasdoorStatusGuard;
 import top.hcode.hoj.pojo.entity.user.Auth;
 import top.hcode.hoj.pojo.entity.user.Role;
 import top.hcode.hoj.pojo.entity.user.UserInfo;
@@ -41,6 +42,9 @@ public class AccountRealm extends AuthorizingRealm {
 
     @Autowired
     private RoleAuthMapper roleAuthMapper;
+
+    @Autowired
+    private CasdoorStatusGuard casdoorStatusGuard;
 
     @Override
     public boolean supports(AuthenticationToken token) {
@@ -75,7 +79,10 @@ public class AccountRealm extends AuthorizingRealm {
 
         JwtToken jwt = (JwtToken) token;
 
-        String userId = jwtUtils.getClaimByToken((String) jwt.getPrincipal()).getSubject();
+        io.jsonwebtoken.Claims claims = jwtUtils.getClaimByToken((String) jwt.getPrincipal());
+        if (claims == null || "wechat".equals(claims.get("auth_source")))
+            throw new AuthenticationException("无效的平台登录凭据");
+        String userId = claims.getSubject();
 
         QueryWrapper<UserInfo> queryWrapper = new QueryWrapper<>();
         queryWrapper.eq("uuid", userId)
@@ -85,8 +92,13 @@ public class AccountRealm extends AuthorizingRealm {
         if (userInfo == null) {
             throw new UnknownAccountException("账户不存在！");
         }
-        if (userInfo.getStatus() == 1) {
+        if (userInfo.getStatus() != 0) {
             throw new LockedAccountException("该账户已被封禁，请联系管理员进行处理！");
+        }
+        // 中心侧封禁/删除默认要等下次登录才生效，这里补一道带短缓存的复核，
+        // 让已签发的 OJ JWT 最迟约 60 秒内失效；中心不可用时 fail-open，不影响可用性。
+        if (!casdoorStatusGuard.isActive(userInfo.getUuid())) {
+            throw new LockedAccountException("该账号已在统一认证中心停用，请联系管理员");
         }
         AccountProfile profile = new AccountProfile();
         BeanUtil.copyProperties(userInfo, profile);

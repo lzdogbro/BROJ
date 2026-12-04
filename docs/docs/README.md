@@ -5,7 +5,7 @@ heroText:  HOJ
 tagline: 基于分布式、前后端分离的高性能在线评测系统
 action:
   - text: 文档介绍 🔔
-    link: /introducition/
+    link: /introduction/
     type: primary
   - text: 快速部署
     link: /deploy/docker/
@@ -23,13 +23,13 @@ features:
 footer: MIT Licensed | Copyright © 2025.09.13 @Author Himit_ZH  QQ Group:598587305、743568562
 ---
 
-[![Java](https://img.shields.io/badge/Java-1.8-informational)](http://openjdk.java.net/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.2.6.RELEASE-success)](https://spring.io/projects/spring-boot)
-[![SpringCloud Alibaba](https://img.shields.io/badge/Spring%20Cloud%20Alibaba-2.2.1.RELEASE-success)](https://spring.io/projects/spring-cloud-alibaba)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0.19-blue)](https://www.mysql.com/)
-[![Redis](https://img.shields.io/badge/Redis-5.0.9-red)](https://redis.io/)
-[![Nacos](https://img.shields.io/badge/Nacos-1.4.2-%23267DF7)](https://github.com/alibaba/nacos)
-[![Vue](https://img.shields.io/badge/Vue-2.6.11-success)](https://cn.vuejs.org/)
+[![Java](https://img.shields.io/badge/Java-25-informational)](http://openjdk.java.net/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-success)](https://spring.io/projects/spring-boot)
+[![SpringCloud Alibaba](https://img.shields.io/badge/Spring%20Cloud%20Alibaba-2025.1.0.0-success)](https://spring.io/projects/spring-cloud-alibaba)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)](https://www.mysql.com/)
+[![Redis](https://img.shields.io/badge/Redis-7.x-red)](https://redis.io/)
+[![Nacos](https://img.shields.io/badge/Nacos-2.4.3-%23267DF7)](https://github.com/alibaba/nacos)
+[![Vue](https://img.shields.io/badge/Vue-3.4-success)](https://cn.vuejs.org/)
 [![Github Star](https://img.shields.io/github/stars/HimitZH/HOJ?style=social)](https://github.com/HimitZH/HOJ)
 [![Gitee Star](https://gitee.com/himitzh0730/hoj/badge/star.svg)](https://gitee.com/himitzh0730/hoj)
 [![QQ Group 598587305](https://img.shields.io/badge/QQ%20Group-598587305-blue)](https://qm.qq.com/cgi-bin/qm/qr?k=WWGBZ5gfDiBZOcpNvM8xnZTfUq7BT4Rs&jump_from=webapi)

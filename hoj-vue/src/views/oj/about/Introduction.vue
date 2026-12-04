@@ -3,11 +3,11 @@
     <el-row :gutter="20">
       <el-col :md="12" :sm="24">
         <el-card class="container">
-          <div slot="header">
+          <template #header><div >
             <span class="panel-title home-title">{{
               $t('m.Compiler') + ' & ' + $t('m.Example')
             }}</span>
-          </div>
+          </div></template>
           <div class="content">
             <ul>
               <li v-for="lang in languages" :key="lang.name">
@@ -30,11 +30,11 @@
       </el-col>
       <el-col :md="12" :sm="24">
         <el-card class="container">
-          <div slot="header">
+          <template #header><div >
             <span class="panel-title home-title">{{
               $t('m.Result_Explanation')
             }}</span>
-          </div>
+          </div></template>
           <ul class="result">
             <li>
               <span :class="getStatusColor(5)">Pending</span>
@@ -95,11 +95,11 @@
           </ul>
         </el-card>
         <el-card class="container">
-          <div slot="header">
+          <template #header><div >
             <span class="panel-title home-title">{{
               $t('m.Compile_Explanation')
             }}</span>
-          </div>
+          </div></template>
           <ul class="result">
             <li>1. {{ $t('m.Compile_Tips1') }}</li>
             <li>2. {{ $t('m.Compile_Tips2') }}</li>
@@ -116,7 +116,7 @@
 import utils from '@/common/utils';
 import { JUDGE_STATUS } from '@/common/constants';
 import { addCodeBtn } from '@/common/codeblock';
-const Highlight = () => import('@/components/oj/common/Highlight');
+import Highlight from '@/components/oj/common/Highlight';
 export default {
   components: {
     Highlight,

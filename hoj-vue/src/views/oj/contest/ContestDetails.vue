@@ -2,9 +2,9 @@
   <div class="contest-body">
     <el-row>
       <el-col :xs="24" :md="24" :lg="24">
-        <el-card shadow>
+        <el-card shadow="always">
           <div class="contest-title">
-            <div slot="header">
+            <div>
               <span class="panel-title">{{ contest.title }}</span>
             </div>
           </div>
@@ -16,11 +16,11 @@
                 placement="top"
               >
                 <el-tag
-                  :type.sync="CONTEST_TYPE_REVERSE[contest.auth]['color']"
+                  :type="CONTEST_TYPE_REVERSE[contest.auth]['color']"
                   effect="plain"
                   style="font-size:13px"
                 >
-                  <i class="el-icon-collection-tag"></i>
+                  <el-icon ><CollectionTag /></el-icon>
                   {{ $t('m.' + CONTEST_TYPE_REVERSE[contest.auth]['name']) }}
                 </el-tag>
               </el-tooltip>
@@ -40,16 +40,16 @@
             </el-col>
             <el-col :span="10" style="text-align:right">
               <el-button size="small" plain v-if="contest.count != null">
-                <i
-                  class="el-icon-user-solid"
+                <el-icon
+                  
                   style="color:rgb(48, 145, 242);"
-                ></i
-                >x{{ contest.count }}
+                ><UserFilled /></el-icon>
+                x{{ contest.count }}
               </el-button>
               <template v-if="contest.type == 0">
                 <el-button size="small" :type="'primary'">
                   <i class="fa fa-trophy"></i>
-                  {{ contest.type | parseContestType }}
+                  {{ $parseContestType(contest.type) }}
                 </el-button>
               </template>
               <template v-else>
@@ -69,7 +69,7 @@
                 >
                   <el-button size="small" :type="'warning'">
                     <i class="fa fa-trophy"></i>
-                    {{ contest.type | parseContestType }}
+                    {{ $parseContestType(contest.type) }}
                   </el-button>
                 </el-tooltip>
               </template>
@@ -80,13 +80,13 @@
               <el-col :xs="24" :md="12" class="left">
                 <p>
                   <i class="fa fa-hourglass-start" aria-hidden="true"></i>
-                  {{ $t('m.StartAt') }}：{{ contest.startTime | localtime }}
+                  {{ $t('m.StartAt') }}：{{ $localtime(contest.startTime) }}
                 </p>
               </el-col>
               <el-col :xs="24" :md="12" class="right">
                 <p>
                   <i class="fa fa-hourglass-end" aria-hidden="true"></i>
-                  {{ $t('m.EndAt') }}：{{ contest.endTime | localtime }}
+                  {{ $t('m.EndAt') }}：{{ $localtime(contest.endTime) }}
                 </p>
               </el-col>
             </el-row>
@@ -100,7 +100,7 @@
           </div>
           <el-row>
             <el-col :span="24" style="text-align:center">
-              <el-tag effect="dark" size="medium" :style="countdownColor">
+              <el-tag effect="dark" :style="countdownColor">
                 <i class="fa fa-circle" aria-hidden="true"></i>
                 {{ countdown }}
               </el-tag>
@@ -111,13 +111,13 @@
               trigger="hover"
               placement="left-start"
             >
-              <el-button
+              <template #reference><el-button
                 round
                 size="small"
-                slot="reference"
+                
               >
                 {{$t('m.Contest_Setting')}}
-              </el-button>
+              </el-button></template>
               <div class="contest-config-switches">
                 <p>
                   <span>{{ $t('m.Contains_Submission_After_Contest') }}</span>
@@ -134,21 +134,21 @@
 
       <el-tabs @tab-click="tabClick" v-model="route_name">
         <el-tab-pane name="ContestDetails" lazy>
-          <span slot="label"
-            ><i class="el-icon-s-home"></i>&nbsp;{{ $t('m.Overview') }}</span
-          >
+          <template #label><span 
+            ><el-icon ><HomeFilled /></el-icon>&nbsp;{{ $t('m.Overview') }}</span
+          ></template>
           <el-card
             v-if="passwordFormVisible"
             class="password-form-card"
             style="text-align:center;margin-bottom:15px"
           >
-            <div slot="header">
+            <template #header><div >
               <span class="panel-title" style="color: #e6a23c;"
-                ><i class="el-icon-warning">
-                  {{ $t('m.Password_Required') }}</i
-                ></span
+                ><el-icon ><WarningFilled /></el-icon>
+                  {{ $t('m.Password_Required') }}
+                </span
               >
-            </div>
+            </div></template>
             <p class="password-form-tips">
               {{ $t('m.To_Enter_Need_Password') }}
             </p>
@@ -157,7 +157,7 @@
                 v-model="contestPassword"
                 type="password"
                 :placeholder="$t('m.Enter_the_contest_password')"
-                @keydown.enter.native="checkPassword"
+                @keydown.enter="checkPassword"
                 style="width:70%"
               />
               <el-button
@@ -181,11 +181,11 @@
           lazy
           :disabled="contestMenuDisabled"
         >
-          <span slot="label"
+          <template #label><span 
             ><i class="fa fa-list" aria-hidden="true"></i>&nbsp;{{
               $t('m.Problem')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'ContestProblemList'"
@@ -198,9 +198,9 @@
           lazy
           :disabled="contestMenuDisabled"
         >
-          <span slot="label"
-            ><i class="el-icon-menu"></i>&nbsp;{{ $t('m.Status') }}</span
-          >
+          <template #label><span 
+            ><el-icon ><Menu /></el-icon>&nbsp;{{ $t('m.Status') }}</span
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'ContestSubmissionList'"
@@ -209,11 +209,11 @@
         </el-tab-pane>
 
         <el-tab-pane name="ContestRank" lazy :disabled="contestMenuDisabled">
-          <span slot="label"
+          <template #label><span 
             ><i class="fa fa-bar-chart" aria-hidden="true"></i>&nbsp;{{
               $t('m.NavBar_Rank')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view v-if="route_name === 'ContestRank'"></router-view>
           </transition>
@@ -224,11 +224,11 @@
           lazy
           :disabled="contestMenuDisabled"
         >
-          <span slot="label"
+          <template #label><span 
             ><i class="fa fa-bullhorn" aria-hidden="true"></i>&nbsp;{{
               $t('m.Announcement')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'ContestAnnouncementList'"
@@ -241,11 +241,11 @@
           lazy 
           :disabled="contestMenuDisabled"
           v-if="websiteConfig.openContestComment">
-          <span slot="label"
+          <template #label><span 
             ><i class="fa fa-commenting" aria-hidden="true"></i>&nbsp;{{
               $t('m.Comment')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view v-if="route_name === 'ContestComment'"></router-view>
           </transition>
@@ -257,9 +257,9 @@
           :disabled="contestMenuDisabled"
           v-if="contest.openPrint"
         >
-          <span slot="label"
-            ><i class="el-icon-printer"></i>&nbsp;{{ $t('m.Print') }}</span
-          >
+          <template #label><span 
+            ><el-icon ><Printer /></el-icon>&nbsp;{{ $t('m.Print') }}</span
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view v-if="route_name === 'ContestPrint'"></router-view>
           </transition>
@@ -271,11 +271,11 @@
           :disabled="contestMenuDisabled"
           v-if="showAdminHelper"
         >
-          <span slot="label"
-            ><i class="el-icon-s-help" aria-hidden="true"></i>&nbsp;{{
+          <template #label><span 
+            ><el-icon  aria-hidden="true"><Help /></el-icon>&nbsp;{{
               $t('m.Admin_Helper')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view v-if="route_name === 'ContestACInfo'"></router-view>
           </transition>
@@ -287,11 +287,11 @@
           :disabled="contestMenuDisabled"
           v-if="isContestAdmin && contest.openPrint"
         >
-          <span slot="label"
-            ><i class="el-icon-printer"></i>&nbsp;{{
+          <template #label><span 
+            ><el-icon ><Printer /></el-icon>&nbsp;{{
               $t('m.Admin_Print')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'ContestAdminPrint'"
@@ -305,11 +305,11 @@
           :disabled="contestMenuDisabled"
           v-if="isSuperAdmin"
         >
-          <span slot="label"
-            ><i class="el-icon-refresh" aria-hidden="true"></i>&nbsp;{{
+          <template #label><span 
+            ><el-icon  aria-hidden="true"><Refresh /></el-icon>&nbsp;{{
               $t('m.Rejudge')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'ContestRejudgeAdmin'"
@@ -323,11 +323,11 @@
           :disabled="contestMenuDisabled"
           v-if="showScrollBoard"
         >
-          <span slot="label"
-            ><i class="el-icon-video-camera-solid" aria-hidden="true"></i>&nbsp;{{
+          <template #label><span 
+            ><el-icon  aria-hidden="true"><VideoCameraFilled /></el-icon>&nbsp;{{
               $t('m.ScrollBoard')
             }}</span
-          >
+          ></template>
           <transition name="el-zoom-in-bottom">
             <router-view
               v-if="route_name === 'ScrollBoard'"
@@ -373,6 +373,7 @@ export default {
     };
   },
   created() {
+    this.$store.dispatch('changeDomTitle', { title: this.$t('m.Contests') });
     this.contestID = this.$route.params.contestID;
     this.route_name = this.$route.name;
     if (this.route_name == 'ContestProblemDetails') {
@@ -407,14 +408,14 @@ export default {
 
           api.getContestUserNotReadAnnouncement(data).then((res) => {
             let newAnnounceList = res.data.data;
-            for (let i = 0; i < newAnnounceList.length; i++) {
+            for (let i = 0; i <newAnnounceList.length; i++) {
               readAnnouncementList.push(newAnnounceList[i].id);
               this.$notify({
                 title: newAnnounceList[i].title,
                 message:
-                  '<p style="text-align:center;"><i class="el-icon-time"> ' +
+                  '<p style="text-align:center;"><el-icon><Clock /></el-icon> ' +
                   time.utcToLocal(newAnnounceList[i].gmtCreate) +
-                  '</i></p>' +
+                  '</p>' +
                   '<p style="text-align:center;color:#409eff">' +
                   this.$i18n.t(
                     'm.Please_check_the_contest_announcement_for_details'
@@ -465,7 +466,7 @@ export default {
       );
     },
     tabClick(tab) {
-      let name = tab.name;
+      let name = tab.paneName;
       if (name !== this.$route.name) {
         this.$router.push({ name: name });
       }
@@ -543,7 +544,7 @@ export default {
       this.changeDomTitle({ title: this.contest.title });
     },
   },
-  beforeDestroy() {
+  beforeUnmount() {
     clearInterval(this.timer);
     clearInterval(this.announceTimer);
     this.$store.commit('clearContest');
@@ -573,27 +574,27 @@ export default {
     text-align: center;
   }
 }
-/deep/.el-slider__button {
+:deep(.el-slider__button){
   width: 20px !important;
   height: 20px !important;
   background-color: #409eff !important;
 }
-/deep/.el-slider__button-wrapper {
+:deep(.el-slider__button-wrapper){
   z-index: 500;
 }
-/deep/.el-slider__bar {
+:deep(.el-slider__bar){
   height: 10px !important;
   background-color: #09be24 !important;
 }
-/deep/ .el-card__header {
+:deep(.el-card__header){
   border-bottom: 0px;
   padding-bottom: 0px;
 }
-/deep/.el-tabs__nav-wrap {
+:deep(.el-tabs__nav-wrap){
   background: #fff;
   border-radius: 3px;
 }
-/deep/.el-tabs--top .el-tabs__item.is-top:nth-child(2) {
+:deep(.el-tabs--top .el-tabs__item.is-top:nth-child(2)){
   padding-left: 20px;
 }
 .contest-title {

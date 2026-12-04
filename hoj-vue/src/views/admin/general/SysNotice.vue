@@ -1,18 +1,18 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{ $t('m.SysNotice') }}</span>
         <div style="font-size:13px;margin-top: 5px;color: red;">
           {{ $t('m.Push_System_Notification_Every_Hour') }}
         </div>
-      </div>
+      </div></template>
       <div class="create">
         <el-button
           type="primary"
           size="small"
           @click="openNoticeDialog(null)"
-          icon="el-icon-plus"
+          :icon="$icons.Plus"
           >{{ $t('m.Create') }}</el-button
         >
       </div>
@@ -39,7 +39,7 @@
             :title="$t('m.Created_Time')"
           >
             <template v-slot="{ row }">
-              {{ row.gmtCreate | localtime }}
+              {{ $localtime(row.gmtCreate) }}
             </template>
           </vxe-table-column>
           <vxe-table-column
@@ -48,7 +48,7 @@
             :title="$t('m.Modified_Time')"
           >
             <template v-slot="{ row }">
-              {{ row.gmtModified | localtime }}
+              {{ $localtime(row.gmtModified) }}
             </template>
           </vxe-table-column>
           <vxe-table-column
@@ -65,7 +65,7 @@
           >
           </vxe-table-column>
           <vxe-table-column :title="$t('m.Option')" min-width="150">
-            <template v-slot="row">
+            <template v-slotrow>
               <el-tooltip
                 class="item"
                 effect="dark"
@@ -73,9 +73,9 @@
                 placement="top"
               >
                 <el-button
-                  icon="el-icon-edit-outline"
-                  @click.native="openNoticeDialog(row.row)"
-                  size="mini"
+                  :icon="$icons.EditPen"
+                  @click="openNoticeDialog(row.row)"
+                  size="small"
                   type="primary"
                 ></el-button>
               </el-tooltip>
@@ -86,9 +86,9 @@
                 placement="top"
               >
                 <el-button
-                  icon="el-icon-delete-solid"
-                  @click.native="deleteNotice(row.row.id)"
-                  size="mini"
+                  :icon="$icons.DeleteFilled"
+                  @click="deleteNotice(row.row.id)"
+                  size="small"
                   type="danger"
                 ></el-button>
               </el-tooltip>
@@ -112,7 +112,7 @@
     <!--编辑通知对话框-->
     <el-dialog
       :title="noticeDialogTitle"
-      :visible.sync="showEditNoticeDialog"
+      v-model="showEditNoticeDialog"
       :fullscreen="true"
       @open="onOpenEditDialog"
     >
@@ -126,7 +126,7 @@
           </el-input>
         </el-form-item>
         <el-form-item :label="$t('m.Notice_Content')" required>
-          <Editor :value.sync="notice.content"></Editor>
+          <Editor v-model:value="notice.content"></Editor>
         </el-form-item>
         <div class="visible-box">
           <span>{{ $t('m.Notice_Recipient') }}</span>
@@ -143,14 +143,14 @@
           </span>
         </div>
       </el-form>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="danger" @click.native="showEditNoticeDialog = false">{{
+      <template #footer><span  class="dialog-footer">
+        <el-button type="danger" @click="showEditNoticeDialog = false">{{
           $t('m.Cancel')
         }}</el-button>
-        <el-button type="primary" @click.native="submitNotice">{{
+        <el-button type="primary" @click="submitNotice">{{
           $t('m.OK')
         }}</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </div>
 </template>
@@ -159,7 +159,7 @@
 import api from '@/common/api';
 import myMessage from '@/common/message';
 import { mapGetters } from 'vuex';
-const Editor = () => import('@/components/admin/Editor.vue');
+import Editor from '@/components/admin/Editor.vue';
 export default {
   name: 'notice',
   components: {
@@ -259,7 +259,7 @@ export default {
 
     // 删除通知
     deleteNotice(noticeId) {
-      this.$confirm(this.$i18n.t('m.Delete_Notice_Tips'), 'Warning', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Notice_Tips'), 'Warning', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',
@@ -322,7 +322,7 @@ export default {
 .el-form-item {
   margin-bottom: 2px !important;
 }
-/deep/.el-dialog__body {
+:deep(.el-dialog__body){
   padding-top: 0 !important;
 }
 .create {

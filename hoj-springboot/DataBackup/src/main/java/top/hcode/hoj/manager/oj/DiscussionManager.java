@@ -207,7 +207,7 @@ public class DiscussionManager {
         if (problemId != null) {
             QueryWrapper<Problem> problemQueryWrapper = new QueryWrapper<>();
             problemQueryWrapper.eq("problem_id", problemId);
-            int problemCount = problemEntityService.count(problemQueryWrapper);
+            long problemCount = problemEntityService.count(problemQueryWrapper);
             if (problemCount == 0) {
                 throw new StatusNotFoundException("对不起，该题目不存在，无法发布题解!");
             }
@@ -225,7 +225,7 @@ public class DiscussionManager {
         if (!isRoot && !isProblemAdmin && !isAdmin) {
             QueryWrapper<UserAcproblem> queryWrapper = new QueryWrapper<>();
             queryWrapper.eq("uid", userRolesVo.getUid()).select("distinct pid");
-            int userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
+            long userAcProblemCount = userAcproblemEntityService.count(queryWrapper);
             SwitchConfig switchConfig = nacosSwitchConfig.getSwitchConfig();
             if (userAcProblemCount < switchConfig.getDefaultCreateDiscussionACInitValue()) {
                 throw new StatusForbiddenException("对不起，您暂时不能评论！请先去提交题目通过" + switchConfig.getDefaultCreateDiscussionACInitValue() + "道以上!");

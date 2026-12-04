@@ -7,7 +7,7 @@
       <button
         class="dataNavPrev"
         @click="navPrev"
-      ><i class="el-icon-arrow-left"></i></button>
+      ><el-icon ><ArrowLeft /></el-icon></button>
       <ul
         class="dataNavList"
         id="problem-footer-list"
@@ -20,7 +20,7 @@
             effect="dark"
             placement="top"
           >
-            <div slot="content">
+            <template #content><div >
               <div style="text-align:center">
                 {{item.problemId+'. '+item.title}}
               </div>
@@ -32,18 +32,18 @@
                   </template>
                 </div>
               </template>
-            </div>
+            </div></template>
             <li
               class="dataNavListItem"
               :class="pid == item.pid?'is-active':''"
-              @click="goProblem(item.problemId)"
+              @click="goProblem(item)"
               :style="{transform:'translateX(-'+move+'px)'}"
             >
               <template v-if="item.status == 0">
-                <i
-                  class="el-icon-check"
+                <el-icon
+                  
                   :style="getIconColor(item.status)"
-                ></i>
+                ><Check /></el-icon>
               </template>
               <template v-else-if="item.status == -5">
                 <i
@@ -52,18 +52,18 @@
                 ></i>
               </template>
               <template v-else-if="item.status == -2">
-                <i
-                  class="el-icon-minus"
+                <el-icon
+                  
                   :style="getIconColor(item.status)"
-                ></i>
+                ><Minus /></el-icon>
               </template>
               <template v-else-if="item.status != null">
-                <i
-                  class="el-icon-close"
+                <el-icon
+                  
                   :style="getIconColor(item.status)"
-                ></i>
+                ><Close /></el-icon>
               </template>
-              {{item.problemId}}
+              {{ aid ? assignmentLabel(index) : item.problemId }}
             </li>
           </el-tooltip>
         </span>
@@ -71,13 +71,14 @@
       <button
         class="dataNavNext"
         @click="navNext"
-      ><i class="el-icon-arrow-right"></i></button>
+      ><el-icon ><ArrowRight /></el-icon></button>
     </div>
   </el-card>
 
 </template>
 
 <script>
+import { assignmentLabel } from "@/common/assignment";
 import { JUDGE_STATUS } from "@/common/constants";
 import api from "@/common/api";
 export default {
@@ -95,6 +96,10 @@ export default {
       default: null,
     },
     gid: {
+      type: Number,
+      default: null,
+    },
+    aid: {
       type: Number,
       default: null,
     },
@@ -116,8 +121,9 @@ export default {
     this.getFullScreenProblemList();
   },
   methods: {
+    assignmentLabel,
     getFullScreenProblemList() {
-      api.getFullScreenProblemList(this.tid, this.cid).then(
+      api.getFullScreenProblemList(this.tid, this.cid, this.aid).then(
         (res) => {
           this.navList = res.data.data;
           this.$nextTick(() => {
@@ -164,8 +170,7 @@ export default {
     },
     navNext() {
       if (
-        this.move <
-        this.dataNavListRealWidth - this.dataNavListViewWidth - this.moveLen
+        this.move <this.dataNavListRealWidth - this.dataNavListViewWidth - this.moveLen
       ) {
         this.move = this.move + this.moveLen;
       } else {
@@ -190,15 +195,22 @@ export default {
         this.JUDGE_STATUS[status].rgb
       );
     },
-    goProblem(problemId) {
+    goProblem(item) {
+      let params = {
+        contestID: this.cid,
+        trainingID: this.tid,
+        groupID: this.gid,
+      };
+      if (this.aid) {
+        // 作业使用原题号，字母只展示顺序。
+        params.assignmentID = this.aid;
+        params.problemID = item.problemId;
+      } else {
+        params.problemID = item.problemId;
+      }
       this.$router.push({
         name: this.$route.name,
-        params: {
-          contestID: this.cid,
-          problemID: problemId,
-          trainingID: this.tid,
-          groupID: this.gid,
-        },
+        params,
       });
     },
   },
@@ -227,7 +239,7 @@ ul {
     margin: 0 -1%;
   }
 }
-/deep/.el-card__body {
+:deep(.el-card__body){
   padding: 5px 0px !important;
 }
 .dataNav {

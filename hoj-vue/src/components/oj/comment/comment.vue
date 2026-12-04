@@ -13,12 +13,12 @@
         :closable="false"
         style="background-color: rgb(14, 176, 201)!important;"
       >
-        <template slot="title">
+        <template #title>
           <span class="title">{{
             $i18n.t('m.Announcement_of_contest_Q_and_A_area')
           }}</span></template
         >
-        <template slot>
+        <template #default>
           <p>
             1. {{ $i18n.t('m.Announcement_of_contest_Q_and_A_area_tips1') }}
           </p>
@@ -59,7 +59,7 @@
                   >{{ item }}</a
                 >
               </div>
-              <i class="fa fa-smile-o emotionSelect" slot="reference"></i>
+              <template #reference><i class="fa fa-smile-o emotionSelect" ></i></template>
             </el-popover>
           </span>
           <span
@@ -157,9 +157,9 @@
           ></span>
           <span class="own-btn-comment">
             <el-button class="btn" type="primary" round @click="commitComment"
-              ><i class="el-icon-edit">
-                {{ $t('m.Submit_Comment') }}</i
-              ></el-button
+              ><el-icon ><Edit /></el-icon>
+                {{ $t('m.Submit_Comment') }}
+              </el-button
             >
           </span>
         </div>
@@ -188,6 +188,7 @@
               :size="38"
               color="#FFF"
               :src="item.fromAvatar"
+              :gender="item.fromGender"
               :title="item.fromName"
             ></avatar>
           </span>
@@ -219,8 +220,8 @@
               >
             </div>
             <div class="date">
-              <el-tooltip :content="item.gmtCreate | localtime" placement="top">
-                <span>{{ item.gmtCreate | fromNow }}</span>
+              <el-tooltip :content="$localtime(item.gmtCreate)" placement="top">
+                <span>{{ $fromNow(item.gmtCreate) }}</span>
               </el-tooltip>
             </div>
           </div>
@@ -257,7 +258,7 @@
               class="comment-opt comment-delete"
               @click="deleteComment(item, commentIndex)"
             >
-              <i class="iconfont el-icon-delete"></i>
+              <el-icon class="iconfont" ><Delete /></el-icon>
               <span>{{ $t('m.Delete') }}</span>
             </span>
           </div>
@@ -280,6 +281,7 @@
                     class="user-avatar"
                     color="#FFF"
                     :src="reply.fromAvatar"
+                    :gender="reply.fromGender"
                   ></avatar>
                   <span style="vertical-align: middle;">{{
                     reply.fromName
@@ -327,10 +329,10 @@
               </div>
               <div class="reply-bottom">
                 <el-tooltip
-                  :content="reply.gmtCreate | localtime"
+                  :content="$localtime(reply.gmtCreate)"
                   placement="top"
                 >
-                  <span>{{ reply.gmtCreate | fromNow }}</span>
+                  <span>{{ $fromNow(reply.gmtCreate) }}</span>
                 </el-tooltip>
 
                 <span
@@ -345,7 +347,7 @@
                   v-if="reply.fromUid == userInfo.uid || (!cid && isAdminRole) || (cid && isContestAdmin)"
                   @click="deleteReply(reply, commentIndex, replyIndex)"
                 >
-                  <i class="iconfont el-icon-delete"></i>
+                  <el-icon class="iconfont" ><Delete /></el-icon>
                   <span>{{ $t('m.Delete') }}</span>
                 </span>
               </div>
@@ -392,10 +394,10 @@
                           >{{ item }}</a
                         >
                       </div>
-                      <i
+                      <template #reference><i
                         class="fa fa-smile-o emotionSelect"
-                        slot="reference"
-                      ></i>
+                        
+                      ></i></template>
                     </el-popover>
                   </span>
                   <span
@@ -525,12 +527,13 @@
 </template>
 
 <script>
-import Avatar from 'vue-avatar';
+import Avatar from '@/components/common/Avatar.vue';
 import { mapGetters, mapState } from 'vuex';
 import myMessage from '@/common/message';
 import api from '@/common/api';
 import { addCodeBtn } from '@/common/codeblock';
 import Markdown from '@/components/oj/common/Markdown';
+import emoji from './emoji.json'
 export default {
   props: {
     did: {
@@ -581,7 +584,7 @@ export default {
   },
 
   created() {
-    const appData = require('./emoji.json');
+    const appData = emoji;
     for (let i in appData) {
       this.faceList.push(appData[i]);
     }
@@ -608,7 +611,7 @@ export default {
       api.getCommentList(queryParams).then(
         (res) => {
           let moreCommentList = res.data.data.commentList.records;
-          for (let i = 0; i < moreCommentList.length; i++) {
+          for (let i = 0; i <moreCommentList.length; i++) {
             this.totalComment += 1 + moreCommentList[i].totalReplyNum;
           }
           this.comments = this.comments.concat(moreCommentList);
@@ -720,7 +723,7 @@ export default {
         quoteType: this.replyQuoteType,
       };
       api.addReply(replyData).then((res) => {
-        for (let i = 0; i < this.comments.length; i++) {
+        for (let i = 0; i <this.comments.length; i++) {
           if (this.comments[i].id == this.replyObj.commentId) {
             this.comments[i].replyList = [res.data.data].concat(
               this.comments[i].replyList
@@ -781,7 +784,7 @@ export default {
      */
 
     deleteComment(comment, commentIndex) {
-      this.$confirm(this.$i18n.t('m.Delete_Comment_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Comment_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',
@@ -809,7 +812,7 @@ export default {
      */
 
     deleteReply(reply, commentIndex, replyIndex) {
-      this.$confirm(this.$i18n.t('m.Delete_Reply_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Reply_Tips'), 'Tips', {
         confirmButtonText: this.$i18n.t('m.OK'),
         cancelButtonText: this.$i18n.t('m.Cancel'),
         type: 'warning',
@@ -905,7 +908,7 @@ export default {
           tips = '\n```\ncode block\n```\n';
           break;
         case 2:
-          tips = '[HOJ](https://hcode.top)';
+          tips = '[BROJ](https://oj.lzdogbro.top)';
           break;
         case 3:
           tips = '\n- ...';

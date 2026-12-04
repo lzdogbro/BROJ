@@ -2,12 +2,7 @@ package top.hcode.hoj;
 
 import cn.hutool.core.util.ReUtil;
 
-import cn.hutool.crypto.SecureUtil;
-import com.alibaba.cloud.nacos.NacosDiscoveryProperties;
-import com.alibaba.nacos.api.exception.NacosException;
-import com.alibaba.nacos.api.naming.NamingService;
-import com.alibaba.nacos.api.naming.pojo.Instance;
-
+import lombok.extern.slf4j.Slf4j;
 import org.jsoup.Connection;
 import org.jsoup.nodes.Document;
 import org.junit.jupiter.api.Test;
@@ -33,10 +28,13 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
+ * 手动爬虫/工具类测试（@SpringBootTest，skipTests=true，不参与 CI；仅开发时手动跑）。
+ * 注意：需本地 DB/Redis 可用；远程评测抓取需能访问对应 OJ 站点。
+ *
  * @Author: Himit_ZH
  * @Date: 2020/10/24 17:24
- * @Description:
  */
+@Slf4j
 @SpringBootTest
 public class DataBackupApplicationTests {
 
@@ -65,41 +63,15 @@ public class DataBackupApplicationTests {
     @Autowired
     private DiscussionEntityServiceImpl discussionService;
 
-    @Test
-    public void Test1() {
-        String hoj123456 = SecureUtil.md5("hoj123456");
-        System.out.println(hoj123456);
-    }
 
     @Autowired
-    private NacosDiscoveryProperties discoveryProperties;
-
-    @Test
-    public void Test2() {
-        String clusterName = discoveryProperties.getClusterName();
-        System.out.println(clusterName);
-        // 获取该微服务的所有健康实例
-        // 获取服务发现的相关API
-        NamingService namingService = discoveryProperties.namingServiceInstance();
-        try {
-            // 获取该微服务的所有健康实例
-            List<Instance> instances = namingService.selectInstances("hoj-judge-server", true);
-            System.out.println(instances);
-        } catch (NacosException e) {
-            e.printStackTrace();
-        }
-
-    }
+    private RestTemplate restTemplate;
 
     @Test
     public void Test3() {
         String serviceIp = IpUtils.getServiceIp();
-        System.out.println(serviceIp);
+        log.info("{}", serviceIp);
     }
-
-
-    @Autowired
-    private RestTemplate restTemplate;
 
     @Test
     public void Test5() throws IOException {
@@ -107,7 +79,7 @@ public class DataBackupApplicationTests {
         try {
             ifaces = NetworkInterface.getNetworkInterfaces();
         } catch (SocketException e) {
-
+            log.warn("获取网卡列表失败", e);
         }
         String siteLocalAddress = null;
         while (ifaces.hasMoreElements()) {
@@ -125,7 +97,7 @@ public class DataBackupApplicationTests {
                 }
             }
         }
-        System.out.println(siteLocalAddress == null ? "" : siteLocalAddress);
+        log.info("{}", siteLocalAddress == null ? "" : siteLocalAddress);
     }
 
     @Autowired
@@ -135,7 +107,6 @@ public class DataBackupApplicationTests {
 
     @Test
     public void Test6() throws IOException {
-        String JUDGE_NAME = "HDU";
         String HOST = "http://acm.hdu.edu.cn";
         String PROBLEM_URL = "/showproblem.php?pid=%s";
         Problem info = new Problem();
@@ -147,9 +118,7 @@ public class DataBackupApplicationTests {
         info.setInput(ReUtil.get(">Input</div> <div class=.*?>([\\s\\S]*?)</div>", html, 1));
         info.setOutput(ReUtil.get(">Output</div> <div class=.*?>([\\s\\S]*?)</div>", html, 1));
         info.setIsRemote(true);
-        System.out.println(info.getDescription());
-        System.out.println(info.getInput());
-        System.out.println(info.getOutput());
+        log.info("{}\n{}\n{}", info.getDescription(), info.getInput(), info.getOutput());
     }
 
     @Test
@@ -205,7 +174,7 @@ public class DataBackupApplicationTests {
 
         info.setExamples(sb.toString());
 
-        System.out.println(info.getExamples());
+        log.info("{}", info.getExamples());
 
         info.setHint(ReUtil.get("<div class=\"section-title\">\\s*Note\\s*</div>([\\s\\S]*?)</div></div>", html, 1));
         info.setIsRemote(true);
@@ -262,7 +231,7 @@ public class DataBackupApplicationTests {
 
         }
         boolean b = languageService.saveOrUpdateBatch(languageList1);
-        System.out.println(b);
+        log.info("{}", b);
     }
 
 

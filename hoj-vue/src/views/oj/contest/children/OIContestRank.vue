@@ -1,20 +1,22 @@
 <template>
-  <el-card shadow>
-    <div slot="header">
+  <el-card shadow="always">
+    <template #header><div >
       <span class="panel-title">{{ $t('m.Contest_Rank') }}（{{
           contest.oiRankScoreType == 'Recent'
             ? $t('m.Based_on_The_Recent_Score_Submitted_Of_Each_Problem')
             : $t('m.Based_on_The_Highest_Score_Submitted_For_Each_Problem')
         }}）</span>
-    </div>
+    </div></template>
     <div
       v-show="showChart"
       class="echarts"
     >
       <ECharts
-        :options="options"
+        :option="options"
         ref="chart"
         :autoresize="true"
+        :loading="loadingChart"
+        :loading-options="{ maskColor: 'rgba(250, 250, 250, 0.8)' }"
       ></ECharts>
     </div>
     <el-row>
@@ -26,14 +28,14 @@
           <el-input
             :placeholder="$t('m.Contest_Rank_Search_Placeholder')"
             v-model="keyword"
-            @keyup.enter.native="getContestRankData(page)"
+            @keyup.enter="getContestRankData(page)"
           >
-            <el-button
-              slot="append"
-              icon="el-icon-search"
+            <template #append><el-button
+              
+              :icon="$icons.Search"
               class="search-btn"
               @click="getContestRankData(page)"
-            ></el-button>
+            ></el-button></template>
           </el-input>
         </div>
       </el-col>
@@ -46,13 +48,13 @@
             trigger="hover"
             placement="left-start"
           >
-            <el-button
+            <template #reference><el-button
               round
               size="small"
-              slot="reference"
+              
             >
               {{$t('m.Contest_Rank_Setting')}}
-            </el-button>
+            </el-button></template>
             <div id="switches">
               <p>
                 <span>{{ $t('m.Chart') }}</span>
@@ -105,7 +107,7 @@
         round
         border
         auto-resize
-        size="medium"
+       
         align="center"
         ref="OIContestRank"
         :data="dataRank"
@@ -156,15 +158,16 @@
                   :size="37"
                   color="#FFF"
                   :src="row.avatar"
+                  :gender="row.gender"
                   :title="row.rankShowName"
                 ></avatar>
               </span>
               <el-tooltip placement="top">
-                <div slot="content">
+                <template #content><div >
                   {{
                     row.isConcerned ? $t('m.Unfollow') : $t('m.Top_And_Follow')
                   }}
-                </div>
+                </div></template>
                 <span
                   class="contest-rank-concerned"
                   @click="updateConcernedList(row.uid, !row.isConcerned)"
@@ -174,10 +177,10 @@
                     v-if="row.isConcerned"
                     style="color: red;"
                   ></i>
-                  <i
-                    class="el-icon-star-off"
+                  <el-icon
+                    
                     v-else
-                  ></i>
+                  ><Star /></el-icon>
                 </span>
               </el-tooltip>
               <span class="contest-rank-user-info">
@@ -228,15 +231,16 @@
                   :size="37"
                   color="#FFF"
                   :src="row.avatar"
+                  :gender="row.gender"
                   :title="row.rankShowName"
                 ></avatar>
               </span>
               <el-tooltip placement="top">
-                <div slot="content">
+                <template #content><div >
                   {{
                     row.isConcerned ? $t('m.Unfollow') : $t('m.Top_And_Follow')
                   }}
-                </div>
+                </div></template>
                 <span
                   class="contest-rank-concerned"
                   @click="updateConcernedList(row.uid, !row.isConcerned)"
@@ -246,10 +250,10 @@
                     v-if="row.isConcerned"
                     style="color: red;"
                   ></i>
-                  <i
-                    class="el-icon-star-off"
+                  <el-icon
+                    
                     v-else
-                  ></i>
+                  ><Star /></el-icon>
                 </span>
               </el-tooltip>
               <span class="contest-rank-user-info">
@@ -350,13 +354,13 @@
                 effect="dark"
                 placement="top"
               >
-                <div slot="content">
+                <template #content><div >
                   {{ problem.displayId + '. ' + problem.displayTitle }}
                   <br />
                   {{ 'Accepted: ' + problem.ac }}
                   <br />
                   {{ 'Rejected: ' + (problem.total - problem.ac) }}
-                </div>
+                </div></template>
                 <span>({{ problem.ac }}/{{ problem.total }}) </span>
               </el-tooltip>
             </span>
@@ -379,8 +383,8 @@
     </div>
     <Pagination
       :total="total"
-      :page-size.sync="limit"
-      :current.sync="page"
+      v-model:page-size="limit"
+      v-model:current="page"
       :page-sizes="[10, 30, 50, 100, 300, 500]"
       @on-change="getContestRankData"
       @on-page-size-change="getContestRankData(1)"
@@ -389,12 +393,12 @@
   </el-card>
 </template>
 <script>
-import Avatar from "vue-avatar";
+import Avatar from '@/components/common/Avatar.vue';
 import { mapActions } from "vuex";
 import ContestRankMixin from "./contestRankMixin";
 import utils from "@/common/utils";
-const Pagination = () => import("@/components/oj/common/Pagination");
-const RankBox = () => import("@/components/oj/common/RankBox");
+import Pagination from "@/components/oj/common/Pagination";
+import RankBox from "@/components/oj/common/RankBox";
 export default {
   name: "OIContestRank",
   components: {
@@ -579,7 +583,7 @@ export default {
           topIndex++;
         }
       }
-      for (let i = topIndex; i < len && i < topIndex + 10; i++) {
+      for (let i = topIndex; i <len && i < topIndex + 10; i++) {
         let ele = rankData[i];
         user.push(
           this.getRankShowName(ele[this.contest.rankShowName], ele.username)
@@ -639,12 +643,12 @@ export default {
   height: 400px;
   width: 100%;
 }
-/deep/.el-card__body {
+:deep(.el-card__body){
   padding: 20px !important;
   padding-top: 0 !important;
 }
 @media screen and (max-width: 768px) {
-  /deep/.el-card__body {
+  :deep(.el-card__body){
     padding: 0 !important;
   }
 }
@@ -668,14 +672,14 @@ export default {
   margin: 0;
   padding: 0;
 }
-/deep/.vxe-table .vxe-header--column:not(.col--ellipsis) {
+:deep(.vxe-table .vxe-header--column:not(.col--ellipsis)){
   padding: 4px 0 !important;
 }
-/deep/.vxe-table .vxe-body--column {
+:deep(.vxe-table .vxe-body--column){
   line-height: 20px !important;
   padding: 0px !important;
 }
-/deep/.vxe-body--column {
+:deep(.vxe-body--column){
   min-width: 0;
   height: 48px;
   box-sizing: border-box;
@@ -694,7 +698,7 @@ a.emphasis:hover {
   font-size: 12px;
 }
 
-/deep/.vxe-table .vxe-cell {
+:deep(.vxe-table .vxe-cell){
   padding-left: 5px !important;
   padding-right: 5px !important;
 }

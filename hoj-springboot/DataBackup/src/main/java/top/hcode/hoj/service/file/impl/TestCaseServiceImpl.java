@@ -10,8 +10,8 @@ import top.hcode.hoj.common.result.ResultStatus;
 import top.hcode.hoj.manager.file.TestCaseManager;
 import top.hcode.hoj.service.file.TestCaseService;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 
 /**

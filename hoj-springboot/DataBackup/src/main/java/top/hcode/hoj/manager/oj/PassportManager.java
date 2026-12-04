@@ -5,7 +5,7 @@ import cn.hutool.core.lang.Validator;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.crypto.SecureUtil;
+import top.hcode.hoj.utils.PasswordUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import org.apache.shiro.SecurityUtils;
@@ -38,9 +38,9 @@ import top.hcode.hoj.utils.IpUtils;
 import top.hcode.hoj.utils.JwtUtils;
 import top.hcode.hoj.utils.RedisUtils;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -51,6 +51,12 @@ import java.util.stream.Collectors;
  */
 @Component
 public class PassportManager {
+    @Resource
+    private CasdoorPasswordManager casdoorPasswordManager;
+
+    @jakarta.annotation.Resource
+    private top.hcode.hoj.config.CasdoorProperties casdoor;
+
 
     @Resource
     private RedisUtils redisUtils;
@@ -83,6 +89,7 @@ public class PassportManager {
     private NoticeManager noticeManager;
 
     public UserInfoVO login(LoginDTO loginDto, HttpServletResponse response, HttpServletRequest request) throws StatusFailException {
+        if (casdoor.isEnabled()) return casdoorPasswordManager.login(loginDto, request, response, false);
         // 去掉账号密码首尾的空格
         loginDto.setPassword(loginDto.getPassword().trim());
         loginDto.setUsername(loginDto.getUsername().trim());
@@ -112,7 +119,7 @@ public class PassportManager {
             throw new StatusFailException("用户名或密码错误！请注意大小写！");
         }
 
-        if (!userRolesVo.getPassword().equals(SecureUtil.md5(loginDto.getPassword()))) {
+        if (!PasswordUtils.matches(loginDto.getPassword(), userRolesVo.getPassword())) {
             if (tryLoginCount == null) {
                 redisUtils.set(key, 1, 60 * 30); // 三十分钟不尝试，该限制会自动清空消失
             } else {
@@ -154,6 +161,7 @@ public class PassportManager {
 
 
     public RegisterCodeVO getRegisterCode(String email) throws StatusAccessDeniedException, StatusFailException, StatusForbiddenException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
 
         WebConfig webConfig = nacosSwitchConfig.getWebConfig();
         if (!webConfig.getRegister()) { // 需要判断一下网站是否开启注册
@@ -202,6 +210,7 @@ public class PassportManager {
 
     @Transactional(rollbackFor = Exception.class)
     public void register(RegisterDTO registerDto) throws StatusAccessDeniedException, StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
         WebConfig webConfig = nacosSwitchConfig.getWebConfig();
         if (!webConfig.getRegister()) { // 需要判断一下网站是否开启注册
             throw new StatusAccessDeniedException("对不起！本站暂未开启注册功能！");
@@ -235,7 +244,7 @@ public class PassportManager {
         String uuid = IdUtil.simpleUUID();
         //为新用户设置uuid
         registerDto.setUuid(uuid);
-        registerDto.setPassword(SecureUtil.md5(registerDto.getPassword().trim())); // 将密码MD5加密写入数据库
+        registerDto.setPassword(PasswordUtils.encode(registerDto.getPassword().trim())); // 密码使用 BCrypt 加密写入数据库
         registerDto.setUsername(registerDto.getUsername().trim());
         registerDto.setEmail(registerDto.getEmail().trim());
 
@@ -258,6 +267,7 @@ public class PassportManager {
 
 
     public void applyResetPassword(ApplyResetPasswordDTO applyResetPasswordDto) throws StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
 
         String captcha = applyResetPasswordDto.getCaptcha();
         String captchaKey = applyResetPasswordDto.getCaptchaKey();
@@ -298,6 +308,7 @@ public class PassportManager {
 
 
     public void resetPassword(ResetPasswordDTO resetPasswordDto) throws StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
         String username = resetPasswordDto.getUsername();
         String password = resetPasswordDto.getPassword();
         String code = resetPasswordDto.getCode();
@@ -320,7 +331,7 @@ public class PassportManager {
         }
 
         UpdateWrapper<UserInfo> userInfoUpdateWrapper = new UpdateWrapper<>();
-        userInfoUpdateWrapper.eq("username", username).set("password", SecureUtil.md5(password));
+        userInfoUpdateWrapper.eq("username", username).set("password", PasswordUtils.encode(password));
         boolean isOk = userInfoEntityService.update(userInfoUpdateWrapper);
         if (!isOk) {
             throw new StatusFailException("重置密码失败");

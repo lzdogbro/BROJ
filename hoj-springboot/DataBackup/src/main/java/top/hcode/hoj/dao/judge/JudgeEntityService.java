@@ -30,7 +30,8 @@ public interface JudgeEntityService extends IService<Judge> {
                                       String username,
                                       String uid,
                                       Boolean completeProblemID,
-                                      Long gid);
+                                      Long gid,
+                                      Long aid);
 
     IPage<JudgeVO> getContestJudgeList(Integer limit,
                                        Integer currentPage,

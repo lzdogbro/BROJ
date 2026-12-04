@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-card>
-      <div slot="header">
+      <template #header><div >
         <span class="panel-title home-title">{{
           query.contestId ? $t('m.Contest_Problem_List') : $t('m.Problem_List')
         }}</span>
@@ -11,7 +11,7 @@
               type="primary"
               size="small"
               @click="goCreateProblem"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               >{{ $t('m.Create') }}
             </el-button>
           </span>
@@ -19,7 +19,7 @@
             <el-button
               type="primary"
               size="small"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               @click="addProblemDialogVisible = true"
               >{{ $t('m.Add_From_Public_Problem') }}
             </el-button>
@@ -29,7 +29,7 @@
               type="success"
               size="small"
               @click="AddRemoteOJProblemDialogVisible = true"
-              icon="el-icon-plus"
+              :icon="$icons.Plus"
               >{{ $t('m.Add_Rmote_OJ_Problem') }}
             </el-button>
           </span>
@@ -38,9 +38,9 @@
               v-model="query.keyword"
               :placeholder="$t('m.Enter_keyword')"
               type="search"
-              size="medium"
+             
               @search-click="filterByKeyword"
-              @keyup.enter.native="filterByKeyword"
+              @keyup.enter="filterByKeyword"
             ></vxe-input>
           </span>
 
@@ -85,7 +85,7 @@
             </el-select>
           </span>
         </div>
-      </div>
+      </div></template>
       <vxe-table
         stripe
         auto-resize
@@ -174,7 +174,7 @@
         </vxe-table-column>
         <vxe-table-column min-width="120" :title="$t('m.Created_Time')">
           <template v-slot="{ row }">
-            {{ row.gmtCreate | localtime }}
+            {{ $localtime(row.gmtCreate) }}
           </template>
         </vxe-table-column>
         <vxe-table-column
@@ -222,9 +222,9 @@
               "
             >
               <el-button
-                icon="el-icon-edit-outline"
-                size="mini"
-                @click.native="goEdit(row.id)"
+                :icon="$icons.EditPen"
+                size="small"
+                @click="goEdit(row.id)"
                 type="primary"
               >
               </el-button>
@@ -237,9 +237,9 @@
               v-if="isSuperAdmin || isProblemAdmin"
             >
               <el-button
-                icon="el-icon-download"
-                size="mini"
-                @click.native="downloadTestCase(row.id)"
+                :icon="$icons.Download"
+                size="small"
+                @click="downloadTestCase(row.id)"
                 type="success"
               >
               </el-button>
@@ -252,9 +252,9 @@
               v-if="query.contestId"
             >
               <el-button
-                icon="el-icon-close"
-                size="mini"
-                @click.native="removeProblem(row.id)"
+                :icon="$icons.Close"
+                size="small"
+                @click="removeProblem(row.id)"
                 type="warning"
               >
               </el-button>
@@ -267,9 +267,9 @@
               v-if="isSuperAdmin || isProblemAdmin"
             >
               <el-button
-                icon="el-icon-delete-solid"
-                size="mini"
-                @click.native="deleteProblem(row.id)"
+                :icon="$icons.DeleteFilled"
+                size="small"
+                @click="deleteProblem(row.id)"
                 type="danger"
               >
               </el-button>
@@ -283,9 +283,9 @@
           class="page"
           layout="prev, pager, next, sizes"
           @current-change="currentChange"
-          :page-size.sync="query.pageSize"
-          :total.sync="total"
-          :current-page.sync="query.currentPage"
+          v-model:page-size="query.pageSize"
+          :total="total"
+          v-model:current-page="query.currentPage"
           @size-change="onPageSizeChange"
           :page-sizes="[10, 30, 50, 100]"
         >
@@ -297,7 +297,7 @@
       :title="$t('m.Add_Contest_Problem')"
       v-if="query.contestId"
       width="90%"
-      :visible.sync="addProblemDialogVisible"
+      v-model="addProblemDialogVisible"
       :close-on-click-modal="false"
     >
       <AddPublicProblem
@@ -309,7 +309,7 @@
     <el-dialog
       :title="$t('m.Add_Rmote_OJ_Problem')"
       width="350px"
-      :visible.sync="AddRemoteOJProblemDialogVisible"
+      v-model="AddRemoteOJProblemDialogVisible"
       :close-on-click-modal="false"
     >
       <el-form>
@@ -338,7 +338,7 @@
         <el-form-item style="text-align:center">
           <el-button
             type="primary"
-            icon="el-icon-plus"
+            :icon="$icons.Plus"
             @click="addRemoteOJProblem"
             :loading="addRemoteOJproblemLoading"
             >{{ $t('m.Add') }}
@@ -535,7 +535,7 @@ export default {
     },
 
     deleteProblem(id) {
-      this.$confirm(this.$i18n.t('m.Delete_Problem_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Delete_Problem_Tips'), 'Tips', {
         type: 'warning',
       }).then(
         () => {
@@ -554,7 +554,7 @@ export default {
       );
     },
     removeProblem(pid) {
-      this.$confirm(this.$i18n.t('m.Remove_Contest_Problem_Tips'), 'Tips', {
+      this.$msgbox.confirm(this.$i18n.t('m.Remove_Contest_Problem_Tips'), 'Tips', {
         type: 'warning',
       }).then(
         () => {
@@ -588,7 +588,7 @@ export default {
     downloadTestCase(problemID) {
       let url = '/api/file/download-testcase?pid=' + problemID;
       utils.downloadFile(url).then(() => {
-        this.$alert(this.$i18n.t('m.Download_Testcase_Success'), 'Tips');
+        this.$msgbox.alert(this.$i18n.t('m.Download_Testcase_Success'), 'Tips');
       });
     },
     ProblemListChangeFilter() {

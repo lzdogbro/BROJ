@@ -10,7 +10,7 @@ import top.hcode.hoj.pojo.entity.msg.AdminSysNotice;
 import top.hcode.hoj.pojo.vo.AdminSysNoticeVO;
 import top.hcode.hoj.dao.msg.AdminSysNoticeEntityService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 /**
  * @Author: Himit_ZH

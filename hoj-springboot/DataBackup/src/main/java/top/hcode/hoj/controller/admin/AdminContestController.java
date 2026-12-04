@@ -24,7 +24,7 @@ import top.hcode.hoj.service.admin.contest.AdminContestAnnouncementService;
 import top.hcode.hoj.service.admin.contest.AdminContestProblemService;
 import top.hcode.hoj.service.admin.contest.AdminContestService;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
 
 

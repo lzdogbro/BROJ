@@ -17,7 +17,7 @@ import top.hcode.hoj.pojo.vo.ProblemVO;
 import top.hcode.hoj.pojo.vo.RandomProblemVO;
 import top.hcode.hoj.service.oj.ProblemService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.HashMap;
 import java.util.List;
 
@@ -33,8 +33,8 @@ public class ProblemServiceImpl implements ProblemService {
     private ProblemManager problemManager;
 
     @Override
-    public CommonResult<Page<ProblemVO>> getProblemList(Integer limit, Integer currentPage, String keyword, List<Long> tagId, Integer difficulty, String oj) {
-        return CommonResult.successResponse(problemManager.getProblemList(limit, currentPage, keyword, tagId, difficulty, oj));
+    public CommonResult<Page<ProblemVO>> getProblemList(Integer limit, Integer currentPage, String keyword, List<Long> tagId, Integer difficulty, String source, String oj, String sort) {
+        return CommonResult.successResponse(problemManager.getProblemList(limit, currentPage, keyword, tagId, difficulty, source, oj, sort));
     }
 
     @Override
@@ -72,11 +72,13 @@ public class ProblemServiceImpl implements ProblemService {
     }
 
     @Override
-    public CommonResult<List<ProblemFullScreenListVO>> getFullScreenProblemList(Long tid, Long cid) {
+    public CommonResult<List<ProblemFullScreenListVO>> getFullScreenProblemList(Long tid, Long cid, Long aid) {
         try {
-            return CommonResult.successResponse(problemManager.getFullScreenProblemList(tid, cid));
+            return CommonResult.successResponse(problemManager.getFullScreenProblemList(tid, cid, aid));
         } catch (StatusFailException e) {
             return CommonResult.errorResponse(e.getMessage());
+        } catch (StatusNotFoundException e) {
+            return CommonResult.errorResponse(e.getMessage(), ResultStatus.NOT_FOUND);
         } catch (StatusForbiddenException e) {
             return CommonResult.errorResponse(e.getMessage(), ResultStatus.FORBIDDEN);
         } catch (StatusAccessDeniedException e) {

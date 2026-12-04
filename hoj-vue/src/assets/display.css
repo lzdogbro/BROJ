@@ -1,0 +1,13 @@
+/* element-ui 的响应式隐藏工具类（element-plus 未内置，手动补齐） */
+@media screen and (max-width: 767px) {
+  .hidden-xs-only { display: none !important; }
+}
+@media screen and (min-width: 768px) {
+  .hidden-sm-and-up { display: none !important; }
+}
+@media screen and (max-width: 991px) {
+  .hidden-sm-and-down { display: none !important; }
+}
+@media screen and (max-width: 1199px) {
+  .hidden-md-and-down { display: none !important; }
+}

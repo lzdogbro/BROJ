@@ -2,10 +2,13 @@
   <div>
     <div class="intr-center">
       <paper-card type="server">
-        <h1 class="text-darken">HOJ</h1>
+        <h1 class="text-darken">BROJ</h1>
+        <p style="color:#6b7280">
+          在线评测技术平台，面向正式学员与教学使用。账号由管理员开通，不对外开放注册。
+        </p>
         <h1>
-          <a href="https://gitee.com/himitzh0730/hoj" target="_blank"
-            >Hcode Online Judge</a
+          <a href="https://oj.lzdogbro.top" target="_blank"
+            >菠萝 OJ（BROJ）</a
           >
         </h1>
         <p>
@@ -20,8 +23,14 @@
             ><i class="fa fa-github"></i>
           </a>
         </p>
+        <p>
+          {{ $t('m.Full_Stack_Secondary_Development_Contributor') }} / lzdogbro
+          <a href="https://github.com/lzdogbro" class="icon" target="_blank"
+            ><i class="fa fa-github"></i>
+          </a>
+        </p>
         <p class="teal-text">
-          <i class="el-icon-circle-check"></i> {{ $t('m.Open_Source') }}
+          <el-icon ><CircleCheck /></el-icon> {{ $t('m.Open_Source') }}
         </p>
       </paper-card>
     </div>
@@ -33,7 +42,7 @@
             <small>{{ $t('m.Distributed_Desc') }}</small>
           </p>
           <p class="teal-text">
-            <i class="el-icon-circle-check"></i> {{ $t('m.Available') }}
+            <el-icon ><CircleCheck /></el-icon> {{ $t('m.Available') }}
           </p>
         </paper-card>
       </el-col>
@@ -44,7 +53,7 @@
             <small>{{ $t('m.Customization_Desc') }}</small>
           </p>
           <p class="teal-text">
-            <i class="el-icon-circle-check"></i> {{ $t('m.Available') }}
+            <el-icon ><CircleCheck /></el-icon> {{ $t('m.Available') }}
           </p>
         </paper-card>
       </el-col>
@@ -55,7 +64,7 @@
             <small>{{ $t('m.Security_Desc') }}</small>
           </p>
           <p class="teal-text">
-            <i class="el-icon-circle-check"></i> {{ $t('m.Available') }}
+            <el-icon ><CircleCheck /></el-icon> {{ $t('m.Available') }}
           </p>
         </paper-card>
       </el-col>
@@ -66,7 +75,7 @@
             <small>{{ $t('m.Diversity_Desc') }}</small>
           </p>
           <p class="teal-text">
-            <i class="el-icon-circle-check"></i> {{ $t('m.Available') }}
+            <el-icon ><CircleCheck /></el-icon> {{ $t('m.Available') }}
           </p>
         </paper-card>
       </el-col>

@@ -10,7 +10,7 @@ import top.hcode.hoj.pojo.vo.ContestScrollBoardInfoVO;
 import top.hcode.hoj.pojo.vo.ContestScrollBoardSubmissionVO;
 import top.hcode.hoj.service.oj.ContestScrollBoardService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

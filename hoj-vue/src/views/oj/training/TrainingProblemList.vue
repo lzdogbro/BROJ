@@ -22,17 +22,17 @@
               placement="top"
             >
               <template v-if="row.myStatus == 0">
-                <i
-                  class="el-icon-check"
+                <el-icon
+                  
                   :style="getIconColor(row.myStatus)"
-                ></i>
+                ><Check /></el-icon>
               </template>
 
               <template v-else-if="row.myStatus != -10">
-                <i
-                  class="el-icon-minus"
+                <el-icon
+                  
                   :style="getIconColor(row.myStatus)"
-                ></i>
+                ><Minus /></el-icon>
               </template>
             </el-tooltip>
           </template>
@@ -221,7 +221,7 @@ export default {
 
 <style scoped>
 @media screen and (min-width: 1050px) {
-  /deep/ .vxe-table--body-wrapper {
+  :deep(.vxe-table--body-wrapper){
     overflow-x: hidden !important;
   }
 }

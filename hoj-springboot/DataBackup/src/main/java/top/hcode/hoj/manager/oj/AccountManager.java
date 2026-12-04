@@ -4,7 +4,7 @@ import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.lang.Validator;
 import cn.hutool.core.util.RandomUtil;
-import cn.hutool.crypto.SecureUtil;
+import top.hcode.hoj.utils.PasswordUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import org.apache.shiro.SecurityUtils;
@@ -17,6 +17,7 @@ import top.hcode.hoj.common.exception.StatusSystemErrorException;
 import top.hcode.hoj.dao.problem.ProblemEntityService;
 import top.hcode.hoj.dao.user.*;
 import top.hcode.hoj.manager.email.EmailManager;
+import top.hcode.hoj.mapper.CasdoorIdentityMapper;
 import top.hcode.hoj.pojo.dto.ChangeEmailDTO;
 import top.hcode.hoj.pojo.dto.ChangePasswordDTO;
 import top.hcode.hoj.pojo.dto.CheckUsernameOrEmailDTO;
@@ -43,6 +44,15 @@ import java.util.stream.Collectors;
  */
 @Component
 public class AccountManager {
+
+    @jakarta.annotation.Resource
+    private top.hcode.hoj.config.CasdoorProperties casdoor;
+
+    @Autowired
+    private CasdoorClient casdoorClient;
+
+    @Autowired
+    private CasdoorIdentityMapper casdoorIdentities;
 
     @Autowired
     private RedisUtils redisUtils;
@@ -233,6 +243,7 @@ public class AccountManager {
      * @Since 2021/1/8
      */
     public ChangeAccountVO changePassword(ChangePasswordDTO changePasswordDto) throws StatusSystemErrorException, StatusFailException {
+        if (casdoor.isEnabled()) return changePasswordViaCasdoor(changePasswordDto);
         String oldPassword = changePasswordDto.getOldPassword();
         String newPassword = changePasswordDto.getNewPassword();
 
@@ -269,9 +280,9 @@ public class AccountManager {
                 .eq("uuid", userRolesVo.getUid());
         UserInfo userInfo = userInfoEntityService.getOne(userInfoQueryWrapper, false);
         // 与当前登录用户的密码进行比较判断
-        if (userInfo.getPassword().equals(SecureUtil.md5(oldPassword))) { // 如果相同，则进行修改密码操作
+        if (PasswordUtils.matches(oldPassword, userInfo.getPassword())) { // 如果相同，则进行修改密码操作
             UpdateWrapper<UserInfo> updateWrapper = new UpdateWrapper<>();
-            updateWrapper.set("password", SecureUtil.md5(newPassword))// 数据库用户密码全部用md5加密
+            updateWrapper.set("password", PasswordUtils.encode(newPassword))// 新密码使用 BCrypt 加密
                     .eq("uuid", userRolesVo.getUid());
             boolean isOk = userInfoEntityService.update(updateWrapper);
             if (isOk) {
@@ -304,6 +315,7 @@ public class AccountManager {
 
 
     public void getChangeEmailCode(String email) throws StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
 
         String lockKey = Constants.Email.CHANGE_EMAIL_LOCK + email;
         if (redisUtils.hasKey(lockKey)) {
@@ -340,6 +352,7 @@ public class AccountManager {
      * @Since 2021/1/9
      */
     public ChangeAccountVO changeEmail(ChangeEmailDTO changeEmailDto) throws StatusSystemErrorException, StatusFailException {
+        if (casdoor.isEnabled()) throw new StatusFailException("账号认证已迁移，请前往 Casdoor 认证中心操作");
 
         String password = changeEmailDto.getPassword();
         String newEmail = changeEmailDto.getNewEmail();
@@ -418,7 +431,7 @@ public class AccountManager {
         }
 
         // 与当前登录用户的密码进行比较判断
-        if (userInfo.getPassword().equals(SecureUtil.md5(password))) { // 如果相同，则进行修改操作
+        if (PasswordUtils.matches(password, userInfo.getPassword())) { // 如果相同，则进行修改操作
             UpdateWrapper<UserInfo> updateWrapper = new UpdateWrapper<>();
             updateWrapper.set("email", newEmail)
                     .eq("uuid", userRolesVo.getUid());
@@ -515,6 +528,70 @@ public class AccountManager {
         UserAuthInfoVO authInfoVO = new UserAuthInfoVO();
         authInfoVO.setRoles(roles.stream().map(Role::getRole).collect(Collectors.toList()));
         return authInfoVO;
+    }
+
+    /**
+     * Casdoor 模式下的修改密码：旧密码由认证中心校验，新密码由 OJ 后端用应用凭据写回，
+     * 浏览器全程停留在 OJ。锁定/失败计数沿用与本地模式相同的 redis key。
+     */
+    private ChangeAccountVO changePasswordViaCasdoor(ChangePasswordDTO changePasswordDto) throws StatusFailException {
+        String oldPassword = changePasswordDto.getOldPassword();
+        String newPassword = changePasswordDto.getNewPassword();
+        if (StringUtils.isEmpty(oldPassword) || StringUtils.isEmpty(newPassword)) {
+            throw new StatusFailException("错误：原始密码或新密码不能为空！");
+        }
+        if (newPassword.length() < 8 || newPassword.length() > 64 || newPassword.contains(" ")) {
+            throw new StatusFailException("新密码长度应该为8~64位，且不能包含空格！");
+        }
+        AccountProfile profile = (AccountProfile) SecurityUtils.getSubject().getPrincipal();
+        String lockKey = Constants.Account.CODE_CHANGE_PASSWORD_LOCK + profile.getUid();
+        String countKey = Constants.Account.CODE_CHANGE_PASSWORD_FAIL + profile.getUid();
+        ChangeAccountVO resp = new ChangeAccountVO();
+        if (redisUtils.hasKey(lockKey)) {
+            long expire = redisUtils.getExpire(lockKey);
+            Date now = new Date();
+            SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+            Date afterDate = new Date(now.getTime() + expire * 1000);
+            resp.setCode(403);
+            resp.setMsg("由于您多次修改密码失败，修改密码功能已锁定，请在" + (expire / 60) + "分" + (expire % 60)
+                    + "秒后(" + formatter.format(afterDate) + ")再进行尝试！");
+            return resp;
+        }
+        UserInfo userInfo = userInfoEntityService.getById(profile.getUid());
+        if (userInfo == null) {
+            throw new StatusFailException("账号不存在");
+        }
+        // 认证中心用不可变 subject 关联账号；迁移后的老用户名可能是中文，
+        // 在 Casdoor 里已被改造成稳定的 ASCII 登录名，必须反查后再调认证接口。
+        String subject = casdoorIdentities.findSubject(casdoor.getIssuer(), profile.getUid());
+        if (subject == null) {
+            throw new StatusFailException("账号尚未完成迁移，请联系管理员");
+        }
+        String centralName = casdoorClient.usernameForSubject(subject);
+        try {
+            casdoorClient.authenticatePassword(centralName, oldPassword);
+        } catch (StatusFailException e) {
+            Integer count = (Integer) redisUtils.get(countKey);
+            if (count == null) {
+                redisUtils.set(countKey, 1, 60 * 30);
+                count = 0;
+            } else if (count < 5) {
+                redisUtils.incr(countKey, 1);
+            }
+            count++;
+            if (count >= 5) {
+                redisUtils.del(countKey);
+                redisUtils.set(lockKey, "lock", 60 * 30);
+            }
+            resp.setCode(400);
+            resp.setMsg("原始密码错误！您已累计修改密码失败" + count + "次...");
+            return resp;
+        }
+        casdoorClient.resetPassword(centralName, newPassword);
+        redisUtils.del(countKey);
+        resp.setCode(200);
+        resp.setMsg("修改密码成功！请使用新密码重新登录。");
+        return resp;
     }
 
 }

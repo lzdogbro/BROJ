@@ -15,7 +15,7 @@ import top.hcode.hoj.pojo.vo.TrainingRankVO;
 import top.hcode.hoj.pojo.vo.TrainingVO;
 import top.hcode.hoj.service.oj.TrainingService;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 /**

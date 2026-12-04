@@ -47,10 +47,11 @@ export default {
       type: String,
       default: 'prev, pager, next',
     },
-    isMobile: {
-      type: Boolean,
-      default: false,
-    },
+  },
+  data() {
+    return {
+      isMobile: false,
+    };
   },
   created() {
     let screenWidth = window.screen.width;
@@ -85,10 +86,10 @@ export default {
 .el-pagination {
   padding-right: 0px !important;
 }
-/deep/.el-pagination__sizes {
+:deep(.el-pagination__sizes){
   margin: 0px !important;
 }
-/deep/.el-pagination .el-select .el-input {
+:deep(.el-pagination .el-select .el-input){
   margin-right: 0px !important;
 }
 </style>

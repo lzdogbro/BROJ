@@ -2,25 +2,31 @@
   <el-row type="flex" justify="space-around">
     <el-col :span="24">
       <el-card :padding="10">
-        <div slot="header">
+        <template #header><div >
           <span class="panel-title">{{ $t('m.ACM_Ranklist') }}</span>
-        </div>
+        </div></template>
         <div class="echarts">
-          <ECharts :options="options" ref="chart" :autoresize="true"></ECharts>
+          <ECharts
+            :option="options"
+            ref="chart"
+            :autoresize="true"
+            :loading="loadingTable"
+            :loading-options="{ maskColor: 'rgba(250, 250, 250, 0.8)' }"
+          ></ECharts>
         </div>
       </el-card>
       <el-card :padding="10" style="text-align: center;">
         <el-input
           :placeholder="$t('m.Rank_Search_Placeholder')"
           v-model="searchUser"
-          @keyup.enter.native="getRankData(1)"
+          @keyup.enter="getRankData(1)"
         >
-          <el-button
-            slot="append"
-            icon="el-icon-search"
+          <template #append><el-button
+            
+            :icon="$icons.Search"
             class="search-btn"
             @click="getRankData(1)"
-          ></el-button>
+          ></el-button></template>
         </el-input>
       </el-card>
       <vxe-table
@@ -47,8 +53,10 @@
               :size="25"
               color="#FFF"
               :src="row.avatar"
+              :gender="row.gender"
               class="user-avatar"
             ></avatar>
+            <PresenceBadge :uid="row.uid" />
             <a
               @click="getInfoByUsername(row.uid, row.username)"
               style="color:#2d8cf0;"
@@ -112,8 +120,8 @@
 
       <Pagination
         :total="total"
-        :page-size.sync="limit"
-        :current.sync="page"
+        v-model:page-size="limit"
+        v-model:current="page"
         @on-change="getRankData"
         show-sizer
         @on-page-size-change="getRankData(1)"
@@ -124,15 +132,17 @@
 </template>
 
 <script>
+import PresenceBadge from "@/components/oj/common/PresenceBadge.vue";
 import api from '@/common/api';
 import utils from '@/common/utils';
 import { RULE_TYPE } from '@/common/constants';
 import { mapGetters } from 'vuex';
-import Avatar from 'vue-avatar';
-const Pagination = () => import('@/components/oj/common/Pagination');
+import Avatar from '@/components/common/Avatar.vue';
+import Pagination from '@/components/oj/common/Pagination';
 export default {
   name: 'acm-rank',
   components: {
+    PresenceBadge,
     Pagination,
     Avatar,
   },
@@ -244,8 +254,6 @@ export default {
   },
   methods: {
     getRankData(page) {
-      let bar = this.$refs.chart;
-      bar.showLoading({ maskColor: 'rgba(250, 250, 250, 0.8)' });
       this.loadingTable = true;
       api
         .getUserRank(page, this.limit, RULE_TYPE.ACM, this.searchUser)
@@ -256,11 +264,9 @@ export default {
           }
           this.total = res.data.data.total;
           this.dataRank = res.data.data.records;
-          bar.hideLoading();
         })
         .catch(() => {
           this.loadingTable = false;
-          bar.hideLoading();
         });
     },
     seqMethod({ rowIndex }) {
@@ -311,7 +317,7 @@ export default {
   height: 400px;
 }
 @media screen and (max-width: 768px) {
-  /deep/.el-card__body {
+  :deep(.el-card__body){
     padding: 0 !important;
   }
 }
