@@ -243,7 +243,11 @@ public class AdminUserManager {
         if (!top.hcode.hoj.utils.UsernameUtils.isValid(name)) {
             throw new StatusFailException(top.hcode.hoj.utils.UsernameUtils.hint());
         }
-        String password = (user.size() > 1 && !StringUtils.isEmpty(user.get(1))) ? user.get(1) : "br000000";
+        // CSV 里逗号后常带空格（Excel 导出），密码必须 trim，否则「 br000000」会被判为含空格
+        String password = (user.size() > 1 && user.get(1) != null) ? user.get(1).trim() : "";
+        if (password.isEmpty()) {
+            password = "br000000";
+        }
         if (password.length() < 8 || password.contains(" ")) {
             throw new StatusFailException("密码至少 8 位且不能含空格");
         }
