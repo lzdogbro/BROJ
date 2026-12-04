@@ -1,6 +1,6 @@
 <template>
   <div class="view">
-    <el-alert v-if="casdoorEnabled" title="账号注册、导入、用户名、邮箱和密码由 Casdoor 管理；此处管理 OJ 资料、封禁与角色权限。" type="info" :closable="false" />
+    <el-alert v-if="casdoorEnabled" title="账号注册、用户名、邮箱和密码由 Casdoor 管理；导入用户时会同步创建认证中心账号。此处管理 OJ 资料、封禁与角色权限。" type="info" :closable="false" />
     <el-card>
       <template #header><div >
         <span class="panel-title home-title">{{ $t('m.General_User') }}</span>
@@ -156,8 +156,8 @@
       </div>
     </el-card>
 
-    <!-- 导入csv用户数据 -->
-    <el-card v-if="casdoorEnabled === false" style="margin-top:20px">
+    <!-- 导入csv用户数据（统一认证模式下会同步建 Casdoor 账号） -->
+    <el-card style="margin-top:20px">
       <template #header><div >
         <span class="panel-title home-title">{{ $t('m.Import_User') }}</span>
       </div></template>
