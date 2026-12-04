@@ -25,8 +25,8 @@
       </template>
     </el-card>
     <div class="card-top">
-      <el-tabs @tab-click="tabClick" v-model="route_name">
-        <el-tab-pane :name="groupID?'GroupTrainingDetails':'TrainingDetails'" lazy>
+      <el-tabs v-model="activeTab">
+        <el-tab-pane name="detail">
           <template #label><span 
             ><el-icon ><HomeFilled /></el-icon>&nbsp;{{
               $t('m.Training_Introduction')
@@ -159,8 +159,7 @@
         </el-tab-pane>
 
         <el-tab-pane
-          :name="groupID?'GroupTrainingProblemList':'TrainingProblemList'"
-          lazy
+          name="problems"
           :disabled="trainingMenuDisabled"
         >
           <template #label><span 
@@ -169,15 +168,18 @@
             }}</span
           ></template>
           <transition name="el-zoom-in-bottom">
-            <router-view
-              v-if="route_name === 'TrainingProblemList' || route_name === 'GroupTrainingProblemList'"
-            ></router-view>
+            <router-view v-if="isProblemDetail"></router-view>
           </transition>
+          <keep-alive>
+            <TrainingProblemList
+              v-if="activeTab === 'problems' && !isProblemDetail"
+            ></TrainingProblemList>
+          </keep-alive>
         </el-tab-pane>
 
+
         <el-tab-pane
-          :name="groupID?'GroupTrainingRank':'TrainingRank'"
-          lazy
+          name="rank"
           :disabled="trainingMenuDisabled"
           v-if="isPrivateTraining"
         >
@@ -187,7 +189,9 @@
             }}</span
           ></template>
           <transition name="el-zoom-in-bottom">
-            <router-view v-if="route_name === 'TrainingRank' || route_name === 'GroupTrainingRank' "></router-view>
+            <keep-alive>
+              <TrainingRank v-if="activeTab === 'rank'"></TrainingRank>
+            </keep-alive>
           </transition>
         </el-tab-pane>
       </el-tabs>
@@ -201,13 +205,18 @@ import { mapState, mapGetters, mapActions } from 'vuex';
 import myMessage from '@/common/message';
 import api from '@/common/api';
 import Markdown from '@/components/oj/common/Markdown';
+import TrainingProblemList from '@/views/oj/training/TrainingProblemList';
+import TrainingRank from '@/views/oj/training/TrainingRank';
 export default {
   components: { 
-    Markdown
+    Markdown,
+    TrainingProblemList,
+    TrainingRank,
   },
   data() {
     return {
       route_name: 'TrainingDetails',
+      activeTab: 'detail',
       TRAINING_TYPE: {},
       trainingPassword: '',
       btnLoading: false,
@@ -223,6 +232,7 @@ export default {
   },
   created() {
     this.route_name = this.$route.name;
+    this.activeTab = this.tabFromRoute(this.route_name);
     let gid = this.$route.params.groupID;
     if(gid){
       this.groupID = gid;
@@ -241,11 +251,15 @@ export default {
   },
   methods: {
     ...mapActions(['changeDomTitle']),
-    tabClick(tab) {
-      let name = tab.paneName;
-      if (name !== this.$route.name) {
-        this.$router.push({ name: name });
+    tabFromRoute(name) {
+      if (name === 'TrainingProblemList' || name === 'TrainingProblemDetails'
+          || name === 'GroupTrainingProblemList' || name === 'GroupTrainingProblemDetails') {
+        return 'problems';
       }
+      if (name === 'TrainingRank' || name === 'GroupTrainingRank') {
+        return 'rank';
+      }
+      return 'detail';
     },
     checkPassword() {
       if (this.trainingPassword === '') {
@@ -293,10 +307,15 @@ export default {
       'isPrivateTraining',
       'isAuthenticated',
     ]),
+    isProblemDetail() {
+      const name = this.$route.name;
+      return name === 'TrainingProblemDetails' || name === 'GroupTrainingProblemDetails';
+    },
   },
   watch: {
     $route(newVal) {
       this.route_name = newVal.name;
+      this.activeTab = this.tabFromRoute(newVal.name);
       if(this.groupID){
          if (newVal.name == 'GroupTrainingProblemDetails') {
           this.route_name = 'GroupTrainingProblemList';
