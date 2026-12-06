@@ -212,6 +212,7 @@
             multiple
             filterable
             remote
+            :reserve-keyword="false"
             style="width:100%"
             :remote-method="searchExtraUser"
             :loading="extraUserLoading"
