@@ -1401,6 +1401,12 @@ export default {
         (res) => {
           let data = res.data.data;
           let result = isAssignment ? data.problem : data;
+          if (isAssignment) {
+            // 作业全屏题目页只取 problem 实体，需把 VO 顶层的语言列表合并回来
+            result.languages = data.languages || [];
+            result.tags = data.tags || result.tags;
+            result.codeTemplate = data.codeTemplate || result.codeTemplate;
+          }
           this.assignmentAccess = isAssignment ? (data.access || {}) : null;
           this.changeDomTitle({ title: result.problem.title });
           result["myStatus"] = -10; // 设置默认值
