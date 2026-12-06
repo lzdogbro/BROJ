@@ -24,6 +24,8 @@ public interface ProblemService {
 
     public CommonResult<RandomProblemVO> getRandomProblem();
 
+    public CommonResult<List<ProblemVO>> getRecommendedProblem(Integer num, Boolean random);
+
     public CommonResult<HashMap<Long, Object>> getUserProblemStatus(PidListDTO pidListDto);
 
     public CommonResult<ProblemInfoVO> getProblemInfo(String problemId, Long gid);

@@ -377,6 +377,12 @@ const ojApi = {
     return ajax('/api/guide/skip', 'post')
   },
 
+  getRecommendedProblems(refresh) {
+    return ajax('/api/get-recommended-problem', 'get', {
+      params: refresh ? { random: true } : {}
+    })
+  },
+
   getProblemList(searchParams) {
     let params = {}
     Object.keys(searchParams).forEach((element) => {

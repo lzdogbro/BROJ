@@ -28,6 +28,9 @@ public class ProblemVO implements Serializable {
     @Schema(description = "题目难度")
     private Integer difficulty;
 
+    @Schema(description = "难度文本")
+    private String difficultyText;
+
     @Schema(description = "题目类型")
     private Integer type;
 

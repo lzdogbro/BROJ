@@ -47,6 +47,12 @@ public class ProblemServiceImpl implements ProblemService {
     }
 
     @Override
+    public CommonResult<List<ProblemVO>> getRecommendedProblem(Integer num, Boolean random) {
+        return CommonResult.successResponse(
+                problemManager.getRecommendedProblem(num == null ? 4 : num, Boolean.TRUE.equals(random)));
+    }
+
+    @Override
     public CommonResult<HashMap<Long, Object>> getUserProblemStatus(PidListDTO pidListDto) {
         try {
             return CommonResult.successResponse(problemManager.getUserProblemStatus(pidListDto));

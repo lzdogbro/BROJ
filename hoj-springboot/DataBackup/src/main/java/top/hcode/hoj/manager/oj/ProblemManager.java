@@ -16,12 +16,14 @@ import top.hcode.hoj.common.exception.StatusNotFoundException;
 import top.hcode.hoj.dao.contest.ContestEntityService;
 import top.hcode.hoj.dao.judge.JudgeEntityService;
 import top.hcode.hoj.dao.problem.*;
+import top.hcode.hoj.dao.user.UserAcproblemEntityService;
 import top.hcode.hoj.exception.AccessException;
 import top.hcode.hoj.pojo.dto.LastAcceptedCodeVO;
 import top.hcode.hoj.pojo.dto.PidListDTO;
 import top.hcode.hoj.pojo.entity.contest.Contest;
 import top.hcode.hoj.pojo.entity.judge.Judge;
 import top.hcode.hoj.pojo.entity.problem.*;
+import top.hcode.hoj.pojo.entity.user.UserAcproblem;
 import top.hcode.hoj.pojo.vo.*;
 import top.hcode.hoj.shiro.AccountProfile;
 import top.hcode.hoj.utils.Constants;
@@ -41,6 +43,9 @@ import java.util.stream.Collectors;
 public class ProblemManager {
     @Autowired
     private ProblemEntityService problemEntityService;
+
+    @Autowired
+    private UserAcproblemEntityService userAcproblemEntityService;
 
     @Autowired
     private ProblemTagEntityService problemTagEntityService;
@@ -102,6 +107,65 @@ public class ProblemManager {
         }
         return problemEntityService.getProblemList(limit, currentPage, null, keyword,
                 difficulty, source, tagId, oj, sort);
+    }
+
+    /**
+     * @MethodName getRecommendedProblem
+     * @Description 推荐题目：排除当前用户已 AC 的题目，按难度从低到高
+     */
+    public List<ProblemVO> getRecommendedProblem(int num, boolean random) {
+        if (num <= 0 || num > 20) {
+            num = 4;
+        }
+        String uid = null;
+        try {
+            AccountProfile profile = (AccountProfile) SecurityUtils.getSubject().getPrincipal();
+            if (profile != null) {
+                uid = profile.getUid();
+            }
+        } catch (Exception ignored) {
+        }
+
+        QueryWrapper<Problem> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("auth", 1).eq("is_group", false);
+        if (random) {
+            // 换一批：随机排序
+            queryWrapper.last("ORDER BY RAND() LIMIT " + Math.max(num * 10, 100));
+        } else {
+            queryWrapper.orderByAsc("difficulty").orderByAsc("id")
+                    .last("LIMIT " + Math.max(num * 5, 50));
+        }
+        List<Problem> problems = problemEntityService.list(queryWrapper);
+
+        Set<Long> acPids = new HashSet<>();
+        if (uid != null && !problems.isEmpty()) {
+            List<UserAcproblem> acList = userAcproblemEntityService.list(
+                    new QueryWrapper<UserAcproblem>().eq("uid", uid));
+            for (UserAcproblem ac : acList) {
+                acPids.add(ac.getPid());
+            }
+        }
+
+        String[] levelNames = {"入门", "普及-", "普及", "普及+/提高-", "提高",
+                "提高+/省选-", "省选/NOI-", "NOI/NOI+/CTS"};
+        List<ProblemVO> result = new ArrayList<>();
+        for (Problem p : problems) {
+            if (acPids.contains(p.getId())) {
+                continue;
+            }
+            ProblemVO vo = new ProblemVO();
+            vo.setPid(p.getId());
+            vo.setProblemId(p.getProblemId());
+            vo.setTitle(p.getTitle());
+            vo.setDifficulty(p.getDifficulty());
+            int d = p.getDifficulty() == null ? 0 : p.getDifficulty();
+            vo.setDifficultyText(levelNames[Math.min(Math.max(d, 0), 7)]);
+            result.add(vo);
+            if (result.size() >= num) {
+                break;
+            }
+        }
+        return result;
     }
 
     /**

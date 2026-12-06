@@ -67,6 +67,16 @@ public class ProblemController {
     }
 
     /**
+     * 推荐题目：排除当前用户已 AC 的题目
+     */
+    @GetMapping("/get-recommended-problem")
+    @AnonApi
+    public CommonResult<List<ProblemVO>> getRecommendedProblem(@RequestParam(value = "num", defaultValue = "4") Integer num,
+                                                               @RequestParam(value = "random", defaultValue = "false") Boolean random) {
+        return problemService.getRecommendedProblem(num, random);
+    }
+
+    /**
      * @param pidListDto
      * @MethodName getUserProblemStatus
      * @Description 获取用户对应该题目列表中各个题目的做题情况

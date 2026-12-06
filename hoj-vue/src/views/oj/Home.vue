@@ -41,19 +41,46 @@
           </template>
           <div v-else class="todo-panel" v-loading="todoLoading">
             <template v-if="todoItems.length">
-              <div v-for="item in todoItems" :key="item.key" class="todo-item" @click="openTodo(item)">
-                <div class="todo-main"><el-tag size="small" :type="item.kind === 'push' ? 'danger' : 'warning'">{{ item.kind === 'push' ? '推送题目' : '作业' }}</el-tag><span class="todo-title">{{ item.title }}</span></div>
-                <div class="todo-meta"><span v-if="item.progress != null">{{ item.progress }}</span><span v-if="item.deadline">截止 {{ $localtime(item.deadline, 'MM-DD HH:mm') }}</span></div>
+              <div class="section-header">
+                <div class="section-tip"><el-icon><Bell /></el-icon> 作业</div>
+                <el-link type="info" class="section-more" @click.stop="$router.push('/assignment')">查看全部 →</el-link>
               </div>
-              <el-link type="primary" class="todo-more" @click.stop="$router.push('/assignment')">查看全部</el-link>
-            </template>
-            <template v-else>
-              <div class="recommend-tip">推荐题目</div>
-              <div v-for="item in recommendations" :key="item.id" class="todo-item recommendation" @click="goRecommendedProblem(item)">
-                <div class="todo-main"><el-icon><MagicStick /></el-icon><span class="todo-title">{{ item.title || item.problemId }}</span></div><div class="todo-meta">{{ item.difficultyText || '推荐练习' }}</div>
+              <div class="todo-grid">
+                <div
+                  v-for="item in todoItems"
+                  :key="item.key"
+                  class="todo-card"
+                  @click="openTodo(item)"
+                >
+                  <div class="todo-card-header">
+                    <el-tag size="small" :type="item.kind === 'push' ? 'danger' : 'warning'">{{ item.kind === 'push' ? '推送题目' : '作业' }}</el-tag>
+                    <span v-if="item.progress != null" class="todo-card-progress">{{ item.progress }}</span>
+                  </div>
+                  <div class="todo-card-title">{{ item.title }}</div>
+                  <div v-if="item.deadline" class="todo-card-deadline">截止 {{ $localtime(item.deadline, 'MM-DD HH:mm') }}</div>
+                </div>
               </div>
-              <div v-if="!recommendations.length" class="todo-none">暂时没有推荐题目</div>
             </template>
+            <div class="section-header">
+              <div class="section-tip"><el-icon><MagicStick /></el-icon> 推荐题目</div>
+              <el-link type="info" class="section-more" @click.stop="loadRecommendations(true)">换一批 →</el-link>
+            </div>
+            <div v-if="recommendations.length" class="recommend-grid">
+              <div
+                v-for="item in recommendations"
+                :key="item.id"
+                class="recommend-card"
+                @click="goRecommendedProblem(item)"
+              >
+                <div class="rc-id">{{ item.problemId }}</div>
+                <div class="rc-title">{{ item.title || item.problemId }}</div>
+                <div class="rc-meta">
+                  <el-tag size="small" effect="plain" type="info">{{ item.difficultyText || '推荐' }}</el-tag>
+                  <span class="rc-go">去挑战 →</span>
+                </div>
+              </div>
+            </div>
+            <div v-else class="todo-none">暂时没有推荐题目</div>
           </div>
         </el-card>
         <Announcements class="card-top"></Announcements>
@@ -409,21 +436,28 @@ export default {
         : api.getAssignmentList(1, 10);
       Promise.all([assignmentRequest, api.getProblemPushTodos()]).then(([assignments, pushes]) => {
         let rows = assignments.data.data.records || [];
-        if (this.isAdminRole) rows = rows.filter(x => !x.creatorUsername || x.creatorUsername === this.userInfo.username);
         if (this.isAdminRole) {
+          // 管理员只看自己布置的作业
+          rows = rows.filter(x => x.creatorUsername === this.userInfo.username);
           this.todoItems = rows.filter(x => x.status === 1 || x.isRunning || x.isEnded).slice(0, 5).map(x => ({ key: `a-${x.id}`, id: x.id, title: x.title, deadline: x.endTime, progress: x.completionRate != null ? `${x.completionRate}%` : '查看完成情况', kind: 'assignment', route: 'admin-assignment' }));
         } else {
           this.todoItems = rows.filter(x => !x.completed).slice(0, 5).map(x => ({ key: `a-${x.id}`, id: x.id, title: x.title, deadline: x.endTime, progress: `${x.acceptedCount || 0}/${x.problemCount || 0}`, kind: 'assignment', route: 'assignment' }));
         }
-        this.todoItems = rows.filter(x => !x.completed).slice(0, 5).map(x => ({ key: `a-${x.id}`, id: x.id, title: x.title, deadline: x.endTime, progress: `${x.acceptedCount || 0}/${x.problemCount || 0}`, kind: 'assignment', route: 'assignment' }));
         const pushRows = pushes.data.data || [];
         pushRows.slice(0, 5 - this.todoItems.length).forEach(x => this.todoItems.push({ key: `p-${x.id}`, id: x.pid, title: x.title || x.problemId, deadline: x.deadline, kind: 'push', route: 'problem' }));
-        if (!this.todoItems.length) this.loadRecommendations();
+        this.loadRecommendations();
       }).finally(() => { this.todoLoading = false; });
     },
-    loadRecommendations() {
-      if (api.getRecommendedProblems) api.getRecommendedProblems().then(res => { this.recommendations = (res.data.data || []).slice(0, 3); });
-      else api.getProblemList({ limit: 3, currentPage: 1 }).then(res => { this.recommendations = (res.data.data.records || []).slice(0, 3); });
+    loadRecommendations(refresh) {
+      if (api.getRecommendedProblems) {
+        api.getRecommendedProblems(refresh).then(res => {
+          this.recommendations = (res.data.data || []).slice(0, 4);
+        });
+      } else {
+        api.getProblemList({ limit: 4, currentPage: 1 }).then(res => {
+          this.recommendations = (res.data.data.records || []).slice(0, 4);
+        });
+      }
     },
     openTodo(item) {
       if (item.route === 'assignment') this.$router.push({ name: 'AssignmentDetails', params: { assignmentID: item.id } });
@@ -624,8 +658,26 @@ li {
 .todo-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .todo-meta { color:#909399; font-size:12px; white-space:nowrap; }
 .todo-more { display:block; text-align:center; margin-top:15px; }
-.todo-empty-title,.recommend-tip { text-align:center; padding:12px 0; color:#909399; }
-.recommend-tip { color:#409eff; font-weight:600; }
+.todo-empty-title { text-align:center; padding:12px 0; color:#909399; }
+.section-header { display:flex; align-items:center; justify-content:space-between; padding:10px 4px 12px; }
+.section-tip { display:flex; align-items:center; gap:6px; color:var(--el-text-color-primary); font-weight:600; font-size:15px; }
+.section-more { font-size:13px; color:#909399; }
+.section-more:hover { color:var(--el-color-primary); }
+.section-tip { display:flex; align-items:center; gap:6px; padding:10px 4px 14px; color:var(--el-text-color-primary); font-weight:600; font-size:15px; }
+.todo-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:0 4px; }
+.todo-card { display:flex; flex-direction:column; gap:8px; padding:14px 16px; background:#fff; border:1px solid var(--el-border-color-lighter); border-radius:10px; cursor:pointer; transition:all .15s ease; }
+.todo-card:hover { border-color:var(--el-color-primary); box-shadow:0 4px 14px rgba(64,158,255,.15); transform:translateY(-1px); }
+.todo-card-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.todo-card-progress { font-size:12px; color:#909399; }
+.todo-card-title { font-size:14px; font-weight:600; color:var(--el-text-color-primary); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.todo-card-deadline { font-size:12px; color:#e6a23c; margin-top:auto; }
+.recommend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:0 4px; }
+.recommend-card { display:flex; flex-direction:column; gap:8px; min-height:100px; padding:14px 16px; background:#fff; border:1px solid var(--el-border-color-lighter); border-radius:10px; cursor:pointer; transition:all .15s ease; }
+.recommend-card:hover { border-color:var(--el-color-primary); box-shadow:0 4px 14px rgba(64,158,255,.15); transform:translateY(-1px); }
+.rc-id { font-size:12px; color:#909399; font-family:ui-monospace,Menlo,monospace; }
+.rc-title { font-size:14px; font-weight:600; color:var(--el-text-color-primary); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.rc-meta { display:flex; align-items:center; justify-content:space-between; margin-top:auto; }
+.rc-go { font-size:12px; color:var(--el-color-primary); }
 .todo-none { text-align:center; color:#c0c4cc; padding:20px; }
 
 @media screen and (max-width: 768px) {
