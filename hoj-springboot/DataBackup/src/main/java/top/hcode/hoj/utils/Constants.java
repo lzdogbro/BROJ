@@ -206,35 +206,40 @@ public class Constants {
 
 
     /**
+     * 文件存储根目录：默认 /hoj（容器内挂载点），本地调试可用环境变量 HOJ_DATA_PATH 覆盖
+     */
+    public static final String HOJ_DATA_PATH = System.getenv().getOrDefault("HOJ_DATA_PATH", "/hoj");
+
+    /**
      * @Description 文件操作的一些常量
      * @Since 2021/1/10
      */
     public enum File {
 
 
-        USER_AVATAR_FOLDER("/hoj/file/avatar"),
+        USER_AVATAR_FOLDER(HOJ_DATA_PATH + "/file/avatar"),
 
-        GROUP_AVATAR_FOLDER("/hoj/file/avatar/group"),
+        GROUP_AVATAR_FOLDER(HOJ_DATA_PATH + "/file/avatar/group"),
 
-        HOME_CAROUSEL_FOLDER("/hoj/file/carousel"),
+        HOME_CAROUSEL_FOLDER(HOJ_DATA_PATH + "/file/carousel"),
 
-        MARKDOWN_FILE_FOLDER("/hoj/file/md"),
+        MARKDOWN_FILE_FOLDER(HOJ_DATA_PATH + "/file/md"),
 
-        PROBLEM_FILE_FOLDER("/hoj/file/problem"),
+        PROBLEM_FILE_FOLDER(HOJ_DATA_PATH + "/file/problem"),
 
-        CONTEST_TEXT_PRINT_FOLDER("/hoj/file/contest_print"),
+        CONTEST_TEXT_PRINT_FOLDER(HOJ_DATA_PATH + "/file/contest_print"),
 
         IMG_API("/api/public/img/"),
 
         FILE_API("/api/public/file/"),
 
-        TESTCASE_TMP_FOLDER("/hoj/file/zip"),
+        TESTCASE_TMP_FOLDER(HOJ_DATA_PATH + "/file/zip"),
 
-        TESTCASE_BASE_FOLDER("/hoj/testcase"),
+        TESTCASE_BASE_FOLDER(HOJ_DATA_PATH + "/testcase"),
 
-        FILE_DOWNLOAD_TMP_FOLDER("/hoj/file/zip/download"),
+        FILE_DOWNLOAD_TMP_FOLDER(HOJ_DATA_PATH + "/file/zip/download"),
 
-        CONTEST_AC_SUBMISSION_TMP_FOLDER("/hoj/file/zip/contest_ac");
+        CONTEST_AC_SUBMISSION_TMP_FOLDER(HOJ_DATA_PATH + "/file/zip/contest_ac");
 
         private final String path;
 
