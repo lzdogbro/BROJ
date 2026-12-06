@@ -3,14 +3,6 @@
     <template #header><div >
       <span class="panel-title home-title">{{ $t('m.Assignment_Problem_List') }}</span>
     </div></template>
-    <el-alert
-      v-if="isPreview"
-      type="info"
-      show-icon
-      :closable="false"
-      style="margin-bottom: 12px"
-      >{{ $t('m.Assignment_Preview_Notice') }}</el-alert
-    >
     <el-table :data="problemList" style="width: 100%">
       <el-table-column label="" width="50" align="center">
         <template v-slot="{ row }">

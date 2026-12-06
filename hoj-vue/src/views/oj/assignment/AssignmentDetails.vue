@@ -8,15 +8,6 @@
         }}</el-button>
       </div></template>
 
-      <el-alert
-        v-if="isPreview"
-        type="info"
-        show-icon
-        :closable="false"
-        style="margin-bottom: 12px"
-        >{{ $t('m.Assignment_Preview_Notice') }}</el-alert
-      >
-
       <template v-if="assignment.id">
         <div class="info-block">
           <h3 class="title">
