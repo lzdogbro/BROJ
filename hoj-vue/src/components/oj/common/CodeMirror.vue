@@ -799,6 +799,15 @@ export default {
         myMessage.error(this.$t("m.Code_Length_can_not_exceed_65535"));
         return;
       }
+      // 未填测试输入时自动补：优先用示例用例 1，没有则填「无」
+      if (String(this.userInput || "").trim() === "") {
+        if (this.problemTestCase && this.problemTestCase.length > 0) {
+          this.userInput = this.problemTestCase[0].input || "";
+        }
+        if (String(this.userInput || "").trim() === "") {
+          this.userInput = "无";
+        }
+      }
       let data = {
         pid: this.pid,
         language: this.language,
