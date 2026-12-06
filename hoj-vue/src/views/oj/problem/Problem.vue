@@ -1387,7 +1387,7 @@ export default {
       if (this.$route.params.assignmentID) {
         this.aid = this.$route.params.assignmentID;
       }
-      let isAssignment = this.$route.name === "AssignmentFullProblemDetails";
+      let isAssignment = this.$route.name === "AssignmentFullProblemDetails" || this.$route.name === "AssignmentProblemDetails";
       let func =
         this.$route.name === "ContestProblemDetails" ||
         this.$route.name === "ContestFullProblemDetails"
@@ -1400,13 +1400,7 @@ export default {
       fetchPromise.then(
         (res) => {
           let data = res.data.data;
-          let result = isAssignment ? data.problem : data;
-          if (isAssignment) {
-            // 作业全屏题目页只取 problem 实体，需把 VO 顶层的语言列表合并回来
-            result.languages = data.languages || [];
-            result.tags = data.tags || result.tags;
-            result.codeTemplate = data.codeTemplate || result.codeTemplate;
-          }
+          let result = isAssignment ? (data.problem || data) : data;
           this.assignmentAccess = isAssignment ? (data.access || {}) : null;
           this.changeDomTitle({ title: result.problem.title });
           result["myStatus"] = -10; // 设置默认值
