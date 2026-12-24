@@ -243,16 +243,20 @@ public class AssignmentManager {
         List<Long> lidList = problemLanguageEntityService.list(
                 new QueryWrapper<ProblemLanguage>().eq("pid", problem.getId()).select("lid"))
                 .stream().map(ProblemLanguage::getLid).collect(Collectors.toList());
+        Collection<Language> languages;
         if (CollectionUtil.isNotEmpty(lidList)) {
-            Collection<Language> languages = languageEntityService.listByIds(lidList);
-            languages = languages.stream().sorted(Comparator.comparing(Language::getSeq, Comparator.reverseOrder())
-                            .thenComparing(Language::getId))
-                    .collect(Collectors.toList());
-            languages.forEach(language -> {
-                languagesStr.add(language.getName());
-                tmpMap.put(language.getId(), language.getName());
-            });
+            languages = languageEntityService.listByIds(lidList);
+        } else {
+            // 题目未单独配置语言时，默认支持本地 OJ（oj=ME）的全部语言
+            languages = languageEntityService.list(new QueryWrapper<Language>().eq("oj", "ME"));
         }
+        languages = languages.stream().sorted(Comparator.comparing(Language::getSeq, Comparator.reverseOrder())
+                        .thenComparing(Language::getId))
+                .collect(Collectors.toList());
+        languages.forEach(language -> {
+            languagesStr.add(language.getName());
+            tmpMap.put(language.getId(), language.getName());
+        });
 
         // 提交统计
         ProblemCountVO problemCount = judgeEntityService.getProblemCount(problem.getId(), null);

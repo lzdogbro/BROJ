@@ -416,7 +416,13 @@ public class ContestManager {
         problemLanguageQueryWrapper.eq("pid", contestProblem.getPid()).select("lid");
         List<Long> lidList = problemLanguageEntityService.list(problemLanguageQueryWrapper)
                 .stream().map(ProblemLanguage::getLid).collect(Collectors.toList());
-        Collection<Language> languages = languageEntityService.listByIds(lidList);
+        Collection<Language> languages;
+        if (CollectionUtil.isNotEmpty(lidList)) {
+            languages = languageEntityService.listByIds(lidList);
+        } else {
+            // 题目未单独配置语言时，默认支持本地 OJ（oj=ME）的全部语言
+            languages = languageEntityService.list(new QueryWrapper<Language>().eq("oj", "ME"));
+        }
         languages = languages.stream().sorted(Comparator.comparing(Language::getSeq, Comparator.reverseOrder())
                         .thenComparing(Language::getId))
                 .collect(Collectors.toList());
