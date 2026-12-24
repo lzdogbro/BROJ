@@ -27,6 +27,7 @@ import vmGithubTheme from '@kangc/v-md-editor/lib/theme/github.js'
 import hljs from 'highlight.js'
 import createLineNumberPlugin from '@kangc/v-md-editor/lib/plugins/line-number/index.js'
 import createCopyCodePlugin from '@kangc/v-md-editor/lib/plugins/copy-code/index.js'
+import createKatexPlugin from '@kangc/v-md-editor/lib/plugins/katex/npm'
 import '@kangc/v-md-editor/lib/style/base-editor.css'
 import '@kangc/v-md-editor/lib/theme/style/github.css'
 import '@kangc/v-md-editor/lib/plugins/copy-code/copy-code.css'
@@ -71,6 +72,8 @@ app.use(VueDOMPurifyHTML)
 VueMarkdownEditor.use(vmGithubTheme, { Hljs: hljs })
 VueMarkdownEditor.use(createLineNumberPlugin())
 VueMarkdownEditor.use(createCopyCodePlugin())
+// 编辑器预览支持数学公式（KaTeX，用本地 npm 依赖，不走 CDN）
+VueMarkdownEditor.use(createKatexPlugin())
 app.use(VueMarkdownEditor)
 
 // 图表：vue-echarts v6 + echarts 全量注册
