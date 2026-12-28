@@ -232,7 +232,7 @@ export default {
   data() {
     return {
       discussion: {
-        author: 'HOJ',
+        author: 'BROJ',
         avatar: '',
       },
       query: {

@@ -54,7 +54,7 @@
               <h1>{{ $t('m.Development') }}</h1>
               <p class="mb-1">
                 <a
-                  href="https://gitee.com/himitzh0730/hoj"
+                  href="https://gitee.com/zhao-ning123/BROJ"
                   target="_blank"
                 >{{
                   $t('m.Open_Source')

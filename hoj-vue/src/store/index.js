@@ -16,7 +16,7 @@ const rootState = {
   },
   websiteConfig:{
     recordName:'© 2020-2022',
-    projectName:'HOJ',
+    projectName:'BROJ',
     shortName:'OJ',
     recordUrl:'#',
     projectUrl:'#',

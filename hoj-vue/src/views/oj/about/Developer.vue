@@ -29,6 +29,9 @@
             ><i class="fa fa-github"></i>
           </a>
         </p>
+        <p>
+          基于 <a href="https://github.com/HimitZH/HOJ" target="_blank" style="color:#1E9FFF">HOJ</a> 二次开发
+        </p>
         <p class="teal-text">
           <el-icon ><CircleCheck /></el-icon> {{ $t('m.Open_Source') }}
         </p>
